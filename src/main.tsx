@@ -1,3 +1,4 @@
+import './stadium/stadium.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource/ibm-plex-sans-arabic/300.css'

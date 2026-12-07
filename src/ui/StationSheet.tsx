@@ -1,3 +1,4 @@
+import { useStadiumView } from '../stadium/state'
 import { useEffect, useRef } from 'react'
 import { useStore } from '../state/store'
 import { t, fmtDate } from '../i18n/strings'
@@ -194,6 +195,7 @@ export function StationSheet() {
       <footer className="sheet__foot">
         <p className="eyebrow sheet__next-label">{t(lang, 'nextAction')}</p>
         <div className="sheet__actions">
+          {id === 'seating' && <button className="btn btn--primary" onClick={() => useStadiumView.getState().show()}>{lang === 'ar' ? 'استكشف المقاعد ثلاثية الأبعاد' : 'Explore 3D seats'}</button>}
           {resolved && !atPlace && !isDone && (
             <button type="button" className="btn btn--primary" onClick={() => selectStation(id)} disabled={walking}>
               <Icon name="walk" /> {t(lang, 'goHere')}
@@ -207,6 +209,11 @@ export function StationSheet() {
           >
             <Icon name="check" /> {isDone ? t(lang, 'markUndone') : t(lang, 'markDone')}
           </button>
+          {(id === 'invitations' || (isDone && STATION_ITEM[id])) && (
+            <button type="button" className={`btn ${id === 'invitations' && !isDone ? 'btn--primary' : 'btn--secondary'}`} onClick={() => useStore.getState().openLocker()}>
+              <Icon name="locker" /> {t(lang, 'openLocker')}
+            </button>
+          )}
           {isDone && next && (
             <button type="button" className="btn btn--primary" onClick={() => openSheet(next.id)}>
               {t(lang, 'nextStation')} <Icon name="arrowNext" />

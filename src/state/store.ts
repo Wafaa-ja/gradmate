@@ -3,6 +3,7 @@ import { createJSONStorage, persist, type StateStorage } from 'zustand/middlewar
 import { NODES } from '../data/campus'
 import stationsFile from '../data/stations.json'
 import type { CollegeCode, DegreeLevel, Gender, Lang } from '../data/types'
+import { sanitizeGuests, type Guest } from '../logic/invites'
 
 /**
  * Application state.
@@ -52,6 +53,8 @@ interface Persisted {
   settings: Settings
   checkpoint: string | null
   dateOverride: string | null
+  /** personal invitations prepared in the locker */
+  guests: Guest[]
 }
 
 interface Transient {
@@ -69,6 +72,9 @@ interface Transient {
   webglFailed: boolean
   stadiumFallback: boolean
   tab: AppTab
+  lockerOpen: boolean
+  /** the item that was just added to the locker (animated in once) */
+  lockerNew: string | null
 }
 
 interface Actions {
@@ -90,6 +96,10 @@ interface Actions {
   setWebglFailed: (v: boolean) => void
   setStadiumFallback: (v: boolean) => void
   setTab: (tab: AppTab) => void
+  openLocker: (focusItem?: string | null) => void
+  closeLocker: () => void
+  saveGuest: (g: Guest) => void
+  removeGuest: (slot: number) => void
 }
 
 export type State = Persisted & Transient & Actions
@@ -109,6 +119,7 @@ const DEFAULT_PERSISTED: Persisted = {
   settings: DEFAULT_SETTINGS,
   checkpoint: null,
   dateOverride: null,
+  guests: [],
 }
 
 /** localStorage wrapper that never throws (private mode, quota, disabled storage, bad JSON). */
@@ -179,6 +190,7 @@ export function sanitize(raw: unknown): Persisted {
   // the checkpoint must be a node that still exists in the current map
   if (typeof r.checkpoint === 'string' && NODES[r.checkpoint]) out.checkpoint = r.checkpoint
   if (typeof r.dateOverride === 'string' && !Number.isNaN(Date.parse(r.dateOverride))) out.dateOverride = r.dateOverride
+  out.guests = sanitizeGuests(r.guests)
   return out
 }
 
@@ -209,9 +221,11 @@ export const useStore = create<State>()(
       webglFailed: false,
       stadiumFallback: false,
       tab: 'events',
+      lockerOpen: false,
+      lockerNew: null,
 
       setProfile: (profile) => set({ profile }),
-      resetProfile: () => set({ profile: null, completed: [], collected: [], checkpoint: null }),
+      resetProfile: () => set({ profile: null, completed: [], collected: [], checkpoint: null, guests: [] }),
       toggleComplete: (stationId, item) => {
         const { completed, collected } = get()
         if (completed.includes(stationId)) {
@@ -220,6 +234,7 @@ export const useStore = create<State>()(
           set({
             completed: [...completed, stationId],
             collected: item && !collected.includes(item) ? [...collected, item] : collected,
+            lockerNew: item && !collected.includes(item) ? item : get().lockerNew,
             celebrate: get().celebrate + 1,
           })
         }
@@ -243,6 +258,11 @@ export const useStore = create<State>()(
       setWebglFailed: (webglFailed) => set({ webglFailed }),
       setStadiumFallback: (stadiumFallback) => set({ stadiumFallback }),
       setTab: (tab) => set({ tab }),
+      openLocker: (focusItem = null) =>
+        set({ lockerOpen: true, lockerNew: focusItem ?? get().lockerNew, sheetStationId: null, listOpen: false, menuOpen: false }),
+      closeLocker: () => set({ lockerOpen: false, lockerNew: null }),
+      saveGuest: (g) => set({ guests: [...get().guests.filter((x) => x.slot !== g.slot), g].sort((a, b) => a.slot - b.slot) }),
+      removeGuest: (slot) => set({ guests: get().guests.filter((x) => x.slot !== slot) }),
     }),
     {
       name: SAVE_KEY,
@@ -269,6 +289,7 @@ export const useStore = create<State>()(
         settings: s.settings,
         checkpoint: s.checkpoint,
         dateOverride: s.dateOverride,
+        guests: s.guests,
       }),
       migrate: (p, v) => migrate(p, v) as unknown as State,
       merge: (persisted, current) => ({ ...current, ...sanitize(persisted) }),

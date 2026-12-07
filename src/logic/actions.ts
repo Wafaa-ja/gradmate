@@ -19,7 +19,9 @@ export function selectStation(id: string) {
   }
   const res = walker.goTo(id)
   if (res === 'online') {
-    store.openSheet(id)
+    // invitations day: straight to the locker, where the envelopes are waiting
+    if (id === 'invitations') store.openLocker()
+    else store.openSheet(id)
     return
   }
   if (res === 'moving') {

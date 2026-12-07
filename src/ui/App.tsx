@@ -1,3 +1,5 @@
+import { cameraBus } from '../scene/cameraBus'
+import { useStadiumView } from '../stadium/state'
 import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { useStore } from '../state/store'
 import { t } from '../i18n/strings'
@@ -10,10 +12,12 @@ import { Toasts, LiveRegion } from './Toasts'
 import { Celebration } from './Celebration'
 import { TabBar } from './TabBar'
 import { EventsView } from './events/EventsView'
+import { Locker } from '../locker/Locker'
 import { webglAvailable } from '../logic/webgl'
 import { useReducedMotion } from '../logic/useMotionPref'
 
 // the 3D bundle (three + r3f) loads in parallel with the UI and never blocks the station list
+const StadiumExplorer = lazy(() => import('../stadium/StadiumExplorer'))
 const Experience = lazy(() => import('../scene/Experience').then((m) => ({ default: m.Experience })))
 
 class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -31,6 +35,7 @@ class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean
 }
 
 export function App() {
+  const stadiumOpen = useStadiumView(s => s.open)
   const lang = useStore((s) => s.settings.lang)
   const profile = useStore((s) => s.profile)
   const webglFailed = useStore((s) => s.webglFailed)
@@ -51,6 +56,15 @@ export function App() {
   }, [gl])
 
   const no3d = !gl || webglFailed
+
+  // a newly collected item: let the celebration play, then cut to the locker where it lands
+  const lockerNew = useStore((s) => s.lockerNew)
+  const lockerOpen = useStore((s) => s.lockerOpen)
+  useEffect(() => {
+    if (!lockerNew || lockerOpen) return
+    const id = setTimeout(() => useStore.getState().openLocker(lockerNew), 1500)
+    return () => clearTimeout(id)
+  }, [lockerNew, lockerOpen])
 
   return (
     <div className={`app app--tabs app--tab-${profile && !editing ? tab : 'map'}${no3d ? ' app--no3d' : ''}${reduced ? ' app--reduced' : ''}`}>
@@ -79,6 +93,7 @@ export function App() {
           {/* map UI only renders on the map tab; the 3D scene above stays mounted on both */}
           {tab === 'map' && (
             <>
+              {!no3d && <div className="stadium-launchers"><button onClick={() => cameraBus.send({type:'focus',x:0,z:0,distance:190})}>{lang === 'ar' ? 'الاستاد على الخريطة' : 'Show stadium on map'}</button><button onClick={() => useStadiumView.getState().show()}>{lang === 'ar' ? 'أين أجلس؟' : 'Find my seat'}</button></div>}
               <Hud onEditProfile={() => setEditing(true)} />
               <StationList forceOpen={no3d} />
               <StationSheet />
@@ -87,10 +102,12 @@ export function App() {
           <EventsView active={tab === 'events'} onEditProfile={() => setEditing(true)} />
           <TabBar />
           <Menu onEditProfile={() => setEditing(true)} />
+          <Locker />
           <Celebration />
         </>
       )}
       {(!profile || editing) && <Onboarding onDone={() => setEditing(false)} editing={editing} />}
+      {profile && stadiumOpen && <Suspense fallback={<div className="loading">{t(lang, 'loading')}</div>}><StadiumExplorer /></Suspense>}
       <Toasts />
       <LiveRegion />
     </div>
