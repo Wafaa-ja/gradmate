@@ -1,0 +1,180 @@
+/* Campus glass: floating controls are frosted panes over the map and the page, and the bottom
+   navigation is a floating dock. Everything here is a skin over styles.css / events.css, so
+   removing the import in main.tsx brings the solid look back. Prefixed with .app to win on
+   specificity whatever the stylesheet order. */
+:root {
+  --glass: rgba(255, 253, 248, 0.66); /* small controls */
+  --glass-strong: rgba(255, 253, 248, 0.86); /* panels with reading text */
+  --glass-blur: blur(18px) saturate(170%);
+  --glass-edge: rgba(255, 255, 255, 0.75);
+  --glass-shadow: 0 10px 30px rgba(12, 46, 49, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --dock-gap: 10px;
+  --dock: calc(var(--tabbar-h) + var(--dock-gap) + var(--safe-b));
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ───────── panes ───────── */
+.app .icon-btn:not(.icon-btn--flat),
+.app .chip,
+.app .today__main,
+.app .travel,
+.app .pill:not(.pill--follow),
+.app .tabbar {
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+}
+.app .sheet,
+.app .drawer,
+.app .menu,
+.app .esheet,
+.app .landing__panel {
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-edge);
+}
+.app .landing__panel {
+  --glass-strong: rgba(255, 253, 248, 0.94); /* it sits on a dark picture: thinner glass turns grey */
+}
+.app .today__list {
+  background: rgba(17, 95, 102, 0.86);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+.app .toast {
+  background: rgba(18, 48, 47, 0.82);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.app .scrim,
+.app .esheet-scrim {
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+/* ───────── floating dock ───────── */
+.app .tabbar {
+  inset-inline: 12px;
+  bottom: calc(var(--dock-gap) + var(--safe-b));
+  max-width: 460px;
+  margin-inline: auto;
+  padding: 0 6px;
+  gap: 4px;
+  border-radius: 24px;
+}
+.app .tabbar__btn {
+  height: calc(var(--tabbar-h) - 10px);
+  margin-block: 4px;
+  border-radius: 18px;
+  color: #55625f; /* readable on glass; the old faint grey was not */
+  transition: background-color 0.25s var(--ease), color 0.25s var(--ease), transform 0.12s var(--ease);
+}
+.app .tabbar__btn.is-on {
+  background: rgba(17, 95, 102, 0.12);
+  color: var(--turquoise-d);
+}
+.app.app--tabs .events {
+  padding-bottom: calc(var(--dock) + 24px);
+}
+.app.app--tabs.app--tab-map .hud-bottom {
+  bottom: calc(var(--dock) + 10px);
+}
+.app.app--tabs.app--tab-map .drawer--static {
+  bottom: var(--dock);
+}
+/* the closet scene runs behind the dock; only its controls move up */
+.app.app--tabs .locker {
+  bottom: 0;
+}
+.app.app--tab-closet .tabbar {
+  z-index: 46; /* above the locker (44), which now reaches the screen's edge */
+}
+.app.app--tabs .locker__tray {
+  bottom: calc(var(--dock) + 8px);
+}
+.app.app--tabs .letter {
+  bottom: var(--dock);
+}
+
+/* ───────── calendar page: soft light for the glass to catch ───────── */
+.app .events {
+  background:
+    radial-gradient(60% 40% at 100% 0%, rgba(17, 95, 102, 0.13), transparent 70%),
+    radial-gradient(55% 38% at 0% 45%, rgba(240, 186, 79, 0.16), transparent 70%),
+    radial-gradient(70% 45% at 80% 100%, rgba(113, 184, 212, 0.2), transparent 70%),
+    var(--e-bg);
+}
+.app .kcal__day {
+  border-radius: 8px;
+}
+.app .kcal__day:not(.is-ceremony) {
+  background: rgba(255, 255, 255, 0.72);
+}
+
+/* ───────── motion ───────── */
+.app .btn:active:not(:disabled),
+.app .icon-btn:active:not(:disabled),
+.app .tabbar__btn:active,
+.app .today__main:active,
+.app .today__list:active,
+.app .ebtn:active:not(:disabled),
+.app .kcal__day:active:not(:disabled) {
+  transform: scale(0.96);
+}
+.app .icon-btn,
+.app .today__main,
+.app .today__list,
+.app .ebtn,
+.app .kcal__day {
+  transition: transform 0.12s var(--ease), background-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+.app .events {
+  animation: view-in 0.28s var(--ease);
+}
+@keyframes view-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.app.app--reduced .events {
+  animation: none;
+}
+.app.app--reduced * {
+  transition-duration: 0.01ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app .events {
+    animation: none;
+  }
+}
+
+/* ───────── solid fallback: low graphics setting, reduced transparency, no support ───────── */
+.app.app--lite {
+  --glass: var(--surface);
+  --glass-strong: var(--surface);
+  --glass-blur: none;
+}
+.app.app--lite .scrim,
+.app.app--lite .esheet-scrim {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass: var(--surface);
+    --glass-strong: var(--surface);
+    --glass-blur: none;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --glass: var(--surface);
+    --glass-strong: var(--surface);
+  }
+}

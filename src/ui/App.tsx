@@ -48,6 +48,8 @@ export function App() {
   const hideCurtain = useCallback(() => setCurtain(false), [])
   const [gl] = useState(webglAvailable)
   const reduced = useReducedMotion()
+  // the low graphics setting also drops the blur behind glass surfaces
+  const lite = useStore((s) => s.settings.quality === 'low')
 
   useEffect(() => {
     document.documentElement.lang = lang
@@ -79,7 +81,7 @@ export function App() {
 
   if (!profile) {
     return (
-      <div className={`app${reduced ? ' app--reduced' : ''}`}>
+      <div className={`app${reduced ? ' app--reduced' : ''}${lite ? ' app--lite' : ''}`}>
         <Landing />
         <Toasts />
         <LiveRegion />
@@ -88,7 +90,7 @@ export function App() {
   }
 
   return (
-    <div className={`app app--tabs app--tab-${!editing ? tab : 'map'}${no3d ? ' app--no3d' : ''}${reduced ? ' app--reduced' : ''}`}>
+    <div className={`app app--tabs app--tab-${!editing ? tab : 'map'}${no3d ? ' app--no3d' : ''}${reduced ? ' app--reduced' : ''}${lite ? ' app--lite' : ''}`}>
       {/* A button, not a link: the list only exists once opened, so a #station-list link had no target.
           Opening the list moves focus to its heading (StationList). */}
       <button type="button" className="skip-link" onClick={() => useStore.getState().setListOpen(true)}>
