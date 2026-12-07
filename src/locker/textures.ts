@@ -345,35 +345,3 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.arcTo(x, y, x + w, y, r)
   ctx.closePath()
 }
-
-/** Mirror: cool silver with soft diagonal reflection streaks (reads as glass without an env map). */
-export function mirrorGlass() {
-  return cached('mirror', () => {
-    const [c, ctx] = canvas(256, 256)
-    const g = ctx.createLinearGradient(0, 0, 256, 256)
-    g.addColorStop(0, '#9FB4BE')
-    g.addColorStop(0.45, '#E6EEF1')
-    g.addColorStop(0.55, '#C6D4DA')
-    g.addColorStop(1, '#7E939D')
-    ctx.fillStyle = g
-    ctx.fillRect(0, 0, 256, 256)
-    ctx.globalAlpha = 0.5
-    ctx.fillStyle = '#FFFFFF'
-    ctx.beginPath()
-    ctx.moveTo(40, 256)
-    ctx.lineTo(110, 256)
-    ctx.lineTo(256, 110)
-    ctx.lineTo(256, 60)
-    ctx.closePath()
-    ctx.fill()
-    ctx.globalAlpha = 0.25
-    ctx.beginPath()
-    ctx.moveTo(0, 170)
-    ctx.lineTo(0, 140)
-    ctx.lineTo(140, 0)
-    ctx.lineTo(160, 0)
-    ctx.closePath()
-    ctx.fill()
-    return tex(c)
-  })
-}

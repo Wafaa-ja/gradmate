@@ -3,7 +3,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls, useTexture } from '@react-three/drei'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import * as THREE from 'three'
-import { banner, floorTiles, glowSprite, lockerFront, lockerInner, LOCKER_BLUE, mirrorGlass, pennant, shaftGradient, stickyNote, wallBlocks } from './textures'
+import { banner, floorTiles, glowSprite, lockerFront, lockerInner, LOCKER_BLUE, pennant, shaftGradient, stickyNote, wallBlocks } from './textures'
 import { Appear, Bisht, Diploma, ENV_H, Envelope, GhutraIgal, Gown, Hanger, Mortarboard, type EnvelopeState } from './LockerItems'
 import type { Gender, Lang } from '../data/types'
 import { ShelfLetters } from './ShelfLetters'
@@ -315,7 +315,7 @@ function Books() {
   )
 }
 
-/** Mirror, a polaroid of the graduate, a pennant, a sticky note and the invitation basket. */
+/** A polaroid of the graduate, a pennant, a sticky note and the invitation basket. */
 function DoorInside(p: LockerSceneProps) {
   const photo = useTexture(p.gender === 'female' ? '/img/avatar-female.jpg' : '/img/avatar-male.jpg')
   photo.colorSpace = THREE.SRGBColorSpace
@@ -334,15 +334,6 @@ function DoorInside(p: LockerSceneProps) {
 
   return (
     <group>
-      {/* mirror */}
-      <mesh position={[0, 1.6, 0.004]}>
-        <boxGeometry args={[0.28, 0.26, 0.006]} />
-        <meshStandardMaterial map={mirrorGlass()} emissiveMap={mirrorGlass()} emissive="#6F858F" metalness={0.2} roughness={0.15} />
-      </mesh>
-      <mesh position={[0, 1.6, 0.002]}>
-        <boxGeometry args={[0.3, 0.28, 0.004]} />
-        <meshStandardMaterial color="#1E2226" roughness={0.6} />
-      </mesh>
       {/* pennant */}
       <mesh geometry={pennantGeo} position={[-0.15, 1.38, 0.006]} rotation-z={-0.06}>
         <meshStandardMaterial map={flag} roughness={0.95} side={THREE.DoubleSide} />
