@@ -1,0 +1,9 @@
+node_modules
+dist
+*.local
+.DS_Store
+*.tsbuildinfo
+# secrets and machine-specific settings
+.mcp.json
+.env*
+.claude/

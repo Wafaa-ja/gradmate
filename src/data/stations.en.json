@@ -1,0 +1,108 @@
+{
+  "_note": "English overlay for stations.json, keyed by station id. Only text fields are translated; dates, ids and order always come from stations.json.",
+  "graduation-status": {
+    "title": "Graduation status",
+    "question": "Am I graduating?",
+    "summary": "Check that your name is on the batch 57 graduates list, then confirm attendance and fill in the size and guests survey.",
+    "steps": ["Check that your name, college and degree appear in your details.", "Confirm your attendance using the attendance form.", "Fill in the gown size and number of guests survey."],
+    "location": "Online",
+    "next_deadline": "Last day to confirm attendance",
+    "links": ["Confirm attendance", "Size and guests survey"]
+  },
+  "gown-schedule": {
+    "title": "Gown appointment",
+    "question": "When do I collect my gown?",
+    "summary": "Gowns are handed out in batches; each graduate has a set pickup day shown in their details (gown_pickup_date).",
+    "steps": ["Check your assigned pickup day.", "If you are outside the Eastern Province, wait for the organisers to arrange pickup."],
+    "male": { "window": "Sunday 4 April to Thursday 8 April 2027, 8:30 am – 5:00 pm" },
+    "female": { "window": "Sunday 4 April to Thursday 8 April 2027, 9:00 am – 4:00 pm" },
+    "next_deadline": "Last day to collect the gown"
+  },
+  "gown-pickup": {
+    "title": "Gown pickup",
+    "question": "Where do I collect it?",
+    "summary": "Collect your graduation attire from your assigned location and review the approved dress code for the ceremony.",
+    "steps": ["Go to the pickup location on your assigned day.", "Check the gown size when you collect it.", "Review the approved dress code before ceremony day."],
+    "male": {
+      "location": "Building 54, Room 004",
+      "dress_code": "White thobe, white ghutra or white shemagh with a black agal, the graduation bisht provided by the university, and formal shoes.",
+      "not_allowed": ["Red shemagh", "Unapproved head covering"]
+    },
+    "female": {
+      "location": "Building 68, Room 1-002",
+      "dress_code": "Gown, cap and sash; a black hijab covering the hair fully; a black abaya or a long loose skirt or long loose black trousers; formal black shoes.",
+      "not_allowed": ["Coloured hijab", "Short, tight or coloured clothing under the gown", "High heels", "Carrying a bag"]
+    },
+    "bring": ["University ID card"],
+    "next_deadline": "Last day to collect the gown",
+    "note": "Not following the approved dress code prevents participation in the ceremony."
+  },
+  "invitations": {
+    "title": "Invitations",
+    "question": "Whom do I invite, and how?",
+    "summary": "Each graduate gets two e-invitations for the main ceremony by university email and WhatsApp; each invitation admits one person only.",
+    "steps": ["Make sure both invitations reached your university email and WhatsApp.", "Send each invitation to one guest — an invitation does not cover everyone in the car.", "Graduates who attend the rehearsal get one extra invitation free."],
+    "rules": ["No entry without an invitation.", "Children under eight, including infants, are not admitted.", "Non-graduating students do not attend without an invitation."],
+    "next_deadline": "Rehearsal"
+  },
+  "rehearsal": {
+    "title": "Rehearsal",
+    "question": "When and where is the rehearsal?",
+    "summary": "The rehearsal is on Wednesday 14 April 2027 at 8:30 pm. Attending matters for organising the procession, and attendees get one extra free invitation.",
+    "steps": ["Attend the rehearsal on time.", "Follow the organisers to learn your place in the procession."],
+    "next_deadline": "Ceremony day"
+  },
+  "parking": {
+    "title": "Parking",
+    "question": "Where do I park?",
+    "summary": "Each group has assigned parking and university security directs each group to it. Closest to the stadium: 54, 59 and 60.",
+    "steps": ["Follow university security signs to your group's parking.", "Accessible parking is available with supporting documents.", "Carts take elderly guests from guest parking to the stadium."],
+    "male": { "parking": "P71 for male students living off campus" },
+    "female": { "parking": "P1 for female students living off campus" },
+    "next_deadline": "Last assembly time"
+  },
+  "buses": {
+    "title": "Buses",
+    "question": "Where do I catch the bus?",
+    "summary": "Buses take graduates and guests from the parkings and Station 303 to the stadium on ceremony day.",
+    "steps": ["Board the bus at the stop nearest your parking or housing.", "Make sure you arrive before 5:00 pm."],
+    "male": { "pickup": "Station 303" },
+    "female": { "pickup": "University schools parking" },
+    "next_deadline": "Last assembly time"
+  },
+  "gate": {
+    "title": "Route to the gate",
+    "question": "Where do I walk in?",
+    "summary": "Graduates arrive at 5:00 pm, then enter the stadium through the East Gate as the procession begins.",
+    "steps": ["Arrive at 5:00 pm.", "Follow the organisers' instructions.", "Enter the stadium through the East Gate (3) with your group."],
+    "male": { "stadium_gate": "East Gate (3)" },
+    "female": { "stadium_gate": "East Gate (3)" },
+    "bring": ["Full graduation attire"],
+    "next_deadline": "Ceremony start",
+    "note": "Gate allocation is a hackathon sample based on the stadium gates map."
+  },
+  "seating": {
+    "title": "Seating",
+    "question": "Where do I sit, by college?",
+    "summary": "Each college has a pre-assigned area on the field in front of the stage; graduates do not choose their seats.",
+    "steps": ["Find your seating zone in your details (seat_zone).", "Sit in your assigned row and seat (seat_row and seat_number)."],
+    "location": "The field, university stadium",
+    "next_deadline": "Ceremony start"
+  },
+  "certificate": {
+    "title": "Certificate",
+    "question": "How do I reach the stage and receive it?",
+    "summary": "The ceremony starts Thursday 15 April 2027 at 8:00 pm. Each college walks in turn around the seating to the stage to receive certificates, then returns to its seats.",
+    "steps": ["Wait for your college's turn in the procession (college_order_in_march).", "Follow the procession route to the stage.", "Receive your certificate, then return to your seat."],
+    "location": "The stage, west end of the field",
+    "next_deadline": "End of the ceremony"
+  },
+  "after": {
+    "title": "After the ceremony",
+    "question": "How do I leave, and what's next?",
+    "summary": "Male and female graduates leave through separate exits, then meet their families outside the stadium.",
+    "steps": ["Leave through your assigned exit after the ceremony ends.", "Meet your family outside the stadium."],
+    "male": { "exit": "Male graduates exit" },
+    "female": { "exit": "Female graduates exit" }
+  }
+}

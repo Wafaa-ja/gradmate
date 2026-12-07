@@ -1,0 +1,78 @@
+import { Suspense, useEffect, useState } from 'react'
+import { Canvas } from '@react-three/fiber'
+import { PerformanceMonitor } from '@react-three/drei'
+import * as THREE from 'three'
+import { useStore } from '../state/store'
+import { walker } from '../nav/navigator'
+import { useReducedMotion } from '../logic/useMotionPref'
+import { Lights } from './Lights'
+import { Ground } from './Ground'
+import { Stadium } from './Stadium'
+import { Buildings } from './Buildings'
+import { Character } from './Character'
+import { CameraRig } from './CameraRig'
+import { MarkerLayer } from './Markers'
+import { AnchorProjector } from './anchors'
+import { RouteLine } from './RouteLine'
+
+/** Starting guess for "auto" quality: phones and low-core devices start light. */
+function guessLow(): boolean {
+  const nav = window.navigator as Navigator & { deviceMemory?: number }
+  const cores = nav.hardwareConcurrency ?? 4
+  const mem = nav.deviceMemory ?? 4
+  const coarse = window.matchMedia?.('(pointer: coarse)').matches
+  return cores <= 4 || mem <= 3 || (!!coarse && window.devicePixelRatio > 2.5 && cores <= 6)
+}
+
+export function Experience() {
+  const quality = useStore((s) => s.settings.quality)
+  const fastWalk = useStore((s) => s.settings.fastWalk)
+  const reduced = useReducedMotion()
+  const [autoLow, setAutoLow] = useState(guessLow)
+  const low = quality === 'low' || (quality === 'auto' && autoLow)
+
+  useEffect(() => walker.setSpeed(fastWalk, reduced), [fastWalk, reduced])
+
+  // Limit device pixel ratio: phones with DPR 3 render at ≤1.5 (light) or ≤2 (high)
+  const dprMax = Math.min(window.devicePixelRatio || 1, low ? 1.25 : 2)
+
+  return (
+    <>
+    <Canvas
+      className="scene"
+      dpr={[1, dprMax]}
+      shadows={low ? false : { type: THREE.PCFSoftShadowMap }}
+      gl={{ antialias: !low, powerPreference: 'high-performance', alpha: false }}
+      camera={{ fov: 40, near: 1, far: 2200, position: [170, 75, 90] }}
+      onCreated={({ gl }) => {
+        gl.toneMapping = THREE.ACESFilmicToneMapping
+        gl.toneMappingExposure = 1.05
+        const canvas = gl.domElement
+        canvas.addEventListener('webglcontextlost', (e) => {
+          e.preventDefault()
+          useStore.getState().setWebglFailed(true)
+        })
+      }}
+      aria-label="3D map"
+    >
+      <color attach="background" args={['#DCEBEF']} />
+      <fog attach="fog" args={['#DCEBEF', 380, 1100]} />
+      {quality === 'auto' && (
+        <PerformanceMonitor onDecline={() => setAutoLow(true)} onIncline={() => {}} flipflops={2} />
+      )}
+      <Lights shadows={!low} />
+      <Ground lowQuality={low} />
+      <Suspense fallback={null}>
+        <Stadium lowQuality={low} />
+      </Suspense>
+      <Buildings lowQuality={low} />
+      {/* order matters: Character advances the walker before CameraRig reads it */}
+      <Character />
+      <CameraRig />
+      <RouteLine />
+      <AnchorProjector />
+    </Canvas>
+    <MarkerLayer />
+    </>
+  )
+}
