@@ -236,6 +236,11 @@ const S = {
   lgCeremony: { ar: 'يوم الحفل', en: 'Ceremony day' },
   lgOpen: { ar: 'خطوة متاحة', en: 'Step open' },
   lgWeekend: { ar: 'عطلة نهاية الأسبوع', en: 'Weekend' },
+  nothingToday: { ar: 'لا شيء مجدول اليوم', en: 'Nothing scheduled today' },
+  nextUp: { ar: 'التالي: {title} ({date})', en: 'Next: {title} ({date})' },
+  viewAs: { ar: 'طريقة العرض', en: 'View as' },
+  viewGrid: { ar: 'عرض التقويم', en: 'Calendar view' },
+  viewList: { ar: 'عرض القائمة', en: 'List view' },
   dataNote: { ar: 'المواعيد من بيانات المحطات الرسمية للهاكاثون (افتراضية).', en: 'Dates come from the hackathon station data (hypothetical).' },
 } as const
 

@@ -131,102 +131,187 @@
   background: var(--e-urgent);
 }
 
-/* next task: one flat deep-green block, like the green weeks of the KFUPM calendar */
-.enext {
-  position: relative;
-  overflow: hidden;
-  padding: 20px 20px 18px;
-  border-radius: 6px;
-  background: var(--e-accent);
-  color: #f7f1e3;
-}
-.enext__eyebrow {
-  margin: 0;
-  font-size: 13px;
-  color: rgba(247, 241, 227, 0.75);
-}
-.enext__status {
-  color: #f7f1e3;
-  font-weight: 700;
-}
-.enext--urgent .enext__status {
-  color: #fff;
-  background: var(--e-urgent);
-  padding: 1px 8px;
-  border-radius: 3px;
-}
-.enext__title {
-  position: relative;
-  z-index: 1;
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-size: clamp(28px, 8vw, 36px);
-  line-height: 1.15;
-  margin: 6px 0 2px;
-  max-width: 80%;
-}
-.enext__q {
-  position: relative;
-  z-index: 1;
-  margin: 0 0 10px;
-  font-size: 15px;
-  color: rgba(247, 241, 227, 0.85);
-  max-width: 80%;
-}
-.enext__meta {
-  position: relative;
-  z-index: 1;
-  margin: 0;
-  font-size: 14px;
-  font-weight: 400;
-}
-.enext__acts {
-  position: relative;
-  z-index: 1;
+/* today: thin one-line chips, like events in Google Calendar */
+.gtoday__head {
   display: flex;
-  flex-wrap: wrap;
+  align-items: baseline;
   gap: 8px;
-  margin-top: 16px;
-}
-.enext__btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 16px;
-  border-radius: 4px;
-  border: 1px solid rgba(247, 241, 227, 0.45);
-  background: none;
-  color: #f7f1e3;
-  font: inherit;
+  margin: 0 0 8px;
   font-size: 15px;
   font-weight: 700;
-  text-decoration: none;
-  cursor: pointer;
-}
-.enext__btn:hover {
-  background: rgba(247, 241, 227, 0.1);
-}
-.enext__btn--primary {
-  background: #f7f1e3;
-  border-color: #f7f1e3;
   color: var(--e-accent);
 }
-.enext__btn--primary:hover {
+.gtoday__head span {
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--e-mute);
+}
+.gtoday__back {
+  margin-inline-start: auto;
+  min-height: 0;
+  font-size: 13px;
+}
+.gtoday__none {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 6px;
   background: #fff;
+  border: 1px solid var(--e-line);
+  font-size: 14px;
+  color: var(--e-mute);
 }
-.enext__wm {
-  position: absolute;
-  inset-inline-end: -14px;
-  bottom: -18px;
-  width: 150px;
-  height: 150px;
-  color: #f7f1e3;
-  opacity: 0.16;
-  pointer-events: none;
+.gtoday__none .elink {
+  min-height: 0;
+  font-size: 14px;
 }
-[dir='rtl'] .enext__wm {
-  transform: scaleX(-1);
+.gchips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.gchips > li {
+  min-width: 0;
+}
+.gchip {
+  width: 100%;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border: 0;
+  border-inline-start: 4px solid #c9a24c;
+  border-radius: 4px;
+  background: #f6eedb;
+  color: var(--e-ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.gchip--event {
+  border-inline-start-color: var(--green);
+  background: #e3f2ec;
+}
+.gchip--urgent {
+  border-inline-start-color: var(--e-urgent);
+  background: #f6e6e8;
+}
+.gchip.is-done,
+.gchip.is-missed {
+  background: #f1efea;
+  border-inline-start-color: var(--e-faint);
+  color: var(--e-mute);
+}
+.gchip.is-done .gchip__title {
+  text-decoration: line-through;
+}
+.gchip:hover {
+  filter: brightness(0.97);
+}
+.gchip__title {
+  flex: none;
+  max-width: 55%;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gchip__time {
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  color: var(--e-mute);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gchip__flag {
+  flex: none;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--e-urgent);
+}
+
+/* view switch: grid / list */
+.kview {
+  margin-inline-start: auto;
+  display: inline-flex;
+  border: 1px solid var(--e-line);
+  border-radius: 6px;
+  overflow: hidden;
+  align-self: center;
+}
+.kview__btn {
+  width: 40px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: #fff;
+  color: var(--e-mute);
+  cursor: pointer;
+}
+.kview__btn[aria-checked='true'] {
+  background: var(--e-accent);
+  color: #fff;
+}
+
+/* list view (schedule) */
+.agenda {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.agenda__month {
+  margin: 16px 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--e-accent);
+}
+.agenda__day:first-child .agenda__month {
+  margin-top: 4px;
+}
+.agenda__row {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--e-line);
+}
+.agenda__date {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  line-height: 1.1;
+}
+.agenda__wd {
+  font-size: 11px;
+  color: var(--e-mute);
+}
+.agenda__n {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.agenda__day.is-today .agenda__n {
+  background: var(--e-accent);
+  color: #fff;
+}
+.agenda__day.is-past .agenda__date {
+  opacity: 0.5;
+}
+.events__day[hidden] {
+  display: none;
 }
 
 /* KFUPM-style academic calendar */
@@ -533,7 +618,7 @@
     text-align: center;
   }
   .kcal__day {
-    height: 112px;
+    height: clamp(64px, calc((100dvh - 300px) / 6), 104px);
   }
   .kcal__num {
     top: 6px;
@@ -546,7 +631,7 @@
     inset-inline: 6px;
     z-index: 1;
     display: -webkit-box;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 1;
     -webkit-box-orient: vertical;
     overflow: hidden;
     font-size: 11.5px;
@@ -901,25 +986,8 @@
     padding: 16px 32px 0;
     gap: 24px;
   }
-  .enext {
-    padding: 28px 32px 26px;
-  }
-  .enext__title {
-    font-size: 40px;
-  }
-  .enext__wm {
-    width: 200px;
-    height: 200px;
-    inset-inline-end: 24px;
-    bottom: -30px;
-  }
 }
 @media (min-width: 1100px) {
-  .events__body {
-    grid-template-columns: minmax(0, 1fr) 320px;
-    align-items: start;
-    gap: 40px;
-  }
   .events__day {
     position: sticky;
     top: 16px;
@@ -940,3 +1008,4 @@
     padding-top: 12px;
   }
 }
+
