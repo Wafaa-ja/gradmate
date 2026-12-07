@@ -163,59 +163,186 @@ const TRUE_SCALE = 1.12
 /** how far the body drops when sitting (figure units ≈ metres at true size) */
 const SIT_DROP = 0.4
 
-const busWhite = new THREE.MeshStandardMaterial({ color: '#F4F2EC', roughness: 0.55 })
-const busGlass = new THREE.MeshStandardMaterial({ color: '#1C2B33', roughness: 0.15, metalness: 0.3 })
+const busWhite = new THREE.MeshStandardMaterial({ color: '#F4F4F1', roughness: 0.45 })
+const busGlass = new THREE.MeshStandardMaterial({ color: '#16222A', roughness: 0.12, metalness: 0.45 })
 const tyre = new THREE.MeshStandardMaterial({ color: '#1A1A1A', roughness: 0.9 })
-const roofGrey = new THREE.MeshStandardMaterial({ color: '#B9BEC0', roughness: 0.7 })
+const roofGrey = new THREE.MeshStandardMaterial({ color: '#C9CDCF', roughness: 0.6 })
+const arch = new THREE.MeshStandardMaterial({ color: '#202426', roughness: 0.8, side: THREE.DoubleSide })
+const hub = new THREE.MeshStandardMaterial({ color: '#C8CCCE', roughness: 0.35, metalness: 0.6 })
+const lamp = new THREE.MeshStandardMaterial({ color: '#FFF6D8', emissive: '#FFF0C0', emissiveIntensity: 0.4 })
 
 /**
- * The university shuttle bus, in the colour of the graduate's line on the transport map.
- * Drawn ×1.5 (like the figure, enlarged), so it reads from the chase camera. Faces +z (the walk direction).
+ * The lower-body wrap of the KFUPM campus buses: a blue sky over green hills with graduates,
+ * a gold cap and a star, "Dream Big & Accomplish" and the university name. Drawn once on a canvas.
+ */
+let wrapTexture: THREE.CanvasTexture | null = null
+function busWrap() {
+  if (wrapTexture) return wrapTexture
+  const W = 1024
+  const H = 128
+  const c = document.createElement('canvas')
+  c.width = W
+  c.height = H
+  const g = c.getContext('2d')!
+  const sky = g.createLinearGradient(0, 0, 0, H)
+  sky.addColorStop(0, '#1F4E9A')
+  sky.addColorStop(0.55, '#3C86D0')
+  sky.addColorStop(1, '#8CC8EE')
+  g.fillStyle = sky
+  g.fillRect(0, 0, W, H)
+  // clouds
+  g.fillStyle = 'rgba(255,255,255,0.85)'
+  for (const [x, y, r] of [[90, 70, 16], [115, 64, 20], [140, 72, 14], [560, 60, 14], [585, 54, 18], [610, 62, 13], [880, 70, 15], [902, 64, 18]]) {
+    g.beginPath()
+    g.arc(x, y, r, 0, Math.PI * 2)
+    g.fill()
+  }
+  // green hills along the bottom
+  g.fillStyle = '#4FA83D'
+  g.beginPath()
+  g.moveTo(0, H)
+  for (let x = 0; x <= W; x += 16) g.lineTo(x, H - 26 - Math.sin(x / 70) * 9 - Math.sin(x / 23) * 3)
+  g.lineTo(W, H)
+  g.fill()
+  g.fillStyle = '#78C247'
+  g.fillRect(0, H - 10, W, 10)
+  // star and slogan (front half)
+  const star = (cx: number, cy: number, r: number) => {
+    g.beginPath()
+    for (let i = 0; i < 10; i++) {
+      const a = (i * Math.PI) / 5 - Math.PI / 2
+      const rr = i % 2 ? r * 0.45 : r
+      g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr)
+    }
+    g.closePath()
+    g.fill()
+  }
+  g.fillStyle = '#F5C542'
+  star(250, 34, 15)
+  star(700, 30, 9)
+  g.fillStyle = '#FFFFFF'
+  g.font = 'bold 22px system-ui, sans-serif'
+  g.textAlign = 'left'
+  g.fillText('نحلم ونحقق', 280, 32)
+  g.font = '600 17px system-ui, sans-serif'
+  g.fillText('Dream Big & Accomplish', 280, 55)
+  // graduates: a male graduate in a white thobe and bisht, a female graduate in a black gown
+  const person = (x: number, robe: string, trim: string, head: string) => {
+    g.fillStyle = robe
+    g.beginPath()
+    g.moveTo(x - 13, H - 14)
+    g.lineTo(x - 9, H - 70)
+    g.lineTo(x + 9, H - 70)
+    g.lineTo(x + 13, H - 14)
+    g.fill()
+    g.fillStyle = trim
+    g.fillRect(x - 2, H - 70, 4, 56)
+    g.fillStyle = '#E2B48C'
+    g.beginPath()
+    g.arc(x, H - 79, 8, 0, Math.PI * 2)
+    g.fill()
+    g.fillStyle = head
+    g.beginPath()
+    g.arc(x, H - 82, 9, Math.PI, 0)
+    g.fill()
+  }
+  person(770, '#FFFFFF', '#C9A227', '#FFFFFF')
+  person(805, '#1E1E1E', '#2B6CD9', '#1E1E1E')
+  // gold mortarboard
+  g.fillStyle = '#E2A935'
+  g.beginPath()
+  g.moveTo(838, 42)
+  g.lineTo(870, 30)
+  g.lineTo(902, 42)
+  g.lineTo(870, 54)
+  g.fill()
+  g.fillRect(858, 46, 24, 14)
+  // university name plate
+  g.fillStyle = '#FFFFFF'
+  g.font = 'bold 24px system-ui, sans-serif'
+  g.fillText('KFUPM', 920, 30)
+  wrapTexture = new THREE.CanvasTexture(c)
+  wrapTexture.colorSpace = THREE.SRGBColorSpace
+  wrapTexture.anisotropy = 4
+  return wrapTexture
+}
+
+const WHEELS = [
+  [-1.1, 3.4],
+  [1.1, 3.4],
+  [-1.1, -3.2],
+  [1.1, -3.2],
+] as const
+
+/**
+ * A KFUPM campus bus, after the real ones: white roof, tinted glass all along the side, and the
+ * illustrated blue-and-green wrap on the lower body. The graduate's line colour shows on the
+ * destination sign. Drawn ×1.5 (like the figure, enlarged), so it reads from the chase camera.
+ * Faces +z (the walk direction); doors on the right (+x).
  */
 const Bus = forwardRef<THREE.Group, { color: string }>(function Bus({ color }, ref) {
-  const body = useMemo(() => new THREE.MeshStandardMaterial({ color, roughness: 0.5 }), [color])
+  const sign = useMemo(() => new THREE.MeshStandardMaterial({ color, roughness: 0.5, emissive: color, emissiveIntensity: 0.25 }), [color])
+  const wrap = useMemo(() => new THREE.MeshStandardMaterial({ map: busWrap(), roughness: 0.5 }), [])
   return (
     <group ref={ref} visible={false} scale={1.5}>
-      <mesh material={busWhite} position-y={1.75} castShadow>
-        <boxGeometry args={[2.5, 2.3, 11]} />
+      {/* white shell: lower body and roof */}
+      <mesh material={busWhite} position-y={0.95} castShadow>
+        <boxGeometry args={[2.5, 1.2, 11]} />
       </mesh>
-      {/* line-colour band and skirt */}
-      <mesh material={body} position-y={0.95}>
-        <boxGeometry args={[2.54, 0.7, 11.04]} />
+      <mesh material={busWhite} position-y={2.9} castShadow>
+        <boxGeometry args={[2.5, 0.4, 11]} />
       </mesh>
-      {/* roof air-conditioning units and a line-colour stripe along each side under the windows */}
-      {[-2.6, 1.8].map((z) => (
-        <mesh key={z} material={roofGrey} position={[0, 3.05, z]}>
-          <boxGeometry args={[1.6, 0.32, 2.2]} />
-        </mesh>
-      ))}
+      {/* tinted glass band all round */}
+      <mesh material={busGlass} position-y={2.1}>
+        <boxGeometry args={[2.46, 1.2, 10.96]} />
+      </mesh>
+      {/* the illustrated wrap on both sides of the lower body */}
       {[-1, 1].map((side) => (
-        <mesh key={`s${side}`} material={body} position={[side * 1.27, 2.62, -0.2]}>
-          <boxGeometry args={[0.03, 0.16, 10.4]} />
+        <mesh key={`w${side}`} material={wrap} position={[side * 1.262, 0.98, 0]} rotation-y={(side * Math.PI) / 2}>
+          <planeGeometry args={[11, 1.14]} />
         </mesh>
       ))}
-      {/* side windows and the windscreen */}
-      {[-1, 1].map((side) => (
-        <mesh key={side} material={busGlass} position={[side * 1.26, 2.05, -0.4]}>
-          <boxGeometry args={[0.04, 0.9, 9]} />
+      {/* doors on the right: glass to the ground, front and middle */}
+      {[4.4, 0.4].map((z) => (
+        <mesh key={`d${z}`} material={busGlass} position={[1.27, 1.55, z]}>
+          <boxGeometry args={[0.03, 2.3, 1.15]} />
         </mesh>
       ))}
-      <mesh material={busGlass} position={[0, 2.0, 5.51]}>
-        <boxGeometry args={[2.2, 1.3, 0.04]} />
-      </mesh>
-      {/* destination sign */}
-      <mesh material={body} position={[0, 2.82, 5.52]}>
-        <boxGeometry args={[1.6, 0.26, 0.04]} />
-      </mesh>
-      {[
-        [-1.1, 3.6],
-        [1.1, 3.6],
-        [-1.1, -3.4],
-        [1.1, -3.4],
-      ].map(([x, z]) => (
-        <mesh key={`${x}${z}`} material={tyre} position={[x, 0.5, z]} rotation-z={Math.PI / 2}>
-          <cylinderGeometry args={[0.5, 0.5, 0.4, 14]} />
+      {/* roof units */}
+      {[-2.8, 1.6].map((z) => (
+        <mesh key={z} material={roofGrey} position={[0, 3.22, z]}>
+          <boxGeometry args={[1.7, 0.26, 2.4]} />
         </mesh>
+      ))}
+      {/* front: big windscreen, line-colour destination sign, headlights */}
+      <mesh material={busGlass} position={[0, 1.95, 5.51]}>
+        <boxGeometry args={[2.3, 1.5, 0.04]} />
+      </mesh>
+      <mesh material={sign} position={[0, 2.88, 5.52]}>
+        <boxGeometry args={[1.7, 0.26, 0.04]} />
+      </mesh>
+      {[-0.9, 0.9].map((x) => (
+        <mesh key={`l${x}`} material={lamp} position={[x, 0.75, 5.52]}>
+          <boxGeometry args={[0.4, 0.14, 0.04]} />
+        </mesh>
+      ))}
+      {/* rear window */}
+      <mesh material={busGlass} position={[0, 2.15, -5.51]}>
+        <boxGeometry args={[2.1, 0.9, 0.04]} />
+      </mesh>
+      {/* wheel arches, tyres and silver hubs */}
+      {WHEELS.map(([x, z]) => (
+        <group key={`${x}${z}`} position={[x, 0.5, z]}>
+          <mesh material={arch} position-x={Math.sign(x) * 0.12} rotation-z={Math.PI / 2}>
+            <cylinderGeometry args={[0.66, 0.66, 0.3, 16, 1, true, -Math.PI / 2, Math.PI]} />
+          </mesh>
+          <mesh material={tyre} rotation-z={Math.PI / 2}>
+            <cylinderGeometry args={[0.5, 0.5, 0.4, 16]} />
+          </mesh>
+          <mesh material={hub} position-x={Math.sign(x) * 0.21} rotation-z={Math.PI / 2}>
+            <cylinderGeometry args={[0.28, 0.28, 0.02, 16]} />
+          </mesh>
+        </group>
       ))}
     </group>
   )

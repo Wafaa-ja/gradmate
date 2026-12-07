@@ -33,7 +33,10 @@ const CHASE_TARGET_Y = 3.2
 /** how quickly the chase camera swings round to the walking direction (1/s) */
 const CHASE_TURN = 2.4
 /** ceremony day: riding the bus, and in the chair row at true size */
-const CHASE_BUS = 52
+const CHASE_BUS = 46
+/** riding the bus, the camera swings off to the door side (right) and lower, so its wrap shows */
+const BUS_SIDE_YAW = -0.75
+const BUS_POLAR = 1.12
 const CHASE_CLOSE = 6.5
 const CHASE_STADIUM = 15
 
@@ -49,6 +52,7 @@ export function CameraRig() {
   const chaseDist = useRef(CHASE_D)
   const chaseYaw = useRef<number | null>(null) // null = not chasing
   const polar = useRef(CHASE_POLAR)
+  const side = useRef(0)
   const navStatus = useStore((s) => s.navStatus)
 
   // every new walk starts at the standard chase distance (a pinch during the walk then sticks)
@@ -173,10 +177,14 @@ export function CameraRig() {
       const ahead = close ? -0.6 : small ? 1.5 : CHASE_LOOK_AHEAD
       const ty = close ? 0.8 : small ? 1.4 : CHASE_TARGET_Y
       // in the chair row the camera drops lower, looking across the field to the stage
-      polar.current += ((close ? 1.08 : small ? 1.06 : CHASE_POLAR) - polar.current) * ease(2.5)
+      const bus = walker.mode === 'bus'
+      polar.current += ((bus ? BUS_POLAR : close ? 1.08 : small ? 1.06 : CHASE_POLAR) - polar.current) * ease(2.5)
+      side.current += ((bus ? BUS_SIDE_YAW : 0) - side.current) * ease(1.5)
       c.target.set(st.x + fx * ahead, st.y + ty, st.z + fz * ahead)
       const back = Math.sin(polar.current) * dist
-      camera.position.set(c.target.x - fx * back, c.target.y + Math.cos(polar.current) * dist, c.target.z - fz * back)
+      const bx = Math.sin(chaseYaw.current + side.current)
+      const bz = Math.cos(chaseYaw.current + side.current)
+      camera.position.set(c.target.x - bx * back, c.target.y + Math.cos(polar.current) * dist, c.target.z - bz * back)
       liftAboveRoofs(small ? 2.2 : 8)
       return
     }
