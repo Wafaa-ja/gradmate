@@ -41,7 +41,7 @@ export function LockerScene(props: LockerSceneProps) {
     <Canvas
       className="locker__canvas"
       dpr={[1, dpr]}
-      shadows={props.low ? false : { type: THREE.PCFSoftShadowMap }}
+      shadows={props.low ? false : { type: THREE.PCFShadowMap }}
       camera={{ fov: 34, near: 0.05, far: 40, position: [2.6, 1.7, 6.2] }}
       gl={{ antialias: !props.low, powerPreference: 'high-performance' }}
       onCreated={({ gl }) => {

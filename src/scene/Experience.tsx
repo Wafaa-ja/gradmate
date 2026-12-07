@@ -43,7 +43,7 @@ export function Experience() {
       frameloop={lockerOpen ? 'never' : 'always'}
       className="scene"
       dpr={[1, dprMax]}
-      shadows={low ? false : { type: THREE.PCFSoftShadowMap }}
+      shadows={low ? false : { type: THREE.PCFShadowMap }}
       gl={{ antialias: !low, powerPreference: 'high-performance', alpha: false }}
       camera={{ fov: 40, near: 1, far: 2200, position: [170, 75, 90] }}
       onCreated={({ gl }) => {
