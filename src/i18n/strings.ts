@@ -183,8 +183,9 @@ const S = {
   links: { ar: 'روابط', en: 'Links' },
   nextAction: { ar: 'الخطوة التالية', en: 'Next action' },
   // ── Events calendar ──
-  tabEvents: { ar: 'فعالياتي', en: 'My Events' },
-  tabMap: { ar: 'خريطة الحرم', en: 'Campus Map' },
+  tabEvents: { ar: 'التقويم', en: 'Calendar' },
+  tabMap: { ar: 'الخريطة', en: 'Map' },
+  tabCloset: { ar: 'خزانتي', en: 'Closet' },
   mainNav: { ar: 'التنقل الرئيسي', en: 'Main navigation' },
   hi: { ar: 'مرحبًا، {name}', en: 'Hi, {name}' },
   hiWord: { ar: 'مرحبًا،', en: 'Hi,' },

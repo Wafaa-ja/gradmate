@@ -5,19 +5,11 @@ import { DATA, STATIONS, riyadhTime } from '../logic/stations'
 import { viewStation } from '../logic/localize'
 import { Icon } from './Icon'
 
-const ITEMS = [
-  { id: 'gown', key: 'itemGown' },
-  { id: 'invitations', key: 'itemInvitations' },
-  { id: 'extraInvite', key: 'itemExtraInvite' },
-  { id: 'certificate', key: 'itemCertificate' },
-] as const
-
-/** Settings, demo date tool, locker and profile actions. */
+/** Settings, demo date tool and profile actions. */
 export function Menu({ onEditProfile }: { onEditProfile: () => void }) {
   const open = useStore((s) => s.menuOpen)
   const lang = useStore((s) => s.settings.lang)
   const settings = useStore((s) => s.settings)
-  const collected = useStore((s) => s.collected)
   const dateOverride = useStore((s) => s.dateOverride)
   const profile = useStore((s) => s.profile)!
   const { setSettings, setDateOverride, setMenuOpen } = useStore.getState()
@@ -63,25 +55,6 @@ export function Menu({ onEditProfile }: { onEditProfile: () => void }) {
           </button>
         </header>
         <div className="drawer__body">
-          <h3>{t(lang, 'locker')}</h3>
-          <button type="button" className="btn btn--secondary btn--block" onClick={() => useStore.getState().openLocker()}>
-            <Icon name="locker" /> {t(lang, 'openLocker')}
-          </button>
-          <ul className="locker-list">
-            {ITEMS.map((it) => {
-              const has = collected.includes(it.id)
-              return (
-                <li key={it.id} className={has ? 'is-on' : ''}>
-                  <span className="locker-list__box" aria-hidden="true">
-                    {has ? <Icon name="check" /> : null}
-                  </span>
-                  <span>{t(lang, it.key)}</span>
-                  <span className="sr-only">{has ? t(lang, 'stateDone') : t(lang, 'stateUpcoming')}</span>
-                </li>
-              )
-            })}
-          </ul>
-
           <h3>{t(lang, 'settings')}</h3>
           <div className="setting">
             <span>{t(lang, 'reduceMotion')}</span>

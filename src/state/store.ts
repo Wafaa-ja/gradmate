@@ -37,7 +37,7 @@ export interface Settings {
 }
 
 /** Bottom navigation: the Events calendar or the 3D campus journey. Not persisted. */
-export type AppTab = 'events' | 'map'
+export type AppTab = 'events' | 'map' | 'closet'
 
 export type NavStatus = 'idle' | 'planning' | 'moving' | 'arrived' | 'stopped' | 'unreachable'
 
@@ -72,7 +72,6 @@ interface Transient {
   webglFailed: boolean
   stadiumFallback: boolean
   tab: AppTab
-  lockerOpen: boolean
   /** the item that was just added to the locker (animated in once) */
   lockerNew: string | null
 }
@@ -97,7 +96,6 @@ interface Actions {
   setStadiumFallback: (v: boolean) => void
   setTab: (tab: AppTab) => void
   openLocker: (focusItem?: string | null) => void
-  closeLocker: () => void
   saveGuest: (g: Guest) => void
   removeGuest: (slot: number) => void
 }
@@ -221,7 +219,6 @@ export const useStore = create<State>()(
       webglFailed: false,
       stadiumFallback: false,
       tab: 'events',
-      lockerOpen: false,
       lockerNew: null,
 
       setProfile: (profile) => set({ profile }),
@@ -257,10 +254,10 @@ export const useStore = create<State>()(
       setInStadium: (inStadium) => set({ inStadium }),
       setWebglFailed: (webglFailed) => set({ webglFailed }),
       setStadiumFallback: (stadiumFallback) => set({ stadiumFallback }),
-      setTab: (tab) => set({ tab }),
+      // leaving the closet ends the "new item" highlight
+      setTab: (tab) => set({ tab, lockerNew: get().tab === 'closet' && tab !== 'closet' ? null : get().lockerNew }),
       openLocker: (focusItem = null) =>
-        set({ lockerOpen: true, lockerNew: focusItem ?? get().lockerNew, sheetStationId: null, listOpen: false, menuOpen: false }),
-      closeLocker: () => set({ lockerOpen: false, lockerNew: null }),
+        set({ tab: 'closet', lockerNew: focusItem ?? get().lockerNew, sheetStationId: null, listOpen: false, menuOpen: false }),
       saveGuest: (g) => set({ guests: [...get().guests.filter((x) => x.slot !== g.slot), g].sort((a, b) => a.slot - b.slot) }),
       removeGuest: (slot) => set({ guests: get().guests.filter((x) => x.slot !== slot) }),
     }),

@@ -33,7 +33,7 @@ export function Experience() {
   const quality = useStore((s) => s.settings.quality)
   const fastWalk = useStore((s) => s.settings.fastWalk)
   const reduced = useReducedMotion()
-  const lockerOpen = useStore((s) => s.lockerOpen)
+  const inCloset = useStore((s) => s.tab === 'closet')
   const [autoLow, setAutoLow] = useState(guessLow)
   const low = quality === 'low' || (quality === 'auto' && autoLow)
 
@@ -46,7 +46,7 @@ export function Experience() {
     <>
     <Canvas
       className="scene"
-      frameloop={stadiumOpen || lockerOpen ? 'never' : 'always'}
+      frameloop={stadiumOpen || inCloset ? 'never' : 'always'}
       dpr={[1, dprMax]}
       shadows={low ? false : { type: THREE.PCFShadowMap }}
       gl={{ antialias: !low, powerPreference: 'high-performance', alpha: false }}

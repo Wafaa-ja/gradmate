@@ -1,4 +1,3 @@
-import { cameraBus } from '../scene/cameraBus'
 import { useStadiumView } from '../stadium/state'
 import { Component, lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useStore } from '../state/store'
@@ -70,14 +69,13 @@ export function App() {
     return () => clearTimeout(id)
   }, [profile, no3d])
 
-  // a newly collected item: let the celebration play, then cut to the locker where it lands
+  // a newly collected item: let the celebration play, then cut to the closet where it lands
   const lockerNew = useStore((s) => s.lockerNew)
-  const lockerOpen = useStore((s) => s.lockerOpen)
   useEffect(() => {
-    if (!lockerNew || lockerOpen) return
+    if (!lockerNew || tab === 'closet') return
     const id = setTimeout(() => useStore.getState().openLocker(lockerNew), 1500)
     return () => clearTimeout(id)
-  }, [lockerNew, lockerOpen])
+  }, [lockerNew, tab])
 
   if (!profile) {
     return (
@@ -115,19 +113,18 @@ export function App() {
 
       {!editing && (
         <>
-          {/* map UI only renders on the map tab; the 3D scene above stays mounted on both */}
+          {/* map UI only renders on the map tab; the 3D scene above stays mounted on every tab */}
           {tab === 'map' && (
             <>
-              {!no3d && <div className="stadium-launchers"><button onClick={() => cameraBus.send({type:'focus',x:0,z:0,distance:190})}>{lang === 'ar' ? 'الاستاد على الخريطة' : 'Show stadium on map'}</button><button onClick={() => useStadiumView.getState().show()}>{lang === 'ar' ? 'أين أجلس؟' : 'Find my seat'}</button></div>}
-              <Hud onEditProfile={() => setEditing(true)} />
+              <Hud />
               <StationList forceOpen={no3d} />
               <StationSheet />
             </>
           )}
-          <EventsView active={tab === 'events'} onEditProfile={() => setEditing(true)} />
+          <EventsView active={tab === 'events'} />
           <TabBar />
           <Menu onEditProfile={() => setEditing(true)} />
-          <Locker />
+          {tab === 'closet' && <Locker />}
           <Celebration />
         </>
       )}

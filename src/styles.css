@@ -262,7 +262,6 @@ h3 {
   font-size: 13.5px;
 }
 .chip--profile {
-  cursor: pointer;
   padding-inline-start: 6px;
 }
 .chip__stack {
@@ -842,43 +841,6 @@ h3 {
   width: 46px;
   height: 26px;
   accent-color: var(--turquoise);
-}
-.locker-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-.locker-list li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px;
-  border-radius: 14px;
-  background: var(--surface-2);
-  color: var(--ink-2);
-  font-size: 14px;
-}
-.locker-list li.is-on {
-  background: #e3f1ec;
-  color: var(--ink);
-  font-weight: 700;
-}
-.locker-list__box {
-  width: 28px;
-  height: 28px;
-  border-radius: 9px;
-  border: 1.5px dashed var(--sand);
-  display: grid;
-  place-items: center;
-  color: #fff;
-  flex: none;
-}
-.is-on .locker-list__box {
-  background: var(--green);
-  border: 0;
 }
 .stack {
   display: grid;
