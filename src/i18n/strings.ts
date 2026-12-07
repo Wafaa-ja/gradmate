@@ -261,7 +261,7 @@ const S = {
   dataNote: { ar: 'المواعيد من بيانات المحطات الرسمية للهاكاثون (افتراضية).', en: 'Dates come from the hackathon station data (hypothetical).' },
   plTitle: { ar: 'رسائل بترولية', en: 'Petrol Letters' },
   plSignInTitle: { ar: 'دخول منسوبي الجامعة', en: 'KFUPM sign-in' },
-  plIntro: { ar: 'أرسل رسالة تهنئة تظهر في خزانة الخريج.', en: 'Send a congratulation that appears in the graduate\'s locker.' },
+  plIntro: { ar: 'أرسل رسالة تهنئة تظهر للخريج.', en: 'Send a congratulation that shows to the graduate.' },
   plKfupmId: { ar: 'الرقم الجامعي أو الوظيفي', en: 'KFUPM ID' },
   plMockNote: { ar: 'دخول تجريبي بلا كلمة مرور. مثال: {id}', en: 'Demo sign-in, no password. Example: {id}' },
   plSignedAs: { ar: 'دخلت بالرقم', en: 'Signed in as' },
