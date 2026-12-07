@@ -275,6 +275,38 @@ h3 {
 .chip__stack strong {
   font-size: 13.5px;
 }
+.chip__stack {
+  min-width: 0;
+}
+.chip__greet,
+.chip__college {
+  max-width: 210px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.chip__college {
+  font-size: 12px;
+  color: var(--turquoise-d);
+  font-weight: 500;
+}
+.chip__progress {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.chip__count {
+  font-size: 11.5px;
+  font-weight: 600;
+  opacity: 0.75;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 420px) {
+  .chip__greet,
+  .chip__college {
+    max-width: 180px;
+  }
+}
 .chip--count {
   color: var(--turquoise-d);
   font-weight: 600;

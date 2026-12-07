@@ -35,6 +35,9 @@ export function Hud({ onEditProfile }: { onEditProfile: () => void }) {
   const countdown = days > 0 ? t(lang, 'countdown', { d: days }) : days === 0 ? t(lang, 'countdownToday') : t(lang, 'countdownPast')
   const done = completed.filter((c) => STATIONS.some((s) => s.id === c)).length
   const moving = navStatus === 'moving'
+  // "هلا بالخريج <name>" + the college, so name and college are visible on every screen (brief, p. 7)
+  const greeting = t(lang, profile.gender === 'female' ? 'greetFemale' : 'greetMale', { name: profile.name.trim() }).trim()
+  const college = COLLEGES[profile.college][lang === 'ar' ? 'ar' : 'en']
 
   return (
     <>
@@ -44,9 +47,13 @@ export function Hud({ onEditProfile }: { onEditProfile: () => void }) {
             {(profile.name || (profile.gender === 'male' ? 'خ' : 'خ')).slice(0, 1)}
           </span>
           <span className="chip__stack">
-            <strong>{t(lang, 'progress', { n: done, total: STATIONS.length })}</strong>
-            <span className="progress" aria-hidden="true">
-              <span style={{ width: `${(done / STATIONS.length) * 100}%` }} />
+            <strong className="chip__greet">{greeting}</strong>
+            <span className="chip__college">{college}</span>
+            <span className="chip__progress" title={t(lang, 'progress', { n: done, total: STATIONS.length })}>
+              <span className="progress" aria-hidden="true">
+                <span style={{ width: `${(done / STATIONS.length) * 100}%` }} />
+              </span>
+              <span className="chip__count">{t(lang, 'progressShort', { n: done, total: STATIONS.length })}</span>
             </span>
           </span>
         </button>
