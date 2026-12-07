@@ -112,6 +112,7 @@ export function CameraRig() {
         if (cmd.type === 'focus') {
           useStore.getState().setFollow(false)
           focusTo.current = new THREE.Vector3(cmd.x, 0, cmd.z)
+          if(cmd.distance) zoomTo.current = THREE.MathUtils.clamp(cmd.distance, MIN_D, MAX_D)
         }
       }),
     [camera],

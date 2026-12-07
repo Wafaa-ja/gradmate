@@ -1,3 +1,4 @@
+import { useStadiumView } from '../stadium/state'
 import { Suspense, useEffect, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { PerformanceMonitor } from '@react-three/drei'
@@ -7,7 +8,7 @@ import { walker } from '../nav/navigator'
 import { useReducedMotion } from '../logic/useMotionPref'
 import { Lights } from './Lights'
 import { Ground } from './Ground'
-import { Stadium } from './Stadium'
+import { CampusStadium } from '../stadium/CampusStadium'
 import { Buildings } from './Buildings'
 import { Character } from './Character'
 import { CameraRig } from './CameraRig'
@@ -25,6 +26,7 @@ function guessLow(): boolean {
 }
 
 export function Experience() {
+  const stadiumOpen = useStadiumView(s => s.open)
   const quality = useStore((s) => s.settings.quality)
   const fastWalk = useStore((s) => s.settings.fastWalk)
   const reduced = useReducedMotion()
@@ -40,8 +42,8 @@ export function Experience() {
   return (
     <>
     <Canvas
-      frameloop={lockerOpen ? 'never' : 'always'}
       className="scene"
+      frameloop={stadiumOpen || lockerOpen ? 'never' : 'always'}
       dpr={[1, dprMax]}
       shadows={low ? false : { type: THREE.PCFSoftShadowMap }}
       gl={{ antialias: !low, powerPreference: 'high-performance', alpha: false }}
@@ -65,7 +67,7 @@ export function Experience() {
       <Lights shadows={!low} />
       <Ground lowQuality={low} />
       <Suspense fallback={null}>
-        <Stadium lowQuality={low} />
+        <CampusStadium />
       </Suspense>
       <Buildings lowQuality={low} />
       {/* order matters: Character advances the walker before CameraRig reads it */}

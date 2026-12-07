@@ -1,3 +1,6 @@
+import { useStadiumView } from '../stadium/state'
+import { cameraBus } from '../scene/cameraBus'
+import '../stadium/stadium.css'
 import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { useStore } from '../state/store'
 import { t } from '../i18n/strings'
@@ -13,6 +16,7 @@ import { webglAvailable } from '../logic/webgl'
 import { useReducedMotion } from '../logic/useMotionPref'
 
 // the 3D bundle (three + r3f) loads in parallel with the UI and never blocks the station list
+const StadiumExplorer = lazy(() => import('../stadium/StadiumExplorer'))
 const Experience = lazy(() => import('../scene/Experience').then((m) => ({ default: m.Experience })))
 
 class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -30,6 +34,7 @@ class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean
 }
 
 export function App() {
+  const stadiumOpen = useStadiumView(s => s.open)
   const lang = useStore((s) => s.settings.lang)
   const profile = useStore((s) => s.profile)
   const webglFailed = useStore((s) => s.webglFailed)
@@ -83,6 +88,7 @@ export function App() {
 
       {profile && !editing && (
         <>
+          {!no3d && <div className="stadium-launchers"><button onClick={() => cameraBus.send({type:'focus',x:0,z:0,distance:190})}>{lang === 'ar' ? 'الاستاد على الخريطة' : 'Show stadium on map'}</button><button onClick={() => useStadiumView.getState().show()}>{lang === 'ar' ? 'أين أجلس؟' : 'Find my seat'}</button></div>}
           <Hud onEditProfile={() => setEditing(true)} />
           <StationList forceOpen={no3d} />
           <StationSheet />
@@ -92,6 +98,7 @@ export function App() {
         </>
       )}
       {(!profile || editing) && <Onboarding onDone={() => setEditing(false)} editing={editing} />}
+      {profile && stadiumOpen && <Suspense fallback={<div className="loading">{t(lang, 'loading')}</div>}><StadiumExplorer /></Suspense>}
       <Toasts />
       <LiveRegion />
     </div>
