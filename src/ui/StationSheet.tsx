@@ -2,12 +2,12 @@ import { useStadiumView } from '../stadium/state'
 import { useEffect, useRef } from 'react'
 import { useStore } from '../state/store'
 import { t, fmtDate } from '../i18n/strings'
-import { STATIONS, STATION_ITEM, graduateOf, nowMs, resolveDestination, riyadhTime, stationState, todayStation } from '../logic/stations'
-import { DETAIL_LABELS, viewStation } from '../logic/localize'
+import { STATIONS, STATION_ITEM, nowMs, resolveDestination, riyadhTime, stationState, todayStation } from '../logic/stations'
+import { viewStation } from '../logic/localize'
+import { personalDetails } from '../logic/personal'
 import { selectStation } from '../logic/actions'
 import { walker } from '../nav/navigator'
 import { NODES } from '../data/campus'
-import { COLLEGES } from '../data/colleges'
 import { Icon } from './Icon'
 
 /**
@@ -65,7 +65,6 @@ export function StationSheet() {
   const now = nowMs(dateOverride)
   const state = stationState(station, now, completed, todayStation(now))
   const resolved = resolveDestination(id, profile)
-  const grad = graduateOf(profile)
   const isDone = completed.includes(id)
   const atPlace = resolved ? Math.hypot(walker.state.x - NODES[resolved.node].x, walker.state.z - NODES[resolved.node].z) < 1 : false
   const idx = STATIONS.findIndex((s) => s.id === id)
@@ -73,26 +72,7 @@ export function StationSheet() {
   const prev = STATIONS[idx - 1]
   const stateKey = { done: 'stateDone', today: 'stateToday', open: 'stateOpen', upcoming: 'stateUpcoming', closed: 'stateClosed' } as const
 
-  const personal: { label: string; value: string }[] = []
-  if (v.details) {
-    for (const [k, val] of Object.entries(v.details)) {
-      if (k === 'not_allowed') continue
-      personal.push({ label: DETAIL_LABELS[k]?.[lang] ?? k, value: Array.isArray(val) ? val.join('، ') : val })
-    }
-  }
-  if (grad) {
-    if (id === 'gown-schedule') personal.push({ label: t(lang, 'pickupDay'), value: fmtDate(riyadhTime(`${grad.gown_pickup_date}T08:30`), lang, false) })
-    if (id === 'invitations') personal.push({ label: t(lang, 'tickets'), value: String(grad.guest_tickets) })
-    if (id === 'seating')
-      personal.push(
-        { label: t(lang, 'zone'), value: resolved?.dest.label[lang] ?? grad.seat_zone },
-        { label: t(lang, 'row'), value: String(grad.seat_row) },
-        { label: t(lang, 'seatNo'), value: String(grad.seat_number) },
-      )
-    if (id === 'rehearsal' || id === 'certificate')
-      personal.push({ label: t(lang, 'marchOrder'), value: `${grad.march_group} · ${COLLEGES[profile.college][lang === 'ar' ? 'ar' : 'en']} #${grad.college_order_in_march}` })
-  }
-  const notAllowed = (v.details?.not_allowed as string[] | undefined) ?? []
+  const { rows: personal, notAllowed } = personalDetails(station, v, lang, profile)
 
   const walking = navStatus === 'moving' && useStore.getState().destStationId === id
 

@@ -36,6 +36,9 @@ export interface Settings {
   fastWalk: boolean
 }
 
+/** Bottom navigation: the Events calendar or the 3D campus journey. Not persisted. */
+export type AppTab = 'events' | 'map'
+
 export type NavStatus = 'idle' | 'planning' | 'moving' | 'arrived' | 'stopped' | 'unreachable'
 
 export interface Toast {
@@ -71,6 +74,7 @@ interface Transient {
   lockerOpen: boolean
   /** the item that was just added to the locker (animated in once) */
   lockerNew: string | null
+  tab: AppTab
 }
 
 interface Actions {
@@ -95,6 +99,7 @@ interface Actions {
   closeLocker: () => void
   saveGuest: (g: Guest) => void
   removeGuest: (slot: number) => void
+  setTab: (tab: AppTab) => void
 }
 
 export type State = Persisted & Transient & Actions
@@ -217,6 +222,7 @@ export const useStore = create<State>()(
       stadiumFallback: false,
       lockerOpen: false,
       lockerNew: null,
+      tab: 'events',
 
       setProfile: (profile) => set({ profile }),
       resetProfile: () => set({ profile: null, completed: [], collected: [], checkpoint: null, guests: [] }),
@@ -256,6 +262,7 @@ export const useStore = create<State>()(
       closeLocker: () => set({ lockerOpen: false, lockerNew: null }),
       saveGuest: (g) => set({ guests: [...get().guests.filter((x) => x.slot !== g.slot), g].sort((a, b) => a.slot - b.slot) }),
       removeGuest: (slot) => set({ guests: get().guests.filter((x) => x.slot !== slot) }),
+      setTab: (tab) => set({ tab }),
     }),
     {
       name: SAVE_KEY,
