@@ -2,7 +2,7 @@ import { useStore, type AppTab } from '../state/store'
 import { t } from '../i18n/strings'
 import { Icon } from './Icon'
 
-/** Persistent two-tab bottom navigation. Switching never unmounts the 3D scene. */
+/** The app's only navigation: Calendar, Map, Closet. Switching never unmounts the 3D scene. */
 export function TabBar() {
   const lang = useStore((s) => s.settings.lang)
   const tab = useStore((s) => s.tab)
@@ -11,6 +11,7 @@ export function TabBar() {
   const tabs: { id: AppTab; icon: string; label: string }[] = [
     { id: 'events', icon: 'calendar', label: t(lang, 'tabEvents') },
     { id: 'map', icon: 'map', label: t(lang, 'tabMap') },
+    { id: 'closet', icon: 'locker', label: t(lang, 'tabCloset') },
   ]
   return (
     <nav className={`tabbar tabbar--${tab}`} aria-label={t(lang, 'mainNav')}>

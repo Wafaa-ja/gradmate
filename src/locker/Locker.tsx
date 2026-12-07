@@ -9,6 +9,7 @@ import { useReducedMotion } from '../logic/useMotionPref'
 import { webglAvailable } from '../logic/webgl'
 import { Icon } from '../ui/Icon'
 import { InviteForm } from './InviteForm'
+import { ReceivedLetters, useMyLetters } from './ReceivedLetters'
 import type { EnvelopeState } from './LockerItems'
 
 const LockerScene = lazy(() => import('./LockerScene').then((m) => ({ default: m.LockerScene })))
@@ -26,12 +27,6 @@ const ITEMS = [
  * the invitation letter. The DOM layer mirrors every 3D action (keyboard / screen readers).
  */
 export function Locker() {
-  const open = useStore((s) => s.lockerOpen)
-  if (!open) return null
-  return <LockerView />
-}
-
-function LockerView() {
   const lang = useStore((s) => s.settings.lang)
   const quality = useStore((s) => s.settings.quality)
   const profile = useStore((s) => s.profile)!
@@ -39,12 +34,15 @@ function LockerView() {
   const guests = useStore((s) => s.guests)
   const dateOverride = useStore((s) => s.dateOverride)
   const fresh = useStore((s) => s.lockerNew)
-  const { closeLocker } = useStore.getState()
   const reduced = useReducedMotion()
   const [gl] = useState(webglAvailable)
   const [slot, setSlot] = useState<number | null>(null)
-  const [intro, setIntro] = useState(!reduced)
+  // the opening shot only plays when something new arrives, not on every visit to the tab
+  const [intro, setIntro] = useState(!reduced && !!fresh)
   const head = useRef<HTMLHeadingElement>(null)
+  const mail = useMyLetters()
+  const [fanned, setFanned] = useState(false)
+  const openLetters = useCallback(() => setFanned(true), [])
 
   const now = nowMs(dateOverride)
   const invitesOpen = invitationsAvailable(now, collected)
@@ -54,7 +52,7 @@ function LockerView() {
   const root = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const el = root.current
-    const sibs = el?.parentElement ? [...el.parentElement.children].filter((c) => c !== el && !c.classList.contains('toasts') && !c.classList.contains('sr-only')) : []
+    const sibs = el?.parentElement ? [...el.parentElement.children].filter((c) => c !== el && !c.classList.contains('toasts') && !c.classList.contains('tabbar') && !c.classList.contains('sr-only')) : []
     sibs.forEach((c) => c.setAttribute('inert', ''))
     return () => sibs.forEach((c) => c.removeAttribute('inert'))
   }, [])
@@ -64,13 +62,6 @@ function LockerView() {
     const id = setTimeout(() => setIntro(false), 2600)
     return () => clearTimeout(id)
   }, [])
-
-  useEffect(() => {
-    if (slot !== null) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeLocker()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [slot, closeLocker])
 
   // the item that just arrived gets a subtitle-style caption
   const [caption, setCaption] = useState<string | null>(null)
@@ -106,7 +97,7 @@ function LockerView() {
   }
 
   return (
-    <div ref={root} className={`locker${intro ? ' locker--intro' : ''}${slot !== null ? ' locker--writing' : ''}`} role="dialog" aria-modal="true" aria-labelledby="locker-title">
+    <div ref={root} className={`locker${intro ? ' locker--intro' : ''}${slot !== null ? ' locker--writing' : ''}`} role="region" aria-labelledby="locker-title">
       {gl ? (
         <Suspense fallback={<div className="locker__loading">{t(lang, 'loading')}</div>}>
           <LockerScene
@@ -121,6 +112,8 @@ function LockerView() {
             reduced={reduced}
             low={low}
             onEnvelope={pick}
+            letters={mail.letters}
+            onLetters={openLetters}
           />
         </Suspense>
       ) : (
@@ -139,9 +132,6 @@ function LockerView() {
       )}
 
       <header className="locker__top">
-        <button type="button" className="icon-btn" onClick={closeLocker} aria-label={t(lang, 'back')}>
-          <Icon name="close" />
-        </button>
         <div className="locker__title">
           <h2 id="locker-title" ref={head} tabIndex={-1}>
             {t(lang, 'lockerTitle')}
@@ -208,6 +198,8 @@ function LockerView() {
           </ul>
         </div>
       )}
+
+      {slot === null && !intro && <ReceivedLetters {...mail} fanned={fanned} setFanned={setFanned} onShelf={gl} />}
 
       {slot !== null && <InviteForm slot={slot} onClose={() => setSlot(null)} />}
     </div>

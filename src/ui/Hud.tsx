@@ -9,7 +9,7 @@ import { COLLEGES } from '../data/colleges'
 import { Icon } from './Icon'
 
 /** Minimal HUD: progress + countdown on top, today's station and travel controls at the bottom. */
-export function Hud({ onEditProfile }: { onEditProfile: () => void }) {
+export function Hud() {
   const lang = useStore((s) => s.settings.lang)
   const profile = useStore((s) => s.profile)!
   const completed = useStore((s) => s.completed)
@@ -20,7 +20,6 @@ export function Hud({ onEditProfile }: { onEditProfile: () => void }) {
   const sheetOpen = useStore((s) => s.sheetStationId !== null)
   const listOpen = useStore((s) => s.listOpen)
   const webglFailed = useStore((s) => s.webglFailed)
-  const setSettings = useStore((s) => s.setSettings)
   const [tick, setTick] = useState(0)
   useEffect(() => {
     const id = setInterval(() => setTick((x) => x + 1), 60_000)
@@ -42,7 +41,7 @@ export function Hud({ onEditProfile }: { onEditProfile: () => void }) {
   return (
     <>
       <header className="hud-top">
-        <button type="button" className="chip chip--profile" onClick={onEditProfile} aria-label={`${t(lang, 'editProfile')}: ${profile.name || t(lang, profile.gender)}`}>
+        <div className="chip chip--profile">
           <span className="avatar" style={{ background: COLLEGES[profile.college].color }} aria-hidden="true">
             {(profile.name || (profile.gender === 'male' ? 'خ' : 'خ')).slice(0, 1)}
           </span>
@@ -56,17 +55,11 @@ export function Hud({ onEditProfile }: { onEditProfile: () => void }) {
               <span className="chip__count">{t(lang, 'progressShort', { n: done, total: STATIONS.length })}</span>
             </span>
           </span>
-        </button>
+        </div>
         <span className="chip chip--count" role="timer" aria-live="off">
           <Icon name="cap" /> {countdown}
         </span>
         <div className="hud-top__end">
-          <button type="button" className="icon-btn" onClick={() => setSettings({ lang: lang === 'ar' ? 'en' : 'ar' })} aria-label={t(lang, 'language')} lang={lang === 'ar' ? 'en' : 'ar'}>
-            <span className="icon-btn__txt">{lang === 'ar' ? 'EN' : 'ع'}</span>
-          </button>
-          <button type="button" className="icon-btn icon-btn--locker" onClick={() => useStore.getState().openLocker()} aria-label={t(lang, 'openLocker')} title={t(lang, 'openLocker')}>
-            <Icon name="locker" />
-          </button>
           <button type="button" className="icon-btn" onClick={() => useStore.getState().setMenuOpen(true)} aria-label={t(lang, 'menu')}>
             <Icon name="menu" />
           </button>

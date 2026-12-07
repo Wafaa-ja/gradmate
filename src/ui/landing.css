@@ -426,3 +426,10 @@
   display: grid;
   gap: 12px;
 }
+
+.portal__foot {
+  padding: 0 20px 18px;
+}
+.portal__foot .btn {
+  width: 100%;
+}

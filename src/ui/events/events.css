@@ -66,7 +66,6 @@
   padding: 0;
   color: inherit;
   text-align: start;
-  cursor: pointer;
 }
 .ehead__avatar {
   width: 36px;
@@ -116,10 +115,6 @@
 .ehead__btn:disabled {
   color: var(--e-faint);
   cursor: default;
-}
-.ehead__lang {
-  font-size: 14px;
-  font-weight: 700;
 }
 .ehead__dot {
   position: absolute;
@@ -971,6 +966,11 @@
   height: 6px;
   border-radius: 50%;
   background: var(--e-accent);
+}
+
+/* closet tab: the locker ends where the bar begins */
+.app--tabs .locker {
+  bottom: calc(var(--tabbar-h) + var(--safe-b));
 }
 
 /* map tab: lift the HUD and drawers above the bar */

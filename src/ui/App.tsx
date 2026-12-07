@@ -1,4 +1,3 @@
-import { cameraBus } from '../scene/cameraBus'
 import { useStadiumView } from '../stadium/state'
 import { Component, lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useStore } from '../state/store'
@@ -13,6 +12,7 @@ import { SCENE_READY } from '../scene/sceneReady'
 import { Toasts, LiveRegion } from './Toasts'
 import { Celebration } from './Celebration'
 import { Locker } from '../locker/Locker'
+import { LettersPage } from '../letters/LettersPage'
 import { TabBar } from './TabBar'
 import { EventsView } from './events/EventsView'
 import { webglAvailable } from '../logic/webgl'
@@ -49,6 +49,8 @@ export function App() {
   const hideCurtain = useCallback(() => setCurtain(false), [])
   const [gl] = useState(webglAvailable)
   const reduced = useReducedMotion()
+  // the low graphics setting also drops the blur behind glass surfaces
+  const lite = useStore((s) => s.settings.quality === 'low')
 
   useEffect(() => {
     document.documentElement.lang = lang
@@ -70,19 +72,19 @@ export function App() {
     return () => clearTimeout(id)
   }, [profile, no3d])
 
-  // a newly collected item: let the celebration play, then cut to the locker where it lands
+  // a newly collected item: let the celebration play, then cut to the closet where it lands
   const lockerNew = useStore((s) => s.lockerNew)
-  const lockerOpen = useStore((s) => s.lockerOpen)
   useEffect(() => {
-    if (!lockerNew || lockerOpen) return
+    if (!lockerNew || tab === 'closet') return
     const id = setTimeout(() => useStore.getState().openLocker(lockerNew), 1500)
     return () => clearTimeout(id)
-  }, [lockerNew, lockerOpen])
+  }, [lockerNew, tab])
 
   if (!profile) {
     return (
-      <div className={`app${reduced ? ' app--reduced' : ''}`}>
+      <div className={`app${reduced ? ' app--reduced' : ''}${lite ? ' app--lite' : ''}`}>
         <Landing />
+        <LettersPage />
         <Toasts />
         <LiveRegion />
       </div>
@@ -90,7 +92,7 @@ export function App() {
   }
 
   return (
-    <div className={`app app--tabs app--tab-${!editing ? tab : 'map'}${no3d ? ' app--no3d' : ''}${reduced ? ' app--reduced' : ''}`}>
+    <div className={`app app--tabs app--tab-${!editing ? tab : 'map'}${no3d ? ' app--no3d' : ''}${reduced ? ' app--reduced' : ''}${lite ? ' app--lite' : ''}`}>
       {/* A button, not a link: the list only exists once opened, so a #station-list link had no target.
           Opening the list moves focus to its heading (StationList). */}
       <button type="button" className="skip-link" onClick={() => useStore.getState().setListOpen(true)}>
@@ -115,23 +117,23 @@ export function App() {
 
       {!editing && (
         <>
-          {/* map UI only renders on the map tab; the 3D scene above stays mounted on both */}
+          {/* map UI only renders on the map tab; the 3D scene above stays mounted on every tab */}
           {tab === 'map' && (
             <>
-              {!no3d && <div className="stadium-launchers"><button onClick={() => cameraBus.send({type:'focus',x:0,z:0,distance:190})}>{lang === 'ar' ? 'الاستاد على الخريطة' : 'Show stadium on map'}</button><button onClick={() => useStadiumView.getState().show()}>{lang === 'ar' ? 'أين أجلس؟' : 'Find my seat'}</button></div>}
-              <Hud onEditProfile={() => setEditing(true)} />
+              <Hud />
               <StationList forceOpen={no3d} />
               <StationSheet />
             </>
           )}
-          <EventsView active={tab === 'events'} onEditProfile={() => setEditing(true)} />
+          <EventsView active={tab === 'events'} />
           <TabBar />
           <Menu onEditProfile={() => setEditing(true)} />
-          <Locker />
+          {tab === 'closet' && <Locker />}
           <Celebration />
         </>
       )}
       {editing && <Onboarding onDone={() => setEditing(false)} editing={editing} />}
+      <LettersPage />
       {curtain && <LandingCurtain wait={!no3d} onGone={hideCurtain} />}
       {stadiumOpen && <Suspense fallback={<div className="loading">{t(lang, 'loading')}</div>}><StadiumExplorer /></Suspense>}
       <Toasts />

@@ -213,6 +213,14 @@ function PortalDialog({ initial, onClose }: { initial: 'login' | 'signup'; onClo
             <Onboarding embedded editing={false} onDone={() => {}} />
           </div>
         )}
+        <div className="portal__foot">
+          <button type="button" className="btn btn--secondary btn--block pl-entry" onClick={() => {
+              onClose()
+              useStore.getState().setLettersOpen(true)
+            }}>
+            <Icon name="mail" /> {t(lang, 'plTitle')}
+          </button>
+        </div>
       </section>
     </div>
   )

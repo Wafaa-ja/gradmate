@@ -36,12 +36,11 @@ const WEEKS = calendarWeeks()
  * (Sunday–Saturday week rows, numbered weeks, Hijri dates, a faint emblem per stage). Every entry
  * is a station from stations.json (same id), so completing it here or on the map is one progress.
  */
-export function EventsView({ active, onEditProfile }: { active: boolean; onEditProfile: () => void }) {
+export function EventsView({ active }: { active: boolean }) {
   const lang = useStore((s) => s.settings.lang)
   const profile = useStore((s) => s.profile)!
   const completed = useStore((s) => s.completed)
   const dateOverride = useStore((s) => s.dateOverride)
-  const setSettings = useStore((s) => s.setSettings)
 
   const now = nowMs(dateOverride)
   const todayKey = riyadhDay(now)
@@ -74,7 +73,7 @@ export function EventsView({ active, onEditProfile }: { active: boolean; onEditP
     <div className="events" hidden={!active} aria-hidden={!active}>
       <div className="events__wrap">
         <header className="ehead">
-          <button type="button" className="ehead__who" onClick={onEditProfile} aria-label={t(lang, 'editProfile')}>
+          <div className="ehead__who">
             <img className="ehead__avatar" src={avatar} alt="" width={36} height={36} />
             <span className="ehead__txt">
               <span className="ehead__hi">
@@ -90,10 +89,7 @@ export function EventsView({ active, onEditProfile }: { active: boolean; onEditP
                 {countdown} · {t(lang, 'progressDone', { n: doneCount, total: STATIONS.length })}
               </span>
             </span>
-          </button>
-          <button type="button" className="ehead__btn" onClick={() => setSettings({ lang: lang === 'ar' ? 'en' : 'ar' })} aria-label={t(lang, 'language')} lang={lang === 'ar' ? 'en' : 'ar'}>
-            <span className="ehead__lang">{lang === 'ar' ? 'EN' : 'ع'}</span>
-          </button>
+          </div>
           <button
             type="button"
             className="ehead__btn"

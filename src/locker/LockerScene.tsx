@@ -6,6 +6,8 @@ import * as THREE from 'three'
 import { banner, floorTiles, glowSprite, lockerFront, lockerInner, LOCKER_BLUE, mirrorGlass, pennant, shaftGradient, stickyNote, wallBlocks } from './textures'
 import { Appear, Bisht, Diploma, Envelope, GhutraIgal, Gown, Hanger, Mortarboard, type EnvelopeState } from './LockerItems'
 import type { Gender, Lang } from '../data/types'
+import { ShelfLetters } from './ShelfLetters'
+import type { Letter } from '../logic/letters'
 
 /**
  * The locker: one open, classic blue school locker in a sunlit hallway, shot like the opening
@@ -33,6 +35,9 @@ export interface LockerSceneProps {
   reduced: boolean
   low: boolean
   onEnvelope: (slot: number) => void
+  /** received letters, newest first */
+  letters: Letter[]
+  onLetters: () => void
 }
 
 export function LockerScene(props: LockerSceneProps) {
@@ -244,6 +249,9 @@ function HeroLocker(p: LockerSceneProps) {
       <Appear ghost={!p.has.certificate} fresh={p.fresh === 'certificate'} reduced={p.reduced} position={[0.1, SHELF_Y - BASE + 0.007, 0.05]}>
         <Diploma />
       </Appear>
+
+      {/* letters from others, standing at the front of the shelf */}
+      <ShelfLetters letters={p.letters} onOpen={p.onLetters} position={[0, SHELF_Y - BASE + 0.007, 0.17]} />
 
       {/* the gown on its hanger (the hanger is always there; the gown appears once collected) */}
       <group position={[0, ROD_Y - BASE - 0.06, 0.02]}>
