@@ -38,3 +38,34 @@ export const STATUS_KEY = {
   upcoming: 'stUpcoming',
   missed: 'stMissed',
 } as const satisfies Record<EventStatus, string>
+
+const noonOf = (day: string) => dayStart(day) + 43_200_000
+const HIJRI = (lang: Lang, o: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat(lang === 'ar' ? 'ar-SA-u-ca-islamic-umalqura-nu-latn' : 'en-u-ca-islamic-umalqura', { timeZone: 'Asia/Riyadh', ...o })
+
+/** Hijri (Umm al-Qura) day of month, as printed small in each cell of the KFUPM calendar. */
+export const hijriDay = (day: string, lang: Lang) => HIJRI(lang, { day: 'numeric' }).format(noonOf(day))
+
+/** "Ramadan 13 – 19" or "Ramadan 27 – Shawwal 3" for a week row. */
+export function hijriRange(a: string, b: string, lang: Lang): string {
+  const month = HIJRI(lang, { month: 'long' })
+  const ma = month.format(noonOf(a))
+  const mb = month.format(noonOf(b))
+  const da = hijriDay(a, lang)
+  const db = hijriDay(b, lang)
+  if (lang === 'ar') return ma === mb ? `${da} – ${db} ${ma}` : `${da} ${ma} – ${db} ${mb}`
+  return ma === mb ? `${ma} ${da} – ${db}` : `${ma} ${da} – ${mb} ${db}`
+}
+
+/** "Mar 21 – 27" / "Mar 28 – Apr 3" for a week row. */
+export function weekRange(a: string, b: string, lang: Lang): string {
+  const m = fmt(lang, { month: 'short' })
+  const ma = m.format(noonOf(a))
+  const mb = m.format(noonOf(b))
+  const da = dayNum(a)
+  const db = dayNum(b)
+  if (lang === 'ar') return ma === mb ? `${da} – ${db} ${ma}` : `${da} ${ma} – ${db} ${mb}`
+  return ma === mb ? `${ma} ${da} – ${db}` : `${ma} ${da} – ${mb} ${db}`
+}
+
+export const fmtMonthShort = (day: string, lang: Lang) => fmt(lang, { month: 'short' }).format(noonOf(day))

@@ -160,3 +160,61 @@ export function shiftMonth(month: string, delta: number): string {
   const d = new Date(Date.UTC(y, m - 1 + delta, 1))
   return d.toISOString().slice(0, 7)
 }
+
+/**
+ * The one thing to do next: among stations not done and not missed, the open one that closes
+ * soonest; if nothing is open yet, the one that opens soonest. null when everything is done/over.
+ */
+export function nextTask(now: number, completed: string[]): CalItem | null {
+  const live = CAL_ITEMS.filter((i) => {
+    const s = eventStatus(i, now, completed)
+    return s === 'open' || s === 'urgent'
+  }).sort((a, b) => a.end - b.end)
+  if (live.length) return live[0]
+  return CAL_ITEMS.filter((i) => eventStatus(i, now, completed) === 'upcoming').sort((a, b) => a.start - b.start)[0] ?? null
+}
+
+/** 0 = Sunday … 6 = Saturday (the KFUPM week runs Sunday to Saturday). */
+export function weekday(day: string): number {
+  return new Date(`${day}T12:00:00Z`).getUTCDay()
+}
+
+/** Whole Sunday–Saturday weeks covering the journey, as rows of seven YYYY-MM-DD days. */
+export function calendarWeeks(first = CAL_FIRST_DAY, last = CAL_LAST_DAY): string[][] {
+  let d = addDays(first, -weekday(first))
+  const weeks: string[][] = []
+  while (d <= last && weeks.length < 60) {
+    weeks.push(Array.from({ length: 7 }, (_, i) => addDays(d, i)))
+    d = addDays(d, 7)
+  }
+  return weeks
+}
+
+export type MarkType = 'opens' | 'closes' | 'key'
+export interface DayMark {
+  item: CalItem
+  type: MarkType
+}
+
+/**
+ * What the data says happens on a day: a station opening, closing, or its stated key moment.
+ * Days in the middle of a window carry no mark (they are shown as "open" through the watermark).
+ */
+export function marksOnDay(day: string): DayMark[] {
+  const out: DayMark[] = []
+  for (const i of CAL_ITEMS) {
+    if (i.keyMoment && riyadhDay(i.keyMoment.start) === day) out.push({ item: i, type: 'key' })
+    else if (riyadhDay(i.start) === day) out.push({ item: i, type: 'opens' })
+    else if (riyadhDay(i.end) === day) out.push({ item: i, type: 'closes' })
+  }
+  const rank: Record<MarkType, number> = { key: 0, opens: 1, closes: 2 }
+  return out.sort((a, b) => rank[a.type] - rank[b.type] || a.item.start - b.item.start)
+}
+
+/** The stage a day "belongs to" for its watermark: its first mark, else the latest-opened open station. */
+export function stageOfDay(day: string): CalItem | null {
+  const m = marksOnDay(day)[0]
+  if (m) return m.item
+  const on = itemsOnDay(day).sort((a, b) => b.start - a.start)
+  return on[0] ?? null
+}

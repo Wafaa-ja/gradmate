@@ -66,3 +66,27 @@ describe('events calendar', () => {
     expect(up).not.toContain('gown-pickup')
   })
 })
+
+describe('calendar grid', () => {
+  it('covers the journey in Sunday–Saturday weeks', async () => {
+    const { calendarWeeks, weekday, CAL_FIRST_DAY, CAL_LAST_DAY } = await import('./events')
+    const w = calendarWeeks()
+    expect(weekday(w[0][0])).toBe(0)
+    expect(weekday(w[w.length - 1][6])).toBe(6)
+    expect(w.flat()).toContain(CAL_FIRST_DAY)
+    expect(w.flat()).toContain(CAL_LAST_DAY)
+  })
+  it('marks openings, closings and key moments only from the data', async () => {
+    const { marksOnDay } = await import('./events')
+    expect(marksOnDay('2027-03-21').map((m) => [m.item.id, m.type])).toEqual([['graduation-status', 'opens']])
+    expect(marksOnDay('2027-04-15')[0]).toMatchObject({ type: 'key' })
+    expect(marksOnDay('2027-03-25')).toEqual([])
+  })
+  it('picks the open step that closes first as the next task', async () => {
+    const { nextTask } = await import('./events')
+    const { riyadhTime } = await import('./stations')
+    expect(nextTask(riyadhTime('2027-03-01T10:00'), [])?.id).toBe('graduation-status')
+    expect(nextTask(riyadhTime('2027-04-05T10:00'), ['graduation-status'])?.id).toBe('gown-schedule')
+    expect(nextTask(riyadhTime('2027-06-01T10:00'), [])).toBeNull()
+  })
+})
