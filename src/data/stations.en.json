@@ -58,16 +58,16 @@
     "summary": "Each group has assigned parking and university security directs each group to it. Closest to the stadium: 54, 59 and 60.",
     "steps": ["Follow university security signs to your group's parking.", "Accessible parking is available with supporting documents.", "Carts take elderly guests from guest parking to the stadium."],
     "male": { "parking": "P71 for male students living off campus" },
-    "female": { "parking": "P1 for female students living off campus" },
+    "female": { "parking": "Schools parking for female students living off campus; the bus leaves from there" },
     "next_deadline": "Last assembly time"
   },
   "buses": {
     "title": "Buses",
     "question": "Where do I catch the bus?",
-    "summary": "Buses take graduates and guests from the parkings and Station 303 to the stadium on ceremony day.",
+    "summary": "Buses take graduates and guests from the parkings and Station 303 on ceremony day, and drop every graduate at Building 60 by the East Gate.",
     "steps": ["Board the bus at the stop nearest your parking or housing.", "Make sure you arrive before 5:00 pm."],
-    "male": { "pickup": "Station 303" },
-    "female": { "pickup": "University schools parking" },
+    "male": { "pickup": "Station 303 if you live on campus; the students' stop by Parking 64 if you drive to P71" },
+    "female": { "pickup": "Stop 900 if you live on campus; the university schools parking if you live off campus" },
     "next_deadline": "Last assembly time"
   },
   "gate": {

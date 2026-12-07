@@ -69,19 +69,57 @@ A movie-style 3D scene (`src/locker/`): one open blue school locker (#57) in a s
 
 Completing a station that gives an item plays the celebration, then cuts to the locker as the item drops in. Every 3D action has a DOM button, so it works by keyboard and screen reader. Reduced motion skips the dolly, door swing, grain and drops. The map pauses while the locker is open. Guests are saved locally and validated on load.
 
+## Ceremony day: the graduate's journey
+
+**Live my ceremony day** (on the map, and in the parking, buses, gate, seating and after sheets) plays the graduate's day on the 3D map in six steps, with the chase camera following:
+
+1. **Picked up:** from housing, or from the car park, at the graduate's bus stop.
+2. **Bus:** ride the line, in its map colour, to **Building 60**, where every bus drops graduates.
+3. **Gate:** walk round the outside of the stadium and enter through the **male graduates gate (west)** or the **female graduates gate (east)**.
+4. **Find my seat:** the seat explorer opens on the graduate's college section, with their sample seat suggested. They choose a chair and press **Sit here**, and the graduate is shown sitting in it, facing the stage. Closing the explorer without choosing keeps the suggested seat.
+5. **Procession:** when the ceremony starts (8:00 pm), the graduate stands, leaves the row at the procession start point and walks with their college around the field, as in the team's procession route image: up the east lane, west along the north lane past the procession gate, and down the west lane in front of the stage. There is no stage walk and no certificate.
+6. **Exit:** east along the south lane and out through the exit gate at the south-east corner.
+
+The route depends on two facts from the KFUPM portal record, gender and KFUPM housing (`kfupm_resident` in `graduates.json`):
+
+| | Off campus | On campus |
+|---|---|---|
+| Male | Parking 71 → students' stop by Parking 64 → green line | Student housing → Station 303 → brown line |
+| Female | Schools parking → schools-parking stop → pink line | Female housing (900) → 900 stop → pink line |
+
+**How the run-through works:**
+- **Text alternative:** every step is also written in a panel, with the time from `stations.json`, in the graduate's grammatical gender in Arabic. The panel is a live region, and every step can be jumped to.
+- **Controls:** pause, previous and next.
+- **Ending it:** Escape or ✕ ends the run-through and puts the graduate back where they were.
+- **Demo accounts:** the sign-in screen lists one sample graduate per route.
+
+**Where the data lives:**
+- `src/data/ceremony-day.json` holds the places, bus lines and routes, traced in pixels on the team's transport map (`reference/transport-map.webp`).
+- `src/data/ceremonyDay.ts` converts those pixels to scene metres. Within 150 m of the stadium the map is used 1:1; beyond that, distances are shortened to a quarter so the 2 km campus fits, and directions are kept.
+- The final approach into Building 60 is given in metres from the gates map.
+
+**Tests:** `src/logic/dayPlan.test.ts` checks:
+- all four routes;
+- that every line starts at its stop and ends at Building 60;
+- that no line drives through a building, the hill or the stadium;
+- that every walking leg is reachable;
+- the times from the data;
+- the chair approach facing the stage;
+- the exit by gender.
+
 ## Replacing approximate data
 
 Everything you may need to correct is in `src/data/campus.ts`:
 
-1. **Positions**: edit `x`/`z` (metres; x is east, z is south, origin at the stadium centre, the same frame as the GLB) of the destination nodes `b68_door`, `p71`, `p1`, `bus303`, `school_pk`, and of `BUILDINGS` / `LOTS`. Keep `approx: true` until a position comes from an official map; the UI then shows the "approx." badge.
+1. **Positions**: edit `x`/`z` (metres; x is east, z is south, origin at the stadium centre, the same frame as the GLB) of the destination node `b68_door`, and of `BUILDINGS` / `LOTS`. Ceremony-day places (parkings, housing, bus stops, Building 60, gathering point) and bus lines are in `src/data/ceremony-day.json`, as pixels on the transport map or as metres (`m`). Keep `approx: true` until a position comes from an official map; the UI then shows the "approx." badge.
 2. **Walkways**: add nodes to `nodeList` and connect them in `EDGES`. Use `oneway(...)` for exit-only paths. Run `npm test` afterwards: it checks that every node is reachable both ways, that no edge crosses a building, and that the stadium rim is crossed only at portals.
-3. **Station → place**: change `STATION_DESTINATION` (per gender). Set `null` for online steps.
-4. **Station text and dates**: `src/data/stations.json` (Arabic, unchanged from the package) and `src/data/stations.en.json` (English overlay keyed by station id).
+3. **Station → place**: change `STATION_DESTINATION` (per gender, or per gender and KFUPM housing with `{ resident, commuter }`). Set `null` for online steps.
+4. **Station text and dates**: `src/data/stations.json` (Arabic, from the package; the parking and bus pickup text was updated with the team's transport decisions) and `src/data/stations.en.json` (English overlay keyed by station id).
 5. **Stadium**: replace `public/models/kfupm_stadium_web.glb`. Seat zones are read from nodes named `zone_*` with `extras.kind = seat_zone` and `seats`. If the GLB fails to load, a simplified stadium is shown with a notice.
 
 ## What was tested
 
-Automated (`npm test`, 26 passing):
+Automated (`npm test`, 70 passing):
 - Graph connectivity in both directions, one-way exits, and every GLB seat zone mapped to a node.
 - No edge crosses a building or the rim without a portal.
 - Rerouting from mid-edge, procession order and unreachable goals.
@@ -114,7 +152,11 @@ Manual, in the Claude desktop browser pane, at desktop size, 375×812 portrait a
 
 - **Framework:** the official brief asks for Next.js or Django; this build uses Vite + React (a static single-page app). All of the 3D and UI code is plain React, so it could later be moved into a Next.js client component with little change.
 
-- **Map accuracy:** the campus outside the stadium is schematic. B54, B60 and parkings 54/59/60 follow the "not to scale" gates map. B68, P71, P1, Bus 303, the schools parking, the hill buildings and the tower are approximate and labelled so. Walkways are a plausible network, not surveyed routes.
+- **Map accuracy:** the campus outside the stadium is schematic.
+  - B54, B60 and parkings 54/59/60 follow the "not to scale" gates map.
+  - Ceremony-day places and bus lines follow the team's transport map, with distances beyond 150 m shortened.
+  - B68, the male student housing, the gathering point, the hill buildings and the tower are approximate and labelled so.
+  - Walkways are a plausible network, not surveyed routes.
 - **Character:** procedural and unrigged (no character model was supplied, and none was invented). The walk is a simple procedural cycle. The figure is drawn at ×3.4 scale for readability from the camera. Dress follows the official dress code in the data: males wear a white thobe, white ghutra, black igal and bisht with no cap; females wear a gown, cap and sash with a black hijab.
 - **Interiors:** only the stadium interior is modelled. Building stations stop at the entrance.
 - **Walking through the stands:** the GLB stands are solid, so the gate passage is shown with dark tunnel mouths plus a silhouette of the graduate visible through the stands.

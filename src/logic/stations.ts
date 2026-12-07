@@ -66,6 +66,7 @@ export function profileFromGraduate(g: Graduate): Profile {
     college: g.college_code,
     degree: degreeLevel(g.degree),
     graduateId: g.graduate_id,
+    resident: g.kfupm_resident,
   }
 }
 
@@ -86,7 +87,8 @@ export function resolveDestination(stationId: string, p: Profile | null): Resolv
   if (!p) return null
   const entry = STATION_DESTINATION[stationId]
   if (!entry) return null
-  const key = entry[p.gender]
+  const pick = entry[p.gender]
+  const key = pick && typeof pick === 'object' ? (p.resident ? pick.resident : pick.commuter) : pick
   if (!key) return null
   if (key === 'seat') {
     const zone = glbZoneNode(p.college, p.gender, p.degree)

@@ -15,6 +15,8 @@
  * - Roads/walkways outside are a schematic network, not surveyed campus routes.
  */
 
+import { DAY_LINES, DAY_PLACES } from './ceremonyDay'
+
 export type Area = 'campus' | 'stadium'
 
 export interface NavNode {
@@ -128,10 +130,9 @@ const nodeList: NavNode[] = [
   { id: 'start', x: 134, z: 30 }, // journey start point (schematic)
   { id: 'b54_door', x: 121, z: 140, portal: 'b54' }, // Building 54 west façade (entrance position approximate)
   { id: 'b68_door', x: -60, z: -139, portal: 'b68' }, // Building 68 — APPROXIMATE (not on supplied maps)
-  { id: 'p71', x: 150, z: -60 }, // Parking P71 — APPROXIMATE
-  { id: 'p1', x: -182, z: 150 }, // Parking P1 — APPROXIMATE
-  { id: 'bus303', x: -190, z: -140 }, // Bus Station 303 — APPROXIMATE
-  { id: 'school_pk', x: 72, z: 245 }, // University schools parking (female buses) — APPROXIMATE
+  // Ceremony-day places (parkings, housing, bus stops, Building 60 drop-off, gathering point),
+  // traced from the transport map — see ceremony-day.json and ceremonyDay.ts
+  ...Object.values(DAY_PLACES).map((p) => ({ id: p.id, x: p.x, z: p.z })),
 ]
 
 // ───────────────────────────── seat zones ─────────────────────────────
@@ -234,10 +235,18 @@ export const EDGES: Edge[] = [
   ['R_e30', 'start'],
   ['R_e140', 'b54_door'],
   ['R_nm60', 'b68_door'],
-  ['R_em60', 'p71'],
-  ['R_w150', 'p1'],
+  // ceremony day: start points → bus stops, and the Building 60 drop-off → gathering point → Gate 3
+  ['p71', 'stop_g64'],
+  ['stop_g64', 'R_n303'],
+  ['m_housing', 'bus303'],
   ['R_n303', 'bus303'],
+  ['f_housing', 'stop_900'],
+  ['stop_900', 'R_w150'],
+  ['school_pk', 'stop_school'],
   ['R_e245', 'school_pk'],
+  ['b60_drop', 'gather'],
+  ['gather', 'g3_out'],
+  ['b60_drop', 'R_se'],
 ]
 
 export const NODES: Record<string, NavNode> = Object.fromEntries(nodeList.map((n) => [n.id, n]))
@@ -265,10 +274,12 @@ export interface Destination {
 export const DESTINATIONS: Record<string, Destination> = {
   b54: { id: 'b54', node: 'b54_door', kind: 'entrance', approx: false, stopAtEntrance: true, label: { ar: 'مبنى 54 — غرفة 004', en: 'Building 54 — Room 004' }, source: 'Building B54 position from the stadium gates map; entrance side approximate' },
   b68: { id: 'b68', node: 'b68_door', kind: 'entrance', approx: true, stopAtEntrance: true, label: { ar: 'مبنى 68 — غرفة 1-002', en: 'Building 68 — Room 1-002' }, source: 'Not on supplied maps — approximate position' },
-  p71: { id: 'p71', node: 'p71', kind: 'parking', approx: true, label: { ar: 'مواقف P71', en: 'Parking P71' }, source: 'Parking list in the technical guide; position approximate' },
-  p1: { id: 'p1', node: 'p1', kind: 'parking', approx: true, label: { ar: 'مواقف P1', en: 'Parking P1' }, source: 'Parking list in the technical guide; position approximate' },
-  bus303: { id: 'bus303', node: 'bus303', kind: 'bus', approx: true, label: { ar: 'محطة الحافلات 303', en: 'Bus Station 303' }, source: 'Batch 56 transport plan (north-west of the stadium); position approximate' },
-  schoolPk: { id: 'schoolPk', node: 'school_pk', kind: 'bus', approx: true, label: { ar: 'مواقف مدارس الجامعة', en: 'University schools parking' }, source: 'Batch 56 transport plan (south of the stadium); position approximate' },
+  ...Object.fromEntries(
+    Object.values(DAY_PLACES).map((p) => [
+      p.id,
+      { id: p.id, node: p.id, kind: p.kind === 'parking' ? 'parking' : p.kind === 'stop' ? 'bus' : 'entrance', approx: p.approx, label: p.label, source: 'Transport map (reference/transport-map.webp), distances shortened — see ceremony-day.json' } as Destination,
+    ]),
+  ),
   gate3: { id: 'gate3', node: 'g3_out', kind: 'gate', approx: false, label: { ar: 'البوابة الشرقية (3)', en: 'East Gate (3)' }, source: 'Stadium gates map + GLB gate_3' },
   prStart: { id: 'prStart', node: 'pr_start', kind: 'stadium', approx: false, label: { ar: 'نقطة بداية المسيرة', en: 'Procession start' }, source: 'Procession route image + GLB anchor_route_start' },
   stage: { id: 'stage', node: 'stage_top', kind: 'stadium', approx: false, label: { ar: 'المنصة — استلام الشهادة', en: 'Stage — receive your certificate' }, source: 'Seating plan V5 + GLB web_stage_deck' },
@@ -281,14 +292,18 @@ export const DESTINATIONS: Record<string, Destination> = {
  * (stations.json gives location "إلكتروني" or none): the sheet opens without walking.
  * 'seat' is resolved per graduate from their college / gender / degree.
  */
-export const STATION_DESTINATION: Record<string, { male: string | null; female: string | null }> = {
+/** A destination that depends on whether the graduate lives on campus (KFUPM portal data). */
+export type DestPick = string | null | { resident: string; commuter: string }
+
+export const STATION_DESTINATION: Record<string, { male: DestPick; female: DestPick }> = {
   'graduation-status': { male: null, female: null },
   'gown-schedule': { male: null, female: null },
   'gown-pickup': { male: 'b54', female: 'b68' },
   invitations: { male: null, female: null },
   rehearsal: { male: 'prStart', female: 'prStart' },
-  parking: { male: 'p71', female: 'p1' },
-  buses: { male: 'bus303', female: 'schoolPk' },
+  // where the graduate leaves the car (or, living on campus, their housing) and boards the bus
+  parking: { male: { resident: 'm_housing', commuter: 'p71' }, female: { resident: 'f_housing', commuter: 'school_pk' } },
+  buses: { male: { resident: 'bus303', commuter: 'stop_g64' }, female: { resident: 'stop_900', commuter: 'stop_school' } },
   gate: { male: 'gate3', female: 'gate3' },
   seating: { male: 'seat', female: 'seat' },
   certificate: { male: 'stage', female: 'stage' },
@@ -320,10 +335,10 @@ export const BUILDINGS: BuildingDef[] = [
 
 /** Academic hill backdrop behind the stage (the green-lit buildings behind the stage in the batch 55 photo). Not walkable. */
 export const HILL_BLOCKS: BuildingDef[] = [
-  { id: 'hill1', label: { ar: '', en: '' }, x: -330, z: -90, w: 120, d: 34, h: 18, floors: 4, front: 'e', approx: true },
-  { id: 'hill2', label: { ar: '', en: '' }, x: -320, z: 0, w: 34, d: 110, h: 22, floors: 5, front: 'e', approx: true },
-  { id: 'hill3', label: { ar: '', en: '' }, x: -335, z: 95, w: 110, d: 34, h: 18, floors: 4, front: 'e', approx: true },
-  { id: 'hill4', label: { ar: '', en: '' }, x: -395, z: 10, w: 40, d: 150, h: 26, floors: 6, front: 'e', approx: true },
+  { id: 'hill1', label: { ar: '', en: '' }, x: -500, z: -90, w: 120, d: 34, h: 18, floors: 4, front: 'e', approx: true },
+  { id: 'hill2', label: { ar: '', en: '' }, x: -490, z: 0, w: 34, d: 110, h: 22, floors: 5, front: 'e', approx: true },
+  { id: 'hill3', label: { ar: '', en: '' }, x: -505, z: 95, w: 110, d: 34, h: 18, floors: 4, front: 'e', approx: true },
+  { id: 'hill4', label: { ar: '', en: '' }, x: -565, z: 10, w: 40, d: 150, h: 26, floors: 6, front: 'e', approx: true },
 ]
 
 export interface LotDef {
@@ -340,20 +355,39 @@ export const LOTS: LotDef[] = [
   { id: 'pk54', label: { ar: 'مواقف 54', en: 'Parking 54' }, x: 165, z: 65, w: 66, d: 42, approx: false },
   { id: 'pk60', label: { ar: 'مواقف 60', en: 'Parking 60' }, x: -58, z: 140, w: 160, d: 88, approx: false },
   { id: 'pk59', label: { ar: 'مواقف 59', en: 'Parking 59' }, x: -205, z: -75, w: 58, d: 44, approx: false },
-  { id: 'p71', label: { ar: 'P71 (تقريبي)', en: 'P71 (approx.)' }, x: 188, z: -60, w: 60, d: 40, approx: true },
-  { id: 'p1', label: { ar: 'P1 (تقريبي)', en: 'P1 (approx.)' }, x: -215, z: 150, w: 56, d: 50, approx: true },
-  { id: 'school', label: { ar: 'مواقف المدارس (تقريبي)', en: 'Schools parking (approx.)' }, x: 72, z: 270, w: 70, d: 40, approx: true },
+  ...Object.values(DAY_PLACES)
+    .filter((p) => p.kind === 'parking')
+    .map((p) => ({ id: p.id, label: p.label, x: p.x, z: p.z, w: 64, d: 40, approx: p.approx })),
 ]
 
 /** Visual roads (asphalt strips) — schematic. [x1, z1, x2, z2] */
-export const ROADS: [number, number, number, number][] = [
+const BASE_ROADS: [number, number, number, number][] = [
   [116, -150, 116, 280],
   [-245, -120, 116, -120],
   [-150, -150, -150, 200],
   [-245, 85, 240, 85],
 ]
 
-export const MAP_BOUNDS = { minX: -420, maxX: 260, minZ: -260, maxZ: 300 }
+const onBaseRoad = (x: number, z: number) =>
+  BASE_ROADS.some(([x1, z1, x2, z2]) => {
+    const dx = x2 - x1
+    const dz = z2 - z1
+    const t = Math.max(0, Math.min(1, ((x - x1) * dx + (z - z1) * dz) / (dx * dx + dz * dz)))
+    return Math.hypot(x - (x1 + t * dx), z - (z1 + t * dz)) < 6
+  })
+
+/** The ceremony-day buses drive on roads too (segments not already on a base road). */
+export const ROADS: [number, number, number, number][] = [
+  ...BASE_ROADS,
+  ...Object.values(DAY_LINES).flatMap((l) =>
+    l.points
+      .slice(1)
+      .map((b, i): [number, number, number, number] => [l.points[i].x, l.points[i].z, b.x, b.z])
+      .filter(([x1, z1, x2, z2]) => !(onBaseRoad(x1, z1) && onBaseRoad(x2, z2))),
+  ),
+]
+
+export const MAP_BOUNDS = { minX: -470, maxX: 260, minZ: -280, maxZ: 340 }
 
 /** KFUPM Tower landmark on the academic hill — silhouette from campus photos, position approximate. */
-export const TOWER = { x: -360, z: -40 }
+export const TOWER = { x: -530, z: -40 }

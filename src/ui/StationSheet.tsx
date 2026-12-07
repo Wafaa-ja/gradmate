@@ -9,6 +9,7 @@ import { selectStation } from '../logic/actions'
 import { walker } from '../nav/navigator'
 import { NODES } from '../data/campus'
 import { Icon } from './Icon'
+import { DayCta } from './DayPanel'
 
 /**
  * Bottom sheet for one station. Order of content answers the graduate's questions:
@@ -190,6 +191,8 @@ export function StationSheet() {
             {t(lang, 'source')}: {resolved.dest.source}
           </p>
         )}
+        {/* the ceremony-day stations: play the whole day on the map */}
+        {['parking', 'buses', 'gate', 'seating', 'after'].includes(id) && <DayCta />}
       </div>
 
       <footer className="sheet__foot">

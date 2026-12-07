@@ -28,6 +28,8 @@ function Explorer(){
   const [zone,setZone]=useState(useStadiumView.getState().zone??profileZone(profile)),[selected,setSelected]=useState<Seat|null>(null)
   const [row,setRow]=useState(1),[mode,setMode]=useState<'overview'|'seat'>('overview')
   const graduate=graduateOf(profile)
+  // ceremony day: "find my seat" — choose where to sit, then confirm
+  const pick=useStadiumView(s=>s.pick)
   const text=(a:string,e:string)=>ar?a:e
   useEffect(()=>{
     restore.current=document.activeElement as HTMLElement
@@ -42,7 +44,16 @@ function Explorer(){
     fetch('/models/stadium-v04/seats.json',{signal:abort.signal}).then(r=>{if(!r.ok)throw Error('seats');return r.json()}).then(setData).catch(e=>{if(e.name!=='AbortError')setError(true)})
     return ()=>abort.abort()
   },[])
+  // in pick mode, start on the graduate's sample seat (or the first chair of their section)
+  useEffect(()=>{
+    if(!pick||!data)return
+    const z=profileZone(profile)
+    const seat=(graduate&&findSeat(data,z,graduate.seat_row,graduate.seat_number))||data.chairs.find(c=>c.zone===z)
+    if(seat){setZone(seat.zone);setSelected(seat);setRow(seat.row!)}
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[pick,data])
   const close=()=>{if(history.state?.stadiumPreview)history.back();else useStadiumView.getState().close()}
+  const sitHere=()=>{if(!selected)return;useStadiumView.getState().confirm(selected);close()}
   const chooseZone=(id:string)=>{setZone(id);setSelected(null);setRow(1);setMode('overview')}
   const select=(seat:Seat)=>{if(!eligibleZone(profile,seat.zone))return;setZone(seat.zone);setSelected(seat);setRow(seat.row!);setMode('overview')}
   const allowed=eligibleZone(profile,zone)
@@ -50,7 +61,7 @@ function Explorer(){
   const rows=[...new Set(seats.map(s=>s.row!))].sort((a,b)=>a-b)
   return <dialog ref={dialog} className="stadium-explorer" dir={ar?'rtl':'ltr'} aria-labelledby="stadium-title" onCancel={e=>{e.preventDefault();close()}}>
     <header className="stadium-header">
-      <div><span className="stadium-eyebrow">KFUPM · GRADMATE</span><h1 id="stadium-title">{text('اكتشف مكان جلوسك','Explore your seating area')}</h1></div>
+      <div><span className="stadium-eyebrow">KFUPM · GRADMATE</span><h1 id="stadium-title">{pick?text('اختر مقعدك','Find my seat'):text('اكتشف مكان جلوسك','Explore your seating area')}</h1></div>
       <button onClick={close} aria-label={text('العودة إلى الخريطة','Return to map')}>← {text('الخريطة','Map')}</button>
     </header>
     <div className="stadium-layout">
@@ -79,7 +90,8 @@ function Explorer(){
         <select disabled={!allowed} id="stadium-row" value={row} onChange={e=>{setRow(Number(e.target.value));setSelected(null);setMode('overview')}}>{rows.map(r=><option key={r} value={r}>{text('صف','Row')} {r}</option>)}</select>
         <div className="stadium-seat-grid" aria-label={text('اختر مقعداً للمعاينة','Choose a seat to preview')}>{seats.filter(s=>s.row===row).map(s=><button disabled={!allowed} key={s.id} aria-pressed={selected?.id===s.id} aria-label={text(`معاينة المقعد ${s.number} في الصف ${s.row}`,`Preview seat ${s.number} in row ${s.row}`)} onClick={()=>select(s)}>{s.number}</button>)}</div>
         <p className="stadium-selection" aria-live="polite">{selected?text(`المعاينة: الصف ${selected.row} · المقعد ${selected.number}`,`Preview: row ${selected.row} · seat ${selected.number}`):text('حدد مقعداً لإظهار مكانه ومشاهدة المنصة منه.','Select a seat to highlight it and see the stage from it.')}</p>
-        <button className="stadium-primary" disabled={!selected||no3d} onClick={()=>setMode('seat')}>{text('شاهد من هذا المقعد','See the view from this seat')} ↗</button>
+        {pick&&<button className="stadium-primary stadium-sit" disabled={!selected||!allowed} onClick={sitHere}>{selected?text(`اجلس هنا · الصف ${selected.row} · المقعد ${selected.number}`,`Sit here · Row ${selected.row} · Seat ${selected.number}`):text('اختر مقعداً للجلوس','Choose a seat to sit in')}</button>}
+        <button className={pick?'stadium-secondary':'stadium-primary'} disabled={!selected||no3d} onClick={()=>setMode('seat')}>{text('شاهد من هذا المقعد','See the view from this seat')} ↗</button>
         {graduate&&<button className="stadium-record-link" onClick={()=>{
           const result=data&&findSeat(data,profileZone(profile),graduate.seat_row,graduate.seat_number)
           if(result)select(result)

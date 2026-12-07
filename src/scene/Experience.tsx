@@ -17,6 +17,7 @@ import { CameraRig } from './CameraRig'
 import { MarkerLayer } from './Markers'
 import { AnchorProjector } from './anchors'
 import { RouteLine } from './RouteLine'
+import { DayRoutes } from './DayRoutes'
 
 /** Starting guess for "auto" quality: phones and low-core devices start light. */
 function guessLow(): boolean {
@@ -77,6 +78,7 @@ export function Experience() {
         <SceneReady />
       </Suspense>
       <Buildings lowQuality={low} />
+      <DayRoutes />
       {/* order matters: Character advances the walker before CameraRig reads it */}
       <Character />
       <CameraRig />

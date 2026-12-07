@@ -2400,3 +2400,248 @@ h3 {
     animation: none;
   }
 }
+
+/* ───────────── ceremony day: launch button, run-through panel, demo accounts ───────────── */
+.daycta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--tap);
+  padding: 8px 16px 8px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--turquoise) 0%, var(--turquoise-d) 100%);
+  color: #fff;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  font: inherit;
+  text-align: start;
+}
+[dir='rtl'] .daycta {
+  padding: 8px 10px 8px 16px;
+}
+.daycta__icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--yellow);
+  color: var(--turquoise-d);
+  flex: none;
+}
+.daycta__txt {
+  display: grid;
+  line-height: 1.25;
+}
+.daycta__txt small {
+  opacity: 0.82;
+  font-size: 0.78rem;
+}
+.sheet .daycta {
+  margin-top: 12px;
+}
+.daycta:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+.hud-bottom--day {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* compact: two slim rows so the graduate stays in view */
+.daypanel {
+  width: min(520px, 100%);
+  min-width: 0;
+  justify-self: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  padding: 8px 8px 6px 10px;
+  background: var(--surface);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  border-top: 4px solid var(--busline, var(--green));
+}
+.daypanel__now {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.daypanel__badge {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 10px;
+  color: #fff;
+  background: var(--busline, var(--green));
+}
+.daypanel__words {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+.daypanel__words > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.daypanel__words strong {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.95rem;
+  line-height: 1.3;
+  color: var(--turquoise-d);
+}
+.daypanel__words > span {
+  font-size: 0.76rem;
+  color: var(--ink-2);
+}
+.daypanel__time {
+  flex: none;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--turquoise-d);
+  font-weight: 700;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.daypanel__close {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+}
+.daypanel__bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.daypanel__bar .icon-btn {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+}
+.daypanel__bar .icon-btn:disabled {
+  opacity: 0.35;
+}
+.daypanel__steps {
+  list-style: none;
+  margin: 0;
+  padding: 0 2px;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.daypanel__steps::-webkit-scrollbar {
+  display: none;
+}
+.daypanel__steps li {
+  flex: 1 0 auto;
+  display: flex;
+  justify-content: center;
+  position: relative;
+}
+/* the track between the dots */
+.daypanel__steps li + li::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  inset-inline-end: calc(50% + 14px);
+  width: calc(100% - 28px);
+  height: 2px;
+  background: var(--busline, var(--green));
+  opacity: 0.35;
+}
+.dstep {
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  color: var(--ink-2);
+}
+.dstep__dot {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--busline, var(--green)) 45%, transparent);
+  background: var(--surface);
+  transition: transform 0.25s, background 0.25s;
+}
+.dstep--done .dstep__dot {
+  background: color-mix(in srgb, var(--busline, var(--green)) 18%, var(--surface));
+  color: var(--turquoise-d);
+}
+.dstep--now .dstep__dot {
+  background: var(--busline, var(--green));
+  border-color: var(--busline, var(--green));
+  color: #fff;
+  transform: scale(1.15);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--busline, var(--green)) 25%, transparent);
+}
+.dstep:focus-visible .dstep__dot,
+.daypanel__play:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 2px;
+}
+.daypanel__play {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--turquoise-d);
+  color: #fff;
+  cursor: pointer;
+}
+
+.demo-ids {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-top: 4px;
+}
+.demo-ids > .fine {
+  width: 100%;
+  margin: 0;
+}
+.demo-ids__chip {
+  min-height: 36px;
+  box-shadow: none;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78rem;
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+
+@media (max-width: 480px) {
+  .daypanel__time {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dstep__dot {
+    transition: none;
+  }
+}

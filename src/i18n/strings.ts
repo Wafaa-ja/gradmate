@@ -320,6 +320,53 @@ const S = {
   plDeleteAsk: { ar: 'تُحذف الرسالة نهائيًا. متأكد؟', en: 'This deletes the letter for good. Sure?' },
   plKeep: { ar: 'إبقاء', en: 'Keep' },
   plWriteOne: { ar: 'اكتب رسالة لخريج', en: 'Write a letter to a graduate' },
+
+  // ── ceremony day: the graduate's journey (DayPanel) ──
+  residency: { ar: 'السكن', en: 'Housing' },
+  residentYes: { ar: 'أسكن في سكن الجامعة', en: 'I live on campus' },
+  residentNo: { ar: 'أسكن خارج الجامعة', en: 'I live off campus' },
+  residentChip: { ar: 'من سكن الجامعة', en: 'Lives on campus' },
+  commuterChip: { ar: 'من خارج الجامعة', en: 'Lives off campus' },
+  loginDemo: { ar: 'حسابات تجريبية للمسارات الأربعة:', en: 'Demo accounts for the four routes:' },
+  demoMaleOff: { ar: 'خريج · خارج السكن', en: 'Male · off campus' },
+  demoMaleOn: { ar: 'خريج · سكن الجامعة', en: 'Male · on campus' },
+  demoFemaleOff: { ar: 'خريجة · خارج السكن', en: 'Female · off campus' },
+  demoFemaleOn: { ar: 'خريجة · سكن الجامعة', en: 'Female · on campus' },
+  dayCta: { ar: 'عِش يوم حفلك', en: 'Live my ceremony day' },
+  dayCtaSub: { ar: 'من {start} إلى مقعدك ثم المخرج', en: 'From {start} to your seat and out' },
+  dayTitle: { ar: 'يوم الحفل', en: 'Ceremony day' },
+  dayEnd: { ar: 'إنهاء جولة يوم الحفل', en: 'End the ceremony-day run-through' },
+  dayPlay: { ar: 'تشغيل', en: 'Play' },
+  dayPause: { ar: 'إيقاف مؤقت', en: 'Pause' },
+  dayReplay: { ar: 'أعد من البداية', en: 'Replay from the start' },
+  dayPrev: { ar: 'الخطوة السابقة', en: 'Previous step' },
+  dayNext: { ar: 'الخطوة التالية', en: 'Next step' },
+  dayStepOf: { ar: 'الخطوة {n} من {total}', en: 'Step {n} of {total}' },
+  dayStepsLabel: { ar: 'خطوات يوم الحفل', en: 'Ceremony-day steps' },
+  dayBefore: { ar: 'قبل {time}', en: 'Before {time}' },
+  dayAt: { ar: 'الساعة {time}', en: 'At {time}' },
+  dayFrom: { ar: 'من {time}', en: 'From {time}' },
+  dayApprox: { ar: 'المسافات مختصرة على الخريطة', en: 'Distances are shortened on the map' },
+  day_pickupM: { ar: 'اركب الحافلة من {place}', en: 'Get picked up at {place}' },
+  day_pickupF: { ar: 'اركبي الحافلة من {place}', en: 'Get picked up at {place}' },
+  day_pickupHome: { ar: 'من {start} بزي التخرج كاملًا · الحافلات من {time}', en: 'From {start}, in your full attire · buses from {time}' },
+  day_pickupCar: { ar: 'السيارة في {start} بزي التخرج كاملًا · الحافلات من {time}', en: 'Park at {start}, in your full attire · buses from {time}' },
+  day_busM: { ar: 'اركب {line} إلى مبنى 60', en: 'Ride the {line} to Building 60' },
+  day_busF: { ar: 'اركبي {line} إلى مبنى 60', en: 'Ride the {line} to Building 60' },
+  day_busDetail: { ar: 'كل الحافلات تُنزل الخريجين عند مبنى 60 — {time}', en: 'Every bus drops graduates at Building 60 — {time}' },
+  day_enterM: { ar: 'ادخل الاستاد من {place}', en: 'Enter through the {place}' },
+  day_enterF: { ar: 'ادخلي الاستاد من {place}', en: 'Enter through the {place}' },
+  day_enterDetail: { ar: 'من مبنى 60 إلى بوابتك · {time}', en: 'From Building 60 to your gate · {time}' },
+  day_seatM: { ar: 'اختر مقعدك واجلس', en: 'Find your seat and sit' },
+  day_seatF: { ar: 'اختاري مقعدك واجلسي', en: 'Find your seat and sit' },
+  day_seatDetail: { ar: '{place} · مواجه للمنصة', en: '{place} · facing the stage' },
+  day_processionM: { ar: 'قف وسِر مع كليتك حول الملعب', en: 'Stand and walk with your college around the field' },
+  day_processionF: { ar: 'قفي وسيري مع كليتك حول الملعب', en: 'Stand and walk with your college around the field' },
+  day_processionDetail: { ar: 'يبدأ الحفل {time} · ترتيب مجموعتك في المسيرة: {order}', en: 'The ceremony starts {time} · your group in the procession: {order}' },
+  day_processionStart: { ar: 'يبدأ الحفل {time}', en: 'The ceremony starts {time}' },
+  day_exitM: { ar: 'اخرج من {place}', en: 'Leave through the {place}' },
+  day_exitF: { ar: 'اخرجي من {place}', en: 'Leave through the {place}' },
+  day_exitDetail: { ar: 'انتهت رحلتك — مبروك التخرج!', en: 'Your journey is complete — congratulations!' },
 } as const
 
 export type Key = keyof typeof S
@@ -328,6 +375,11 @@ export function t(lang: Lang, key: Key, vars?: Record<string, string | number>):
   let s: string = S[key][lang]
   if (vars) for (const [k, v] of Object.entries(vars)) s = s.replace(`{${k}}`, String(v))
   return s
+}
+
+/** "5:00 م" / "5:00 pm" in Riyadh time. */
+export function fmtTime(ms: number, lang: Lang): string {
+  return new Intl.DateTimeFormat(lang === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-GB', { timeZone: 'Asia/Riyadh', hour: 'numeric', minute: '2-digit', hour12: true }).format(ms)
 }
 
 /** Arabic-Indic digits are not forced; KFUPM materials use Western digits in Arabic text. */

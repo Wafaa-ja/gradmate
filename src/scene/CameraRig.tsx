@@ -32,6 +32,10 @@ const CHASE_LOOK_AHEAD = 5
 const CHASE_TARGET_Y = 3.2
 /** how quickly the chase camera swings round to the walking direction (1/s) */
 const CHASE_TURN = 2.4
+/** ceremony day: riding the bus, and in the chair row at true size */
+const CHASE_BUS = 52
+const CHASE_CLOSE = 6.5
+const CHASE_STADIUM = 15
 
 export function CameraRig() {
   const controls = useRef<MapControlsImpl>(null)
@@ -44,6 +48,7 @@ export function CameraRig() {
   const focusTo = useRef<THREE.Vector3 | null>(null)
   const chaseDist = useRef(CHASE_D)
   const chaseYaw = useRef<number | null>(null) // null = not chasing
+  const polar = useRef(CHASE_POLAR)
   const navStatus = useStore((s) => s.navStatus)
 
   // every new walk starts at the standard chase distance (a pinch during the walk then sticks)
@@ -120,16 +125,34 @@ export function CameraRig() {
 
   const delta = new THREE.Vector3()
   const dir = new THREE.Vector3()
+  // the ceremony-day panel covers the bottom of the screen: shift the picture up so the graduate
+  // stays in the middle of what is still visible (checked a few times a second, not every frame)
+  const shift = useRef({ frame: 0, y: 0 })
+  const persp = camera as THREE.PerspectiveCamera
   useFrame((_, rawDt) => {
     const c = controls.current
     if (!c) return
+    if (shift.current.frame++ % 15 === 0) {
+      const panel = useStore.getState().day ? document.querySelector('.hud-bottom--day') : null
+      const y = panel ? Math.max(0, panel.getBoundingClientRect().height / 2 - 40) : 0
+      if (Math.abs(y - shift.current.y) > 2 || (y && persp.view?.fullHeight !== size.height)) {
+        shift.current.y = y
+        if (y) persp.setViewOffset(size.width, size.height, 0, y, size.width, size.height)
+        else persp.clearViewOffset()
+      }
+    }
     const dt = Math.min(rawDt, 0.1)
     const ease = (rate: number) => (reduced ? 1 : 1 - Math.exp(-rate * dt))
     const st = walker.state
     const store = useStore.getState()
 
     // GPS-style chase while walking (reduced motion keeps the fixed-direction follow instead)
-    const chasing = store.follow && store.navStatus === 'moving' && !interacting.current && !reduced
+    // (the ceremony-day player holds the chase between legs: seated, on stage, gathering)
+    const chasing = store.follow && (store.navStatus === 'moving' || walker.hold) && !interacting.current && !reduced
+    // the bus rides further back; in the chair row the camera comes in close at true size
+    const close = walker.closeUp
+    c.minDistance = walker.trueSize ? 3 : MIN_D
+    c.maxPolarAngle = walker.trueSize ? 1.25 : 1.05
     if (chasing) {
       if (chaseYaw.current == null) {
         // start from the camera's current bearing so the swing behind the graduate is smooth
@@ -143,11 +166,18 @@ export function CameraRig() {
       const fz = Math.cos(chaseYaw.current)
       // ease the distance back to the chosen chase distance
       const cur = camera.position.distanceTo(c.target)
-      const dist = cur + (chaseDist.current - cur) * ease(2.5)
-      c.target.set(st.x + fx * CHASE_LOOK_AHEAD, st.y + CHASE_TARGET_Y, st.z + fz * CHASE_LOOK_AHEAD)
-      const back = Math.sin(CHASE_POLAR) * dist
-      camera.position.set(c.target.x - fx * back, c.target.y + Math.cos(CHASE_POLAR) * dist, c.target.z - fz * back)
-      liftAboveRoofs()
+      const small = walker.trueSize
+      const want = walker.mode === 'bus' ? CHASE_BUS : close ? CHASE_CLOSE : small ? CHASE_STADIUM : chaseDist.current
+      const dist = cur + (want - cur) * ease(2.5)
+      // in the chair row the camera looks at the graduate (not ahead), so they sit mid-screen
+      const ahead = close ? -0.6 : small ? 1.5 : CHASE_LOOK_AHEAD
+      const ty = close ? 0.8 : small ? 1.4 : CHASE_TARGET_Y
+      // in the chair row the camera drops lower, looking across the field to the stage
+      polar.current += ((close ? 1.08 : small ? 1.06 : CHASE_POLAR) - polar.current) * ease(2.5)
+      c.target.set(st.x + fx * ahead, st.y + ty, st.z + fz * ahead)
+      const back = Math.sin(polar.current) * dist
+      camera.position.set(c.target.x - fx * back, c.target.y + Math.cos(polar.current) * dist, c.target.z - fz * back)
+      liftAboveRoofs(small ? 2.2 : 8)
       return
     }
     chaseYaw.current = null
@@ -184,13 +214,13 @@ export function CameraRig() {
   })
 
   /** never sink into a roof or the ground */
-  function liftAboveRoofs() {
+  function liftAboveRoofs(minY = 8) {
     for (const b of BUILDINGS) {
       if (Math.abs(camera.position.x - b.x) < b.w / 2 + 6 && Math.abs(camera.position.z - b.z) < b.d / 2 + 6) {
         camera.position.y = Math.max(camera.position.y, b.h + 10)
       }
     }
-    camera.position.y = Math.max(camera.position.y, 8)
+    camera.position.y = Math.max(camera.position.y, minY)
   }
 
   return (

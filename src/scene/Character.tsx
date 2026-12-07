@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef } from 'react'
+import { forwardRef, useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { walker } from '../nav/navigator'
@@ -49,6 +49,12 @@ export function Character() {
   const robe = useRef<THREE.Group>(null)
   const ring = useRef<THREE.Mesh>(null)
   const phase = useRef(0)
+  const figure = useRef<THREE.Group>(null)
+  const marks = useRef<THREE.Group>(null)
+  const bus = useRef<THREE.Group>(null)
+  const size = useRef(CHARACTER_SCALE)
+  const sit = useRef(0)
+  const busColor = useStore((s) => s.day?.lineColor ?? BRAND.green)
   const reduced = useReducedMotion()
   const profile = useStore((s) => s.profile)
   const female = profile?.gender === 'female'
@@ -72,6 +78,18 @@ export function Character() {
     g.position.set(st.x, st.y, st.z)
     g.rotation.y = st.yaw
 
+    // ceremony day: the bus replaces the figure while riding; in the chair row the graduate is
+    // drawn at true size (chairs are 1:1) and can sit down
+    const riding = walker.mode === 'bus'
+    if (figure.current) figure.current.visible = !riding
+    if (marks.current) marks.current.visible = !riding
+    if (bus.current) bus.current.visible = riding
+    const k = reduced ? 1 : 1 - Math.exp(-6 * Math.min(delta, 0.1))
+    size.current += ((walker.trueSize ? TRUE_SCALE : CHARACTER_SCALE) - size.current) * k
+    sit.current += ((walker.seated ? 1 : 0) - sit.current) * k
+    figure.current?.scale.setScalar(size.current)
+    marks.current?.scale.setScalar(size.current / CHARACTER_SCALE)
+
     const speed = st.v
     const stride = Math.min(1, speed / 8)
     if (!reduced) phase.current += Math.min(delta, 0.05) * (2.2 + Math.min(speed, 26) * 0.36)
@@ -83,8 +101,8 @@ export function Character() {
     if (footR.current) footR.current.position.z = 0.06 - Math.sin(p) * 0.12 * stride
     if (body.current) {
       const breathe = reduced ? 0 : Math.sin(state.clock.elapsedTime * 1.6) * 0.006
-      body.current.position.y = Math.abs(Math.cos(p)) * 0.035 * stride + breathe
-      body.current.rotation.x = 0.06 * stride // lean into the walk
+      body.current.position.y = Math.abs(Math.cos(p)) * 0.035 * stride + breathe - SIT_DROP * sit.current
+      body.current.rotation.x = 0.06 * stride - 0.08 * sit.current // lean into the walk / sit back
     }
     if (robe.current) robe.current.rotation.z = Math.sin(p) * 0.03 * stride
     if (ring.current && !reduced) {
@@ -95,6 +113,8 @@ export function Character() {
 
   return (
     <group ref={root}>
+      <Bus ref={bus} color={busColor} />
+      <group ref={marks}>
       {/* contact shadow + position ring (world scale, under the scaled figure) */}
       <mesh rotation-x={-Math.PI / 2} position-y={0.06} renderOrder={1}>
         <planeGeometry args={[2.6 * K, 2.6 * K]} />
@@ -104,8 +124,9 @@ export function Character() {
         <ringGeometry args={[1.25 * K, 1.55 * K, 48]} />
         <meshBasicMaterial color={BRAND.yellow} transparent opacity={0.9} depthWrite={false} toneMapped={false} />
       </mesh>
+      </group>
 
-      <group scale={CHARACTER_SCALE}>
+      <group ref={figure} scale={CHARACTER_SCALE}>
         <group ref={body}>
           <mesh ref={footL} material={shoe} position={[0.08, 0.035, 0.06]}>
             <boxGeometry args={[0.09, 0.07, 0.22]} />
@@ -136,6 +157,69 @@ export function Character() {
 }
 
 type RobeRef = React.RefObject<THREE.Group | null>
+
+/** Real size in the chair row: the stadium chairs are modelled 1:1. */
+const TRUE_SCALE = 1.12
+/** how far the body drops when sitting (figure units ≈ metres at true size) */
+const SIT_DROP = 0.4
+
+const busWhite = new THREE.MeshStandardMaterial({ color: '#F4F2EC', roughness: 0.55 })
+const busGlass = new THREE.MeshStandardMaterial({ color: '#1C2B33', roughness: 0.15, metalness: 0.3 })
+const tyre = new THREE.MeshStandardMaterial({ color: '#1A1A1A', roughness: 0.9 })
+const roofGrey = new THREE.MeshStandardMaterial({ color: '#B9BEC0', roughness: 0.7 })
+
+/**
+ * The university shuttle bus, in the colour of the graduate's line on the transport map.
+ * Drawn ×1.5 (like the figure, enlarged), so it reads from the chase camera. Faces +z (the walk direction).
+ */
+const Bus = forwardRef<THREE.Group, { color: string }>(function Bus({ color }, ref) {
+  const body = useMemo(() => new THREE.MeshStandardMaterial({ color, roughness: 0.5 }), [color])
+  return (
+    <group ref={ref} visible={false} scale={1.5}>
+      <mesh material={busWhite} position-y={1.75} castShadow>
+        <boxGeometry args={[2.5, 2.3, 11]} />
+      </mesh>
+      {/* line-colour band and skirt */}
+      <mesh material={body} position-y={0.95}>
+        <boxGeometry args={[2.54, 0.7, 11.04]} />
+      </mesh>
+      {/* roof air-conditioning units and a line-colour stripe along each side under the windows */}
+      {[-2.6, 1.8].map((z) => (
+        <mesh key={z} material={roofGrey} position={[0, 3.05, z]}>
+          <boxGeometry args={[1.6, 0.32, 2.2]} />
+        </mesh>
+      ))}
+      {[-1, 1].map((side) => (
+        <mesh key={`s${side}`} material={body} position={[side * 1.27, 2.62, -0.2]}>
+          <boxGeometry args={[0.03, 0.16, 10.4]} />
+        </mesh>
+      ))}
+      {/* side windows and the windscreen */}
+      {[-1, 1].map((side) => (
+        <mesh key={side} material={busGlass} position={[side * 1.26, 2.05, -0.4]}>
+          <boxGeometry args={[0.04, 0.9, 9]} />
+        </mesh>
+      ))}
+      <mesh material={busGlass} position={[0, 2.0, 5.51]}>
+        <boxGeometry args={[2.2, 1.3, 0.04]} />
+      </mesh>
+      {/* destination sign */}
+      <mesh material={body} position={[0, 2.82, 5.52]}>
+        <boxGeometry args={[1.6, 0.26, 0.04]} />
+      </mesh>
+      {[
+        [-1.1, 3.6],
+        [1.1, 3.6],
+        [-1.1, -3.4],
+        [1.1, -3.4],
+      ].map(([x, z]) => (
+        <mesh key={`${x}${z}`} material={tyre} position={[x, 0.5, z]} rotation-z={Math.PI / 2}>
+          <cylinderGeometry args={[0.5, 0.5, 0.4, 14]} />
+        </mesh>
+      ))}
+    </group>
+  )
+})
 
 function MaleDress({ stole, robe }: { stole: THREE.Material; robe: RobeRef }) {
   return (

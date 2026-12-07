@@ -38,6 +38,7 @@ class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean
 
 export function App() {
   const stadiumOpen = useStadiumView(s => s.open)
+  const dayOn = useStore((s) => s.day !== null)
   const lang = useStore((s) => s.settings.lang)
   const profile = useStore((s) => s.profile)
   const webglFailed = useStore((s) => s.webglFailed)
@@ -126,7 +127,8 @@ export function App() {
             </>
           )}
           <EventsView active={tab === 'events'} />
-          <TabBar />
+          {/* the run-through needs the whole map: the dock comes back when it ends */}
+          {!dayOn && <TabBar />}
           <Menu onEditProfile={() => setEditing(true)} />
           {tab === 'closet' && <Locker />}
           <Celebration />

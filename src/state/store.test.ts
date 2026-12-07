@@ -59,7 +59,7 @@ describe('today station (Asia/Riyadh)', () => {
 
 describe('destinations', () => {
   it('online steps have no destination; physical ones depend on gender', () => {
-    const male = { name: 'x', gender: 'male' as const, college: 'KBS' as const, degree: 'bachelor' as const, graduateId: null }
+    const male = { name: 'x', gender: 'male' as const, college: 'KBS' as const, degree: 'bachelor' as const, graduateId: null, resident: false }
     const female = { ...male, gender: 'female' as const }
     expect(resolveDestination('graduation-status', male)).toBeNull()
     expect(resolveDestination('gown-pickup', male)!.dest.id).toBe('b54')

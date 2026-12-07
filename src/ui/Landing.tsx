@@ -88,10 +88,19 @@ function useTilt(ref: React.RefObject<HTMLDivElement | null>) {
   }, [ref])
 }
 
-/** Three sample graduates to try the demo with: a woman, a man, and a postgraduate. */
+/**
+ * Sample graduates to try the demo with: one per ceremony-day route (man / woman × living off /
+ * on campus, from the portal record), and a postgraduate.
+ */
+const ROUTES = [
+  { key: 'demoMaleOff', female: false, resident: false },
+  { key: 'demoMaleOn', female: false, resident: true },
+  { key: 'demoFemaleOff', female: true, resident: false },
+  { key: 'demoFemaleOn', female: true, resident: true },
+] as const
+const routeKey = (g: Graduate) => ROUTES.find((r) => r.female === (g.gender === 'أنثى') && r.resident === g.kfupm_resident)?.key
 const DEMO: Graduate[] = [
-  GRADUATES.find((g) => g.gender === 'أنثى'),
-  GRADUATES.find((g) => g.gender === 'ذكر'),
+  ...ROUTES.map((r) => GRADUATES.find((g) => (g.gender === 'أنثى') === r.female && g.kfupm_resident === r.resident)),
   GRADUATES.find((g) => g.degree !== 'بكالوريوس'),
 ].filter((g, i, a): g is Graduate => !!g && a.indexOf(g) === i)
 
@@ -200,6 +209,7 @@ function PortalDialog({ initial, onClose }: { initial: 'login' | 'signup'; onClo
                     <strong>{g.name}</strong>
                     <span>
                       {COLLEGES[g.college_code]?.[lang] ?? g.college} · {g.degree}
+                      {routeKey(g) && <> · {t(lang, routeKey(g)!)}</>}
                     </span>
                     <code dir="ltr">{g.student_id}</code>
                   </button>

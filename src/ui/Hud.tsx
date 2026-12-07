@@ -7,6 +7,7 @@ import { selectStation, skipWalking, stopWalking } from '../logic/actions'
 import { cameraBus } from '../scene/cameraBus'
 import { COLLEGES } from '../data/colleges'
 import { Icon } from './Icon'
+import { DayCta, DayPanel } from './DayPanel'
 
 /** Minimal HUD: progress + countdown on top, today's station and travel controls at the bottom. */
 export function Hud() {
@@ -20,6 +21,7 @@ export function Hud() {
   const sheetOpen = useStore((s) => s.sheetStationId !== null)
   const listOpen = useStore((s) => s.listOpen)
   const webglFailed = useStore((s) => s.webglFailed)
+  const dayOn = useStore((s) => s.day !== null)
   const [tick, setTick] = useState(0)
   useEffect(() => {
     const id = setInterval(() => setTick((x) => x + 1), 60_000)
@@ -66,7 +68,7 @@ export function Hud() {
         </div>
       </header>
 
-      {!webglFailed && (
+      {!webglFailed && !dayOn && (
         <div className="hud-zoom" role="group" aria-label={t(lang, 'stationMap')}>
           <button type="button" className="icon-btn" onClick={() => cameraBus.send({ type: 'zoom', factor: 0.7 })} aria-label={t(lang, 'zoomIn')}>
             <Icon name="plus" />
@@ -77,7 +79,18 @@ export function Hud() {
         </div>
       )}
 
-      {!sheetOpen && !listOpen && (
+      {dayOn && !webglFailed && (
+        <div className="hud-bottom hud-bottom--day">
+          {!follow && (
+            <button type="button" className="pill pill--follow" onClick={() => cameraBus.send({ type: 'recenter' })}>
+              <Icon name="target" /> {t(lang, 'follow')}
+            </button>
+          )}
+          <DayPanel />
+        </div>
+      )}
+
+      {!dayOn && !sheetOpen && !listOpen && (
         <div className="hud-bottom">
           {!follow && !webglFailed && (
             <button type="button" className="pill pill--follow" onClick={() => cameraBus.send({ type: 'recenter' })}>
@@ -99,6 +112,7 @@ export function Hud() {
               </button>
             </div>
           )}
+          {!moving && <DayCta />}
           {!moving && (
             <div className="today">
               <button type="button" className="today__main" onClick={() => selectStation(today.id)}>

@@ -1,6 +1,7 @@
 import { walker } from '../nav/navigator'
 import { useStore } from '../state/store'
 import { t } from '../i18n/strings'
+import { dayPlayer } from './dayPlayer'
 
 /**
  * Selecting a station, from a map marker, the station list, or the sheet's "Walk here" button.
@@ -11,6 +12,8 @@ import { t } from '../i18n/strings'
  *  - repeated taps on the current destination are ignored (no duplicate routes)
  */
 export function selectStation(id: string) {
+  // a station tap ends the ceremony-day run-through and walks normally from where they were
+  if (dayPlayer.active) dayPlayer.stop()
   const store = useStore.getState()
   // without a 3D map there is nothing to walk on: the list just opens the station
   if (store.webglFailed) {
