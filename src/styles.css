@@ -1604,3 +1604,379 @@ h3 {
     white-space: nowrap;
   }
 }
+
+/* ───────── invitation letter: KFUPM graduation theme ───────── */
+.letter {
+  --gold: #c9a24a;
+  --gold-l: #e9cf8a;
+  --paper: #f5ecd8;
+}
+.letter__paper {
+  padding: 0 0 16px;
+  border-radius: 20px 20px 16px 16px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23AA8A6D' stroke-opacity='.13' stroke-width='1'%3E%3Crect x='18' y='18' width='20' height='20'/%3E%3Crect x='18' y='18' width='20' height='20' transform='rotate(45 28 28)'/%3E%3C/g%3E%3C/svg%3E"),
+    var(--paper);
+  box-shadow: 0 -12px 44px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(201, 162, 74, 0.5);
+}
+.letter__form,
+.letter__section,
+.letter__paper > .icard {
+  margin-inline: 16px;
+}
+/* hero band */
+.ihero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 16px 18px;
+  color: #fff;
+  overflow: hidden;
+  border-radius: 20px 20px 0 0;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cg fill='none' stroke='%23F0BA4F' stroke-opacity='.22' stroke-width='1'%3E%3Crect x='14' y='14' width='16' height='16'/%3E%3Crect x='14' y='14' width='16' height='16' transform='rotate(45 22 22)'/%3E%3Ccircle cx='22' cy='22' r='3'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(120deg, #0b4247 0%, #115f66 45%, #00805a 100%);
+}
+.ihero::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 4px;
+  background: linear-gradient(90deg, transparent, var(--gold-l), var(--gold), var(--gold-l), transparent);
+}
+.ihero__tower {
+  position: absolute;
+  inset-inline-end: 96px;
+  bottom: 0;
+  height: 110%;
+  fill: #fff;
+  opacity: 0.12;
+  pointer-events: none;
+}
+.ihero__seal {
+  position: relative;
+  flex: none;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  color: #5e420f;
+  background: radial-gradient(circle at 32% 28%, #fbe6a6, #d8ab4c 55%, #a77a26);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), inset 0 0 0 3px rgba(255, 255, 255, 0.25), inset 0 0 0 6px rgba(120, 85, 20, 0.25);
+  transform: rotate(-8deg);
+}
+.ihero__seal b {
+  font-size: 15px;
+  line-height: 1;
+  margin-top: -2px;
+}
+.ihero__txt {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+.ihero__eyebrow {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--gold-l);
+  letter-spacing: 0.02em;
+}
+.ihero h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  outline: none;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+.ihero__sub {
+  font-size: 12.5px;
+  opacity: 0.85;
+}
+.ihero__close {
+  position: relative;
+  align-self: flex-start;
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #fff;
+  box-shadow: none;
+}
+.ihero__close:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+.ihero__confetti i {
+  position: absolute;
+  top: -10px;
+  inset-inline-start: calc(var(--i) * 7.3%);
+  width: 6px;
+  height: 10px;
+  border-radius: 1px;
+  background: var(--gold-l);
+  opacity: 0;
+  animation: confetti 3.4s calc(var(--i) * 0.21s) ease-in infinite;
+}
+.ihero__confetti i:nth-child(3n) {
+  background: #fff;
+  width: 4px;
+}
+.ihero__confetti i:nth-child(4n) {
+  background: #7fd3b4;
+}
+@keyframes confetti {
+  0% {
+    opacity: 0;
+    transform: translateY(0) rotate(0);
+  }
+  15% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(120px) rotate(420deg);
+  }
+}
+/* the live invitation card */
+.icard {
+  position: relative;
+  margin-top: 16px;
+  margin-bottom: 6px;
+  padding: 18px 18px 16px;
+  text-align: center;
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.9), transparent 70%),
+    linear-gradient(#fffdf6, #fbf4e3);
+  box-shadow: 0 10px 28px rgba(60, 45, 20, 0.18), inset 0 0 0 1px rgba(201, 162, 74, 0.6), inset 0 0 0 5px #fffdf6, inset 0 0 0 6px rgba(17, 95, 102, 0.55);
+  animation: card-in 0.6s 0.15s cubic-bezier(0.2, 0.9, 0.25, 1.1) both;
+}
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+}
+.icard__corner {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--gold);
+  opacity: 0.8;
+}
+.icard__corner--a {
+  top: 12px;
+  inset-inline-start: 12px;
+  border-inline-end: 0;
+  border-bottom: 0;
+  border-start-start-radius: 8px;
+}
+.icard__corner--b {
+  bottom: 12px;
+  inset-inline-end: 12px;
+  border-inline-start: 0;
+  border-top: 0;
+  border-end-end-radius: 8px;
+}
+.icard__eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--green);
+  text-transform: uppercase;
+}
+.icard p {
+  margin: 0;
+}
+.icard__by {
+  margin-top: 6px !important;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.icard__guest {
+  margin: 4px 0 2px !important;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--turquoise-d);
+  word-break: break-word;
+  background: linear-gradient(90deg, #8a6a24, #c9a24a, #8a6a24);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.icard__guest.is-ph {
+  opacity: 0.45;
+}
+.icard__to {
+  font-size: 13.5px;
+  color: var(--ink);
+  font-weight: 600;
+}
+.icard__rule {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px auto;
+  width: 70%;
+}
+.icard__rule::before,
+.icard__rule::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold));
+}
+.icard__rule::after {
+  transform: scaleX(-1);
+}
+.icard__rule span {
+  width: 8px;
+  height: 8px;
+  background: var(--gold);
+  transform: rotate(45deg);
+}
+.icard__meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--turquoise-d);
+}
+.icard__meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.icard__note {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  font-size: 13.5px;
+  font-style: italic;
+  color: var(--ink);
+  border-radius: 10px;
+  background: rgba(0, 151, 103, 0.07);
+  word-break: break-word;
+}
+.icard__note::before {
+  content: '“';
+  color: var(--gold);
+  font-size: 22px;
+  line-height: 0;
+  vertical-align: -6px;
+  margin-inline-end: 2px;
+}
+/* form on the paper */
+.letter__section {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--turquoise);
+}
+.letter__section::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--gold), transparent);
+}
+[dir='rtl'] .letter__section::after {
+  background: linear-gradient(-90deg, var(--gold), transparent);
+}
+.letter .field > span,
+.letter .field legend {
+  color: var(--turquoise-d);
+}
+.letter .field input,
+.letter .field select,
+.letter__form textarea {
+  background: #fffdf8;
+  border: 1.5px solid #ddcca6;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.letter .field input:focus,
+.letter .field select:focus,
+.letter__form textarea:focus {
+  outline: none;
+  border-color: var(--turquoise);
+  box-shadow: 0 0 0 4px rgba(17, 95, 102, 0.14);
+}
+.letter .seg {
+  background: rgba(170, 138, 109, 0.14);
+}
+.letter .seg__opt.is-on {
+  background: linear-gradient(135deg, #115f66, #00805a);
+  box-shadow: inset 0 -2px 0 var(--gold);
+}
+.letter__gate {
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(17, 95, 102, 0.08);
+  width: fit-content;
+}
+.letter .check {
+  padding: 4px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid #e3d5b4;
+}
+.letter__preview {
+  border-color: #d6c296;
+  background: rgba(255, 253, 248, 0.7);
+}
+.btn--send {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  min-height: 54px;
+  font-size: 16px;
+  border: 0;
+  background: linear-gradient(135deg, #0b4247, #115f66 40%, #009767);
+  box-shadow: 0 8px 20px rgba(0, 120, 90, 0.35), inset 0 -3px 0 var(--gold);
+}
+.btn--send::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.28) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: shimmer 3.2s 1s ease-in-out infinite;
+}
+@keyframes shimmer {
+  60%,
+  100% {
+    transform: translateX(120%);
+  }
+}
+.btn--send:hover {
+  filter: brightness(1.07);
+}
+.letter .btn--ghost {
+  background: rgba(255, 253, 248, 0.8);
+  border-color: #ddcca6;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ihero__confetti,
+  .btn--send::after {
+    display: none;
+  }
+  .icard {
+    animation: none;
+  }
+}
+.app--reduced .ihero__confetti,
+.app--reduced .btn--send::after {
+  display: none;
+}
+.app--reduced .icard {
+  animation: none;
+}

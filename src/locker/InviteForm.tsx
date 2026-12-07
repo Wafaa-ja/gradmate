@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useStore } from '../state/store'
-import { t } from '../i18n/strings'
+import { t, fmtDate } from '../i18n/strings'
+import { CEREMONY_AT } from '../logic/stations'
 import {
   CATEGORIES,
   NAME_MAX,
@@ -100,23 +101,56 @@ export function InviteForm({ slot, onClose }: { slot: number; onClose: () => voi
     ) : null
 
   return (
-    <section className="letter" role="dialog" aria-modal="true" aria-labelledby={`${id}-title`} style={{ ['--seal' as string]: color.paper }}>
+    <section className="letter" role="dialog" aria-modal="true" aria-labelledby={`${id}-title`} style={{ ['--env' as string]: color.paper }}>
       <div className="letter__paper">
-        <header className="letter__head">
-          <span className="letter__seal" aria-hidden="true">
-            57
+        <header className="ihero">
+          <span className="ihero__confetti" aria-hidden="true">
+            {Array.from({ length: 14 }, (_, i) => (
+              <i key={i} style={{ ['--i' as string]: i }} />
+            ))}
           </span>
-          <div>
+          <TowerSilhouette />
+          <span className="ihero__seal" aria-hidden="true">
+            <Icon name="cap" size={22} />
+            <b>57</b>
+          </span>
+          <div className="ihero__txt">
+            <span className="ihero__eyebrow">{t(lang, 'uniName')}</span>
             <h2 id={`${id}-title`} ref={head} tabIndex={-1}>
-              {t(lang, 'inviteFormTitle')} · {slot === 2 ? t(lang, 'inviteExtra') : t(lang, 'inviteSlot', { n: slot + 1 })}
+              {t(lang, 'inviteFormTitle')}
             </h2>
-            <p className="muted">{t(lang, 'inviteFormSub')}</p>
+            <span className="ihero__sub">
+              {slot === 2 ? t(lang, 'inviteExtra') : t(lang, 'inviteSlot', { n: slot + 1 })} · {t(lang, 'inviteFormSub')}
+            </span>
           </div>
-          <button type="button" className="icon-btn icon-btn--flat letter__close" onClick={onClose} aria-label={t(lang, 'close')}>
+          <button type="button" className="icon-btn ihero__close" onClick={onClose} aria-label={t(lang, 'close')}>
             <Icon name="close" />
           </button>
         </header>
 
+        {/* the invitation card, filling in live as the graduate types */}
+        <figure className="icard" aria-label={t(lang, 'cardLive')}>
+          <span className="icard__corner icard__corner--a" aria-hidden="true" />
+          <span className="icard__corner icard__corner--b" aria-hidden="true" />
+          <figcaption className="icard__eyebrow">KFUPM · {t(lang, 'batch')}</figcaption>
+          <p className="icard__by">{t(lang, profile.gender === 'female' ? 'cardByFemale' : 'cardByMale', { name: from })}</p>
+          <p className={`icard__guest${name.trim() ? '' : ' is-ph'}`}>{name.trim() || t(lang, 'cardGuestPh')}</p>
+          <p className="icard__to">{t(lang, 'cardTo')}</p>
+          <div className="icard__rule" aria-hidden="true">
+            <span />
+          </div>
+          <p className="icard__meta">
+            <span>
+              <Icon name="clock" size={15} /> {fmtDate(CEREMONY_AT, lang)}
+            </span>
+            <span>
+              <Icon name="pin" size={15} /> {guestGate(category, lang)}
+            </span>
+          </p>
+          {note.trim() && <blockquote className="icard__note">{note.trim()}</blockquote>}
+        </figure>
+
+        <h3 className="letter__section">{t(lang, 'cardDetails')}</h3>
         <form
           className="letter__form"
           noValidate
@@ -211,8 +245,8 @@ export function InviteForm({ slot, onClose }: { slot: number; onClose: () => voi
           <p className="fine">{t(lang, 'inviteDemo')}</p>
 
           <div className="letter__actions">
-            <button type="submit" className="btn btn--primary btn--wide">
-              <Icon name="check" /> {t(lang, 'inviteSend')}
+            <button type="submit" className="btn btn--send btn--wide">
+              <Icon name="send" /> {t(lang, 'inviteSend')}
             </button>
             <button type="button" className="btn btn--ghost" onClick={() => submit(false)}>
               {t(lang, 'inviteSave')}
@@ -220,7 +254,7 @@ export function InviteForm({ slot, onClose }: { slot: number; onClose: () => voi
             {existing && (
               <button
                 type="button"
-                className="btn btn--ghost btn--danger"
+                className="btn btn--danger-ghost"
                 onClick={() => {
                   removeGuest(slot)
                   onClose()
@@ -233,5 +267,20 @@ export function InviteForm({ slot, onClose }: { slot: number; onClose: () => voi
         </form>
       </div>
     </section>
+  )
+}
+
+/** A simplified silhouette of the KFUPM water tower, the campus landmark. */
+function TowerSilhouette() {
+  return (
+    <svg className="ihero__tower" viewBox="0 0 80 160" aria-hidden="true" focusable="false">
+      <path d="M37 160 L38.5 62 L41.5 62 L43 160 Z" />
+      <path d="M24 62 Q40 70 56 62 L52 50 Q40 56 28 50 Z" />
+      <ellipse cx="40" cy="48" rx="13" ry="5" />
+      <path d="M36 48 L37 30 L43 30 L44 48 Z" />
+      <path d="M33 30 Q40 18 47 30 Z" />
+      <rect x="39.3" y="6" width="1.4" height="14" />
+      <path d="M30 160 L35 120 L45 120 L50 160 Z" opacity=".55" />
+    </svg>
   )
 }
