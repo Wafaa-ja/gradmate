@@ -36,6 +36,9 @@ export interface Settings {
   fastWalk: boolean
 }
 
+/** Bottom navigation: the Events calendar or the 3D campus journey. Not persisted. */
+export type AppTab = 'events' | 'map'
+
 export type NavStatus = 'idle' | 'planning' | 'moving' | 'arrived' | 'stopped' | 'unreachable'
 
 export interface Toast {
@@ -68,6 +71,7 @@ interface Transient {
   celebrate: number
   webglFailed: boolean
   stadiumFallback: boolean
+  tab: AppTab
   lockerOpen: boolean
   /** the item that was just added to the locker (animated in once) */
   lockerNew: string | null
@@ -91,6 +95,7 @@ interface Actions {
   setInStadium: (v: boolean) => void
   setWebglFailed: (v: boolean) => void
   setStadiumFallback: (v: boolean) => void
+  setTab: (tab: AppTab) => void
   openLocker: (focusItem?: string | null) => void
   closeLocker: () => void
   saveGuest: (g: Guest) => void
@@ -215,6 +220,7 @@ export const useStore = create<State>()(
       celebrate: 0,
       webglFailed: false,
       stadiumFallback: false,
+      tab: 'events',
       lockerOpen: false,
       lockerNew: null,
 
@@ -251,6 +257,7 @@ export const useStore = create<State>()(
       setInStadium: (inStadium) => set({ inStadium }),
       setWebglFailed: (webglFailed) => set({ webglFailed }),
       setStadiumFallback: (stadiumFallback) => set({ stadiumFallback }),
+      setTab: (tab) => set({ tab }),
       openLocker: (focusItem = null) =>
         set({ lockerOpen: true, lockerNew: focusItem ?? get().lockerNew, sheetStationId: null, listOpen: false, menuOpen: false }),
       closeLocker: () => set({ lockerOpen: false, lockerNew: null }),

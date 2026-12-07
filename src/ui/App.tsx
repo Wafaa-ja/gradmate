@@ -1,3 +1,5 @@
+import { cameraBus } from '../scene/cameraBus'
+import { useStadiumView } from '../stadium/state'
 import { Component, lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useStore } from '../state/store'
 import { t } from '../i18n/strings'
@@ -11,10 +13,13 @@ import { SCENE_READY } from '../scene/sceneReady'
 import { Toasts, LiveRegion } from './Toasts'
 import { Celebration } from './Celebration'
 import { Locker } from '../locker/Locker'
+import { TabBar } from './TabBar'
+import { EventsView } from './events/EventsView'
 import { webglAvailable } from '../logic/webgl'
 import { useReducedMotion } from '../logic/useMotionPref'
 
 // the 3D bundle (three + r3f) loads in parallel with the UI and never blocks the station list
+const StadiumExplorer = lazy(() => import('../stadium/StadiumExplorer'))
 const Experience = lazy(() => import('../scene/Experience').then((m) => ({ default: m.Experience })))
 
 class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -32,10 +37,12 @@ class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean
 }
 
 export function App() {
+  const stadiumOpen = useStadiumView(s => s.open)
   const lang = useStore((s) => s.settings.lang)
   const profile = useStore((s) => s.profile)
   const webglFailed = useStore((s) => s.webglFailed)
   const stadiumFallback = useStore((s) => s.stadiumFallback)
+  const tab = useStore((s) => s.tab)
   const [editing, setEditing] = useState(false)
   // signed in from the landing in this visit: the ceremony picture stays as a curtain until the map has drawn
   const [curtain, setCurtain] = useState(() => !useStore.getState().profile)
@@ -83,7 +90,7 @@ export function App() {
   }
 
   return (
-    <div className={`app${no3d ? ' app--no3d' : ''}${reduced ? ' app--reduced' : ''}`}>
+    <div className={`app app--tabs app--tab-${!editing ? tab : 'map'}${no3d ? ' app--no3d' : ''}${reduced ? ' app--reduced' : ''}`}>
       {/* A button, not a link: the list only exists once opened, so a #station-list link had no target.
           Opening the list moves focus to its heading (StationList). */}
       <button type="button" className="skip-link" onClick={() => useStore.getState().setListOpen(true)}>
@@ -108,9 +115,17 @@ export function App() {
 
       {!editing && (
         <>
-          <Hud onEditProfile={() => setEditing(true)} />
-          <StationList forceOpen={no3d} />
-          <StationSheet />
+          {/* map UI only renders on the map tab; the 3D scene above stays mounted on both */}
+          {tab === 'map' && (
+            <>
+              {!no3d && <div className="stadium-launchers"><button onClick={() => cameraBus.send({type:'focus',x:0,z:0,distance:190})}>{lang === 'ar' ? 'الاستاد على الخريطة' : 'Show stadium on map'}</button><button onClick={() => useStadiumView.getState().show()}>{lang === 'ar' ? 'أين أجلس؟' : 'Find my seat'}</button></div>}
+              <Hud onEditProfile={() => setEditing(true)} />
+              <StationList forceOpen={no3d} />
+              <StationSheet />
+            </>
+          )}
+          <EventsView active={tab === 'events'} onEditProfile={() => setEditing(true)} />
+          <TabBar />
           <Menu onEditProfile={() => setEditing(true)} />
           <Locker />
           <Celebration />
@@ -118,6 +133,7 @@ export function App() {
       )}
       {editing && <Onboarding onDone={() => setEditing(false)} editing={editing} />}
       {curtain && <LandingCurtain wait={!no3d} onGone={hideCurtain} />}
+      {stadiumOpen && <Suspense fallback={<div className="loading">{t(lang, 'loading')}</div>}><StadiumExplorer /></Suspense>}
       <Toasts />
       <LiveRegion />
     </div>

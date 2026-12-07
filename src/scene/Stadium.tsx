@@ -1,3 +1,4 @@
+import { useStadiumView } from '../stadium/state'
 import { Component, Suspense, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react'
 import { useFrame, useLoader } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
@@ -139,7 +140,11 @@ function StadiumModel({ lowQuality }: { lowQuality: boolean }) {
   const mine = zones.find((z) => z.name === myZone)
 
   return (
-    <group>
+    <group onClick={(event) => {
+      if (event.delta > 6 || !useStore.getState().profile) return
+      event.stopPropagation()
+      useStadiumView.getState().show()
+    }}>
       <primitive object={scene} />
       <instancedMesh ref={chairRef} args={[chairGeo, undefined, chairs.length]} castShadow={false} receiveShadow={!lowQuality}>
         <meshStandardMaterial roughness={0.7} />
