@@ -4,6 +4,7 @@ import { PerformanceMonitor } from '@react-three/drei'
 import * as THREE from 'three'
 import { useStore } from '../state/store'
 import { t } from '../i18n/strings'
+import { SCENE_READY } from './sceneReady'
 import { walker } from '../nav/navigator'
 import { useReducedMotion } from '../logic/useMotionPref'
 import { Lights } from './Lights'
@@ -70,6 +71,7 @@ export function Experience() {
       <Ground lowQuality={low} />
       <Suspense fallback={null}>
         <Stadium lowQuality={low} />
+        <SceneReady />
       </Suspense>
       <Buildings lowQuality={low} />
       {/* order matters: Character advances the walker before CameraRig reads it */}
@@ -81,4 +83,13 @@ export function Experience() {
     <MarkerLayer />
     </>
   )
+}
+
+/** Fires once the stadium model is in and a frame has drawn, so the landing curtain can fade away (App). */
+function SceneReady() {
+  useEffect(() => {
+    const id = requestAnimationFrame(() => requestAnimationFrame(() => window.dispatchEvent(new Event(SCENE_READY))))
+    return () => cancelAnimationFrame(id)
+  }, [])
+  return null
 }

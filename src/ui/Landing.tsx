@@ -1,27 +1,22 @@
-import { lazy, Suspense, useCallback, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useStore } from '../state/store'
 import { t } from '../i18n/strings'
 import { CEREMONY_AT, GRADUATES, findGraduateByStudentId, profileFromGraduate } from '../logic/stations'
-import { useReducedMotion } from '../logic/useMotionPref'
 import { Onboarding } from './Onboarding'
 import { Icon } from './Icon'
 
-const LandingScene = lazy(() => import('../scene/LandingScene').then((m) => ({ default: m.LandingScene })))
-
 /**
- * First screen. A still of the stadium shows at once; the live 3D stadium fades in over it when
- * loaded. Sign-in and sign-up sit in a panel on the right (stacked under the scene on phones).
+ * First screen: the night render of the ceremony with a slow push-in, and sign-in / sign-up in a
+ * panel on the right (stacked under the picture on phones). After sign-in the same picture becomes
+ * the curtain that fades into the 3D map (LandingCurtain in App).
  * Sign-in looks the student ID up in the sample graduates file; sign-up asks the onboarding questions.
  */
-export function Landing({ gl }: { gl: boolean }) {
+export function Landing() {
   const lang = useStore((s) => s.settings.lang)
   const setSettings = useStore((s) => s.setSettings)
-  const reduced = useReducedMotion()
   const [tab, setTab] = useState<'login' | 'signup'>('login')
-  const [ready, setReady] = useState(false)
   const [studentId, setStudentId] = useState('')
   const [error, setError] = useState(false)
-  const onReady = useCallback(() => setReady(true), [])
 
   const days = Math.ceil((CEREMONY_AT - Date.now()) / 86_400_000)
   const countdown = days > 0 ? t(lang, 'countdown', { d: days }) : days === 0 ? t(lang, 'countdownToday') : t(lang, 'countdownPast')
@@ -38,13 +33,8 @@ export function Landing({ gl }: { gl: boolean }) {
 
   return (
     <div className="landing">
-      <div className={`landing__scene${ready ? ' is-ready' : ''}`}>
-        <img className="landing__poster" src="/img/landing-poster.jpg" alt="" decoding="async" fetchPriority="high" />
-        {gl && (
-          <Suspense fallback={null}>
-            <LandingScene onReady={onReady} still={reduced} />
-          </Suspense>
-        )}
+      <div className="landing__scene">
+        <CeremonyPicture className="landing__poster" />
         <div className="landing__hero">
           <p className="landing__eyebrow">
             {t(lang, 'appName')} · {t(lang, 'batch')}
@@ -126,5 +116,15 @@ export function Landing({ gl }: { gl: boolean }) {
         )}
       </aside>
     </div>
+  )
+}
+
+/** The ceremony render (stage, procession carpet, seats). WebP with a JPEG fallback. */
+export function CeremonyPicture({ className }: { className?: string }) {
+  return (
+    <picture>
+      <source srcSet="/img/landing-ceremony.webp" type="image/webp" />
+      <img className={className} src="/img/landing-ceremony.jpg" alt="" width={1200} height={675} decoding="async" fetchPriority="high" />
+    </picture>
   )
 }

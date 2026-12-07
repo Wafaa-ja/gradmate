@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
+import { Component, lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useStore } from '../state/store'
 import { t } from '../i18n/strings'
 import { Hud } from './Hud'
@@ -6,7 +6,8 @@ import { StationSheet } from './StationSheet'
 import { StationList } from './StationList'
 import { Menu } from './Menu'
 import { Onboarding } from './Onboarding'
-import { Landing } from './Landing'
+import { Landing, CeremonyPicture } from './Landing'
+import { SCENE_READY } from '../scene/sceneReady'
 import { Toasts, LiveRegion } from './Toasts'
 import { Celebration } from './Celebration'
 import { Locker } from '../locker/Locker'
@@ -36,6 +37,9 @@ export function App() {
   const webglFailed = useStore((s) => s.webglFailed)
   const stadiumFallback = useStore((s) => s.stadiumFallback)
   const [editing, setEditing] = useState(false)
+  // signed in from the landing in this visit: the ceremony picture stays as a curtain until the map has drawn
+  const [curtain, setCurtain] = useState(() => !useStore.getState().profile)
+  const hideCurtain = useCallback(() => setCurtain(false), [])
   const [gl] = useState(webglAvailable)
   const reduced = useReducedMotion()
 
@@ -51,11 +55,11 @@ export function App() {
 
   const no3d = !gl || webglFailed
 
-  // Before sign-in only the light landing stadium is built. The map scene's code is downloaded in
-  // the background while the landing shows, but built only after sign-in, so typing never stutters.
+  // The landing is only a picture. The map scene's code is downloaded in the background while it
+  // shows, but built only after sign-in, so typing never stutters.
   useEffect(() => {
     if (profile || no3d) return
-    const id = setTimeout(() => void import('../scene/Experience'), 2500)
+    const id = setTimeout(() => void import('../scene/Experience'), 1200)
     return () => clearTimeout(id)
   }, [profile, no3d])
 
@@ -71,7 +75,7 @@ export function App() {
   if (!profile) {
     return (
       <div className={`app${reduced ? ' app--reduced' : ''}`}>
-        <Landing gl={!no3d} />
+        <Landing />
         <Toasts />
         <LiveRegion />
       </div>
@@ -113,8 +117,38 @@ export function App() {
         </>
       )}
       {editing && <Onboarding onDone={() => setEditing(false)} editing={editing} />}
+      {curtain && <LandingCurtain wait={!no3d} onGone={hideCurtain} />}
       <Toasts />
       <LiveRegion />
+    </div>
+  )
+}
+
+/**
+ * The landing picture, full screen, over the map while it builds. When the map has drawn (or after a
+ * safety timeout) it pushes in slightly and fades, so sign-in flows into the journey instead of cutting.
+ */
+function LandingCurtain({ wait, onGone }: { wait: boolean; onGone: () => void }) {
+  const [leaving, setLeaving] = useState(!wait)
+  useEffect(() => {
+    if (!leaving) return
+    // removed after the fade (also covers reduced motion, where there is no transition to wait for)
+    const id = setTimeout(onGone, 1300)
+    return () => clearTimeout(id)
+  }, [leaving, onGone])
+  useEffect(() => {
+    if (leaving) return
+    const go = () => setLeaving(true)
+    window.addEventListener(SCENE_READY, go)
+    const id = setTimeout(go, 8000)
+    return () => {
+      window.removeEventListener(SCENE_READY, go)
+      clearTimeout(id)
+    }
+  }, [leaving])
+  return (
+    <div className={`curtain${leaving ? ' is-leaving' : ''}`} aria-hidden="true">
+      <CeremonyPicture className="curtain__img" />
     </div>
   )
 }

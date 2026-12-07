@@ -2017,29 +2017,31 @@ h3 {
 .landing {
   position: absolute;
   inset: 0;
-  background: #f2ddba;
+  background: #0d1b24;
 }
 .landing__scene {
   position: absolute;
   inset: 0 440px 0 0;
   overflow: hidden;
 }
-.landing__poster,
-.landing__canvas {
-  position: absolute !important;
-  inset: 0;
-  width: 100% !important;
-  height: 100% !important;
-}
 .landing__poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
+  /* keep the stage and the carpet in frame on narrow and tall screens */
+  object-position: 62% 40%;
+  transform-origin: 62% 40%;
+  animation: landing-push 32s ease-in-out infinite alternate;
 }
-.landing__canvas {
-  opacity: 0;
-  transition: opacity 0.9s ease;
-}
-.landing__scene.is-ready .landing__canvas {
-  opacity: 1;
+@keyframes landing-push {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.09);
+  }
 }
 .landing__hero {
   position: absolute;
@@ -2133,8 +2135,37 @@ h3 {
     min-height: calc(54vh + 24px);
   }
 }
+/* after sign-in the landing picture covers the map while it builds, then pushes in and fades */
+.curtain {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  background: #0d1b24;
+  pointer-events: none;
+  transition: opacity 1.1s ease;
+}
+.curtain__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% 40%;
+  transform: scale(1.09);
+  transform-origin: 62% 40%;
+  transition: transform 1.2s cubic-bezier(0.3, 0, 0.2, 1);
+}
+.curtain.is-leaving {
+  opacity: 0;
+}
+.curtain.is-leaving .curtain__img {
+  transform: scale(1.35);
+}
 @media (prefers-reduced-motion: reduce) {
-  .landing__canvas {
+  .landing__poster {
+    animation: none;
+  }
+  .curtain,
+  .curtain__img {
     transition: none;
   }
 }
