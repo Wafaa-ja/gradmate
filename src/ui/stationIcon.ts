@@ -9,7 +9,7 @@ const ICONS: Record<string, string> = {
   buses: 'bus',
   gate: 'gate',
   seating: 'seat',
-  certificate: 'cap',
+  ceremony: 'cap',
   after: 'exit',
 }
 

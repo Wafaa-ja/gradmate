@@ -18,7 +18,7 @@ const ITEMS = [
   { id: 'gown', key: 'itemGown', station: 'gown-pickup' },
   { id: 'invitations', key: 'itemInvitations', station: 'invitations' },
   { id: 'extraInvite', key: 'itemExtraInvite', station: 'rehearsal' },
-  { id: 'certificate', key: 'itemCertificate', station: 'certificate' },
+  { id: 'certificate', key: 'itemCertificate', station: 'ceremony' },
 ] as const
 
 /**

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from '../state/store'
 import { t } from '../i18n/strings'
 import { CEREMONY_AT, STATIONS, nowMs, resolveDestination, todayStation } from '../logic/stations'
@@ -24,6 +24,16 @@ export function Hud() {
   const webglFailed = useStore((s) => s.webglFailed)
   const dayOn = useStore((s) => s.day !== null)
   const [tick, setTick] = useState(0)
+  // the ceremony-day button sits just under the header, whatever height the header has
+  const header = useRef<HTMLElement>(null)
+  const [headerH, setHeaderH] = useState(64)
+  useLayoutEffect(() => {
+    const el = header.current
+    if (!el) return
+    const ro = new ResizeObserver(() => setHeaderH(el.offsetHeight))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
   useEffect(() => {
     const id = setInterval(() => setTick((x) => x + 1), 60_000)
     return () => clearInterval(id)
@@ -43,7 +53,7 @@ export function Hud() {
 
   return (
     <>
-      <header className="hud-top">
+      <header className="hud-top" ref={header}>
         <div className="chip chip--profile">
           <span className="avatar" style={{ background: COLLEGES[profile.college].color }} aria-hidden="true">
             {(profile.name || (profile.gender === 'male' ? 'خ' : 'خ')).slice(0, 1)}
@@ -80,6 +90,12 @@ export function Hud() {
         </div>
       )}
 
+      {!dayOn && !moving && !sheetOpen && !listOpen && (
+        <div className="hud-daycta" style={{ top: `calc(${headerH + 20}px + var(--safe-t))` }}>
+          <DayCta />
+        </div>
+      )}
+
       {dayOn && !webglFailed && (
         <div className="hud-bottom hud-bottom--day">
           {!follow && (
@@ -113,7 +129,6 @@ export function Hud() {
               </button>
             </div>
           )}
-          {!moving && <DayCta />}
           {!moving && (
             <div className="today">
               <button type="button" className="today__main" onClick={() => selectStation(today.id)}>

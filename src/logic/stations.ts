@@ -78,7 +78,7 @@ export function graduateOf(p: Profile | null): Graduate | undefined {
 export interface ResolvedDest {
   dest: Destination
   node: string
-  /** For the certificate: walk the procession sequence */
+  /** Walk the procession sequence on the way (no station uses it now; kept for the walker) */
   procession: boolean
 }
 
@@ -107,7 +107,7 @@ export function resolveDestination(stationId: string, p: Profile | null): Resolv
     }
   }
   const dest = DESTINATIONS[key]
-  return { dest, node: dest.node, procession: stationId === 'certificate' }
+  return { dest, node: dest.node, procession: false }
 }
 
 /** Item collected when a station is marked done (shown in the locker). */
@@ -115,5 +115,5 @@ export const STATION_ITEM: Record<string, string> = {
   'gown-pickup': 'gown',
   invitations: 'invitations',
   rehearsal: 'extraInvite',
-  certificate: 'certificate',
+  ceremony: 'certificate',
 }

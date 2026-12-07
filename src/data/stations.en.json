@@ -89,12 +89,13 @@
     "location": "The field, university stadium",
     "next_deadline": "Ceremony start"
   },
-  "certificate": {
-    "title": "Certificate",
-    "question": "How do I reach the stage and receive it?",
-    "summary": "The ceremony starts Thursday 15 April 2027 at 8:00 pm. Each college walks in turn around the seating to the stage to receive certificates, then returns to its seats.",
-    "steps": ["Wait for your college's turn in the procession (college_order_in_march).", "Follow the procession route to the stage.", "Receive your certificate, then return to your seat."],
-    "location": "The stage, west end of the field",
+  "ceremony": {
+    "title": "The ceremony",
+    "question": "When and where is it, and how does it run?",
+    "summary": "The Class 57 graduation ceremony is on Thursday 15 April 2027 at 8:00 pm in the University Stadium (Building 36). You sit in your college's section, then each college walks in turn around the field and leaves through the exit gate.",
+    "steps": ["Arrive at 5:00 pm in your full graduation attire.", "Enter through the male graduates gate (west) or the female graduates gate (east) and sit in your college's section.", "When the ceremony starts at 8:00 pm, walk with your college around the field in its procession order.", "Leave with your college through the exit gate (south-east)."],
+    "location": "University Stadium (Building 36)",
+    "bring": ["Full graduation attire"],
     "next_deadline": "End of the ceremony"
   },
   "after": {

@@ -377,6 +377,18 @@ h3 {
 .pill--follow {
   background: var(--turquoise);
   color: #fff;
+  /* bottom right, out of the way of the Today card and the day panel */
+  justify-self: right;
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 0.9rem;
+}
+/* "Live my ceremony day": top left, under the header */
+.hud-daycta {
+  position: absolute;
+  left: calc(10px + var(--safe-l, 0px));
+  z-index: 29;
+  max-width: calc(100% - 80px);
 }
 .travel {
   width: min(560px, 100%);

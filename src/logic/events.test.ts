@@ -26,7 +26,7 @@ describe('events calendar', () => {
   it('takes key moments only from the data meta (rehearsal, ceremony)', () => {
     const r = CAL_ITEMS.find((i) => i.id === 'rehearsal')!
     expect(r.keyMoment).toEqual({ start: riyadhTime('2027-04-14T20:30'), end: riyadhTime('2027-04-14T22:30') })
-    expect(CAL_ITEMS.find((i) => i.id === 'certificate')!.keyMoment!.start).toBe(riyadhTime('2027-04-15T20:00'))
+    expect(CAL_ITEMS.find((i) => i.id === 'ceremony')!.keyMoment!.start).toBe(riyadhTime('2027-04-15T20:00'))
     expect(CAL_ITEMS.filter((i) => i.keyMoment).length).toBe(2)
   })
 
@@ -38,7 +38,7 @@ describe('events calendar', () => {
   })
 
   it('places stations on every day of their window', () => {
-    expect(itemsOnDay('2027-04-15').map((i) => i.id)).toContain('certificate')
+    expect(itemsOnDay('2027-04-15').map((i) => i.id)).toContain('ceremony')
     expect(itemsOnDay('2027-04-06').map((i) => i.id)).toEqual(expect.arrayContaining(['gown-schedule', 'gown-pickup', 'invitations']))
     expect(itemsOnDay('2027-04-15', 'event').every((i) => i.kind === 'event')).toBe(true)
     expect(kindsOnDay('2027-03-01')).toEqual({ task: false, event: false })

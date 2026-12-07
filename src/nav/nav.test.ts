@@ -83,7 +83,7 @@ describe('routing', () => {
     expect(['R_e30', 'R_e0']).toContain(r.nodes[0])
   })
 
-  it('certificate route follows the procession sequence to the stage', () => {
+  it('a procession route follows the procession sequence in order', () => {
     const r = routeFrom(g, nodeVec(NODES[seatNodeId('zone_male__business')]), 'stage_top', PROCESSION_SEQUENCE)!
     const idx = PROCESSION_SEQUENCE.map((id) => r.nodes.indexOf(id))
     expect(idx.every((i) => i >= 0)).toBe(true)

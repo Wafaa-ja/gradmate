@@ -49,8 +49,8 @@ describe('today station (Asia/Riyadh)', () => {
     // 5 April: invitations (opened 1 Apr), gown-schedule (28 Mar), gown-pickup (4 Apr) are all open
     expect(todayStation(riyadhTime('2027-04-05T10:00')).id).toBe('gown-pickup')
   })
-  it('ceremony evening opens on the certificate station', () => {
-    expect(todayStation(riyadhTime('2027-04-15T20:30')).id).toBe('certificate')
+  it('ceremony evening opens on the ceremony station', () => {
+    expect(todayStation(riyadhTime('2027-04-15T20:30')).id).toBe('ceremony')
   })
   it('after everything closes → last station', () => {
     expect(todayStation(riyadhTime('2027-06-01T10:00')).id).toBe('after')
@@ -66,7 +66,7 @@ describe('destinations', () => {
     expect(resolveDestination('gown-pickup', female)!.dest.id).toBe('b68')
     expect(resolveDestination('seating', male)!.node).toBe('seat:zone_male__business')
     expect(resolveDestination('seating', female)!.node).toBe('seat:zone_female_undergraduate__business')
-    expect(resolveDestination('certificate', male)!.procession).toBe(true)
+    expect(resolveDestination('ceremony', male)!.dest.id).toBe('stage') // the ceremony replaced the certificate station
     expect(STATIONS.map((s) => s.order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])
   })
 })

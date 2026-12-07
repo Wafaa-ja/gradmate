@@ -192,7 +192,8 @@ export function sanitize(raw: unknown): Persisted {
       resident: p.resident === true,
     }
   }
-  if (isStrArr(r.completed)) out.completed = [...new Set(r.completed)].filter((id) => STATION_IDS.has(id))
+  // the certificate station became the ceremony station: keep old saves' progress
+  if (isStrArr(r.completed)) out.completed = [...new Set(r.completed.map((id) => (id === 'certificate' ? 'ceremony' : id)))].filter((id) => STATION_IDS.has(id))
   if (isStrArr(r.collected)) out.collected = [...new Set(r.collected)].filter((id) => ITEM_IDS.has(id))
   const s = r.settings as Record<string, unknown> | undefined
   if (s && typeof s === 'object') {

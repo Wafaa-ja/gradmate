@@ -282,7 +282,7 @@ export const DESTINATIONS: Record<string, Destination> = {
   ),
   gate3: { id: 'gate3', node: 'g3_out', kind: 'gate', approx: false, label: { ar: 'البوابة الشرقية (3)', en: 'East Gate (3)' }, source: 'Stadium gates map + GLB gate_3' },
   prStart: { id: 'prStart', node: 'pr_start', kind: 'stadium', approx: false, label: { ar: 'نقطة بداية المسيرة', en: 'Procession start' }, source: 'Procession route image + GLB anchor_route_start' },
-  stage: { id: 'stage', node: 'stage_top', kind: 'stadium', approx: false, label: { ar: 'المنصة — استلام الشهادة', en: 'Stage — receive your certificate' }, source: 'Seating plan V5 + GLB web_stage_deck' },
+  stage: { id: 'stage', node: 'stage_top', kind: 'stadium', approx: false, label: { ar: 'المنصة', en: 'Stage' }, source: 'Seating plan V5 + GLB web_stage_deck' },
   exitMale: { id: 'exitMale', node: 'ex_m_out', kind: 'exit', approx: false, label: { ar: 'مخرج الخريجين', en: 'Male graduates exit' }, source: 'Stadium gates map + GLB exit_male' },
   exitFemale: { id: 'exitFemale', node: 'ex_f_out', kind: 'exit', approx: false, label: { ar: 'مخرج الخريجات', en: 'Female graduates exit' }, source: 'Stadium gates map + GLB exit_female' },
   processionExit: { id: 'processionExit', node: 'pexit_out', kind: 'exit', approx: false, label: { ar: 'بوابة الخروج', en: 'Exit gate' }, source: 'Procession route image (بوابة الخروج) + GLB procession exit' },
@@ -307,7 +307,7 @@ export const STATION_DESTINATION: Record<string, { male: DestPick; female: DestP
   buses: { male: { resident: 'bus303', commuter: 'stop_g64' }, female: { resident: 'stop_900', commuter: 'stop_school' } },
   gate: { male: 'gate3', female: 'gate3' },
   seating: { male: 'seat', female: 'seat' },
-  certificate: { male: 'stage', female: 'stage' },
+  ceremony: { male: 'stage', female: 'stage' },
   // everyone leaves the procession through the south-east exit gate (procession route image)
   after: { male: 'processionExit', female: 'processionExit' },
 }
