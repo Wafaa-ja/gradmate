@@ -38,7 +38,6 @@ export function DayRoutes() {
   if (!mine) return null
   const own = lines.find((l) => l.id === mine.line)!
   const others = lines.filter((l) => l.id !== mine.line && DAY_LINES[l.id].color !== own.color)
-  const stop = DAY_PLACES[mine.board]
   const drop = DAY_PLACES[DROP_OFF]
 
   return (
@@ -60,7 +59,11 @@ export function DayRoutes() {
         depthWrite={false}
         renderOrder={5}
       />
-      <BusStop x={stop.x} z={stop.z} color={own.color} />
+      {/* a shelter at every stop of the day, in its line's colour, and at the Building 60 drop-off */}
+      {DAY_ROUTES.map((r) => {
+        const p = DAY_PLACES[r.board]
+        return <BusStop key={r.board} x={p.x} z={p.z} color={DAY_LINES[r.line].color} />
+      })}
       <BusStop x={drop.x + 6} z={drop.z - 4} color={own.color} />
     </group>
   )

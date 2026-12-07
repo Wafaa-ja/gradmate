@@ -34,7 +34,6 @@ export const M = {
   green: std(BRAND.green, 0.7),
   trunk: std('#8C6E4E', 1),
   palm: std('#4F7A3A', 0.9),
-  hill: std('#D9C9A5', 1),
   tower: std('#EFE7D6', 0.85),
   shelter: std(BRAND.turquoise, 0.6),
 }

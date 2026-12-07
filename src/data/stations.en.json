@@ -100,9 +100,9 @@
   "after": {
     "title": "After the ceremony",
     "question": "How do I leave, and what's next?",
-    "summary": "Male and female graduates leave through separate exits, then meet their families outside the stadium.",
-    "steps": ["Leave through your assigned exit after the ceremony ends.", "Meet your family outside the stadium."],
-    "male": { "exit": "Male graduates exit" },
-    "female": { "exit": "Female graduates exit" }
+    "summary": "The procession around the field ends at the exit gate in the south-east corner; graduates then meet their families outside the stadium.",
+    "steps": ["Leave with your college through the exit gate (south-east) at the end of the procession.", "Meet your family outside the stadium."],
+    "male": { "exit": "Exit gate (south-east)" },
+    "female": { "exit": "Exit gate (south-east)" }
   }
 }

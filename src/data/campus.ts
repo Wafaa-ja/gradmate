@@ -285,6 +285,7 @@ export const DESTINATIONS: Record<string, Destination> = {
   stage: { id: 'stage', node: 'stage_top', kind: 'stadium', approx: false, label: { ar: 'المنصة — استلام الشهادة', en: 'Stage — receive your certificate' }, source: 'Seating plan V5 + GLB web_stage_deck' },
   exitMale: { id: 'exitMale', node: 'ex_m_out', kind: 'exit', approx: false, label: { ar: 'مخرج الخريجين', en: 'Male graduates exit' }, source: 'Stadium gates map + GLB exit_male' },
   exitFemale: { id: 'exitFemale', node: 'ex_f_out', kind: 'exit', approx: false, label: { ar: 'مخرج الخريجات', en: 'Female graduates exit' }, source: 'Stadium gates map + GLB exit_female' },
+  processionExit: { id: 'processionExit', node: 'pexit_out', kind: 'exit', approx: false, label: { ar: 'بوابة الخروج', en: 'Exit gate' }, source: 'Procession route image (بوابة الخروج) + GLB procession exit' },
 }
 
 /**
@@ -307,7 +308,8 @@ export const STATION_DESTINATION: Record<string, { male: DestPick; female: DestP
   gate: { male: 'gate3', female: 'gate3' },
   seating: { male: 'seat', female: 'seat' },
   certificate: { male: 'stage', female: 'stage' },
-  after: { male: 'exitMale', female: 'exitFemale' },
+  // everyone leaves the procession through the south-east exit gate (procession route image)
+  after: { male: 'processionExit', female: 'processionExit' },
 }
 
 // ───────────────────────────── buildings & context ─────────────────────────────
@@ -331,15 +333,17 @@ export const BUILDINGS: BuildingDef[] = [
   { id: 'b54', label: { ar: 'مبنى 54', en: 'Building 54' }, x: 165, z: 140, w: 80, d: 64, h: 15, floors: 3, front: 'w', approx: false },
   { id: 'b60', label: { ar: 'مبنى 60', en: 'Building 60' }, x: 75, z: 125, w: 62, d: 52, h: 12, floors: 2, front: 'n', approx: false },
   { id: 'b68', label: { ar: 'مبنى 68 (موقع تقريبي)', en: 'Building 68 (approx.)' }, x: -60, z: -172, w: 80, d: 54, h: 15, floors: 3, front: 's', approx: true },
+  // housing where on-campus graduates start the day; the place node is at the front door
+  housingBlock('m_housing', 's', 46, 26),
+  housingBlock('f_housing', 'n', 50, 28),
 ]
 
-/** Academic hill backdrop behind the stage (the green-lit buildings behind the stage in the batch 55 photo). Not walkable. */
-export const HILL_BLOCKS: BuildingDef[] = [
-  { id: 'hill1', label: { ar: '', en: '' }, x: -500, z: -90, w: 120, d: 34, h: 18, floors: 4, front: 'e', approx: true },
-  { id: 'hill2', label: { ar: '', en: '' }, x: -490, z: 0, w: 34, d: 110, h: 22, floors: 5, front: 'e', approx: true },
-  { id: 'hill3', label: { ar: '', en: '' }, x: -505, z: 95, w: 110, d: 34, h: 18, floors: 4, front: 'e', approx: true },
-  { id: 'hill4', label: { ar: '', en: '' }, x: -565, z: 10, w: 40, d: 150, h: 26, floors: 6, front: 'e', approx: true },
-]
+/** A housing block behind its ceremony-day place, front door facing the place node. */
+function housingBlock(id: string, front: 'n' | 's', w: number, d: number): BuildingDef {
+  const p = DAY_PLACES[id]
+  const dz = front === 's' ? -(d / 2 + 10) : d / 2 + 10
+  return { id, label: p.label, x: p.x, z: p.z + dz, w, d, h: 12, floors: 3, front, approx: p.approx }
+}
 
 export interface LotDef {
   id: string
@@ -351,10 +355,8 @@ export interface LotDef {
   approx: boolean
 }
 
+/** Only the parkings the graduate's day uses: Parking 71 (men off campus) and the schools parking (women off campus). */
 export const LOTS: LotDef[] = [
-  { id: 'pk54', label: { ar: 'مواقف 54', en: 'Parking 54' }, x: 165, z: 65, w: 66, d: 42, approx: false },
-  { id: 'pk60', label: { ar: 'مواقف 60', en: 'Parking 60' }, x: -58, z: 140, w: 160, d: 88, approx: false },
-  { id: 'pk59', label: { ar: 'مواقف 59', en: 'Parking 59' }, x: -205, z: -75, w: 58, d: 44, approx: false },
   ...Object.values(DAY_PLACES)
     .filter((p) => p.kind === 'parking')
     .map((p) => ({ id: p.id, label: p.label, x: p.x, z: p.z, w: 64, d: 40, approx: p.approx })),

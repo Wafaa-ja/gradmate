@@ -1,4 +1,6 @@
 import { useMemo } from 'react'
+import { Icon } from '../ui/Icon'
+import { stationIcon } from '../ui/stationIcon'
 import { NODES, LOTS, BUILDINGS } from '../data/campus'
 import { anchorRef } from './anchors'
 import { useStore } from '../state/store'
@@ -67,14 +69,14 @@ export function MarkerLayer() {
             <button
               type="button"
               className={`marker marker--${m.state}${active ? ' marker--active' : ''}`}
-              aria-label={`${m.order}. ${m.title} — ${m.place} (${stateLabel[m.state]})${m.approx ? ` — ${t(lang, 'approxBadge')}` : ''}`}
+              aria-label={`${m.title} — ${m.place} (${stateLabel[m.state]})${m.approx ? ` — ${t(lang, 'approxBadge')}` : ''}`}
               onClick={(e) => {
                 if (!isTap(e)) return
                 selectStation(m.id)
               }}
             >
               <span className="marker__num" aria-hidden="true">
-                {m.state === 'done' ? '✓' : m.order}
+                <Icon name={m.state === 'done' ? 'check' : stationIcon(m.id)} size={18} />
               </span>
               <span className="marker__title" aria-hidden="true">
                 {m.title}

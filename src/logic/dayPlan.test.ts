@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DAY_LINES, DAY_PLACES, DAY_ROUTES, DROP_OFF, routeFor, toScene } from '../data/ceremonyDay'
-import { BUILDINGS, EDGES, HILL_BLOCKS, NODES, insideStadium, seatNodeId } from '../data/campus'
+import { BUILDINGS, EDGES, NODES, insideStadium, seatNodeId } from '../data/campus'
 import { aStar, buildGraph } from '../nav/graph'
 import { glbZoneNode } from '../data/colleges'
 import { dayPlan } from './dayPlan'
@@ -36,7 +36,7 @@ describe('ceremony day', () => {
     }
   })
 
-  it('bus lines never drive through a building, the hill or the stadium', () => {
+  it('bus lines never drive through a building or the stadium', () => {
     for (const line of Object.values(DAY_LINES)) {
       for (let i = 1; i < line.points.length; i++) {
         const a = line.points[i - 1]
@@ -45,7 +45,7 @@ describe('ceremony day', () => {
           const x = a.x + ((b.x - a.x) * k) / 50
           const z = a.z + ((b.z - a.z) * k) / 50
           expect(insideStadium(x, z), `${line.id} enters the stadium`).toBe(false)
-          for (const bd of [...BUILDINGS, ...HILL_BLOCKS]) {
+          for (const bd of BUILDINGS) {
             const inside = Math.abs(x - bd.x) < bd.w / 2 && Math.abs(z - bd.z) < bd.d / 2
             expect(inside, `${line.id} crosses ${bd.id}`).toBe(false)
           }

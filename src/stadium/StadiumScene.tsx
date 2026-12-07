@@ -20,14 +20,8 @@ export function SeatingInstances({seats,kind,select,lod}:{seats:Seat[];kind:'cha
     scene.traverse(o=>{if(o instanceof THREE.Mesh){geometries.push(o.geometry.clone().applyMatrix4(o.matrixWorld));materials.push(Array.isArray(o.material)?o.material[0]:o.material)}})
     return {geometry:mergeGeometries(geometries,true)!,materials}
   },[scene])
-  // the far stand-in: one box the size of the seat, in the seat's main colour (12 triangles instead of ~1,000–1,450)
-  const proxy=useMemo(()=>{
-    const g=prototype.geometry;g.computeBoundingBox()
-    const size=g.boundingBox!.getSize(new THREE.Vector3()),c=g.boundingBox!.getCenter(new THREE.Vector3())
-    const groups=g.groups.length?g.groups:[{start:0,count:1,materialIndex:0}]
-    const main=groups.reduce((m,gr)=>gr.count>m.count?gr:m,groups[0])
-    return {geometry:new THREE.BoxGeometry(size.x,size.y,size.z).translate(c.x,c.y,c.z),material:prototype.materials[main.materialIndex??0]}
-  },[prototype])
+  // the far stand-in: a look-alike seat (seat, backrest and frame) built from the real model's shape and colours
+  const proxy=useMemo(()=>lowPolySeat(prototype.geometry,prototype.materials),[prototype])
   useEffect(()=>()=>{prototype.geometry.dispose();proxy.geometry.dispose()},[prototype,proxy])
   // every seat's matrix, computed once
   const matrices=useMemo(()=>{
@@ -50,18 +44,55 @@ export function SeatingInstances({seats,kind,select,lod}:{seats:Seat[];kind:'cha
   useLayoutEffect(()=>{last.current=null;split(lod?{x:1e9,z:1e9}:null)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   },[matrices])
-  // re-split only when the graduate has moved a few metres
+  // re-split when the graduate has moved 2 m (cheap: one pass over the seat list)
   useFrame(()=>{
     if(!lod)return
     const p=lod.at(),l=last.current
-    if(l&&(p.x-l.x)**2+(p.z-l.z)**2<16)return
+    if(l&&(p.x-l.x)**2+(p.z-l.z)**2<4)return
     last.current={x:p.x,z:p.z};split(p)
   })
   const pick=(list:React.RefObject<number[]>)=>select?(e:ThreeEvent<MouseEvent>)=>{if(e.delta>6||e.instanceId==null)return;e.stopPropagation();const seat=seats[list.current[e.instanceId]];if(seat?.row)select(seat)}:undefined
   return <>
     <instancedMesh ref={ref} args={[prototype.geometry,prototype.materials,seats.length]} frustumCulled={false} onClick={pick(nearIdx)}/>
-    {lod&&<instancedMesh ref={farRef} args={[proxy.geometry,proxy.material,seats.length]} frustumCulled={false} onClick={pick(farIdx)}/>}
+    {lod&&<instancedMesh ref={farRef} args={[proxy.geometry,proxy.materials,seats.length]} frustumCulled={false} onClick={pick(farIdx)}/>}
   </>
+}
+
+/**
+ * A 36-triangle stand-in for a seat model, for the far seats on the campus map. Built from the
+ * model itself: material 0 is the shell (upholstery / terracotta polymer), material 1 the frame
+ * (railing). The seat slab spans the shell's footprint, the backrest sits where the shell's top
+ * part is, and a slim frame column carries it. Small parts (rubber feet) are left out.
+ */
+function lowPolySeat(geometry:THREE.BufferGeometry,materials:THREE.Material[]){
+  const pos=geometry.getAttribute('position'),index=geometry.getIndex()
+  const boxOf=(group:number,keep?:(y:number,lo:number,hi:number)=>boolean)=>{
+    const g=geometry.groups.find(gr=>gr.materialIndex===group);if(!g)return null
+    const all=new THREE.Box3(),v=new THREE.Vector3()
+    for(let i=g.start;i<g.start+g.count;i++){v.fromBufferAttribute(pos,index?index.getX(i):i);all.expandByPoint(v)}
+    if(!keep)return all
+    const part=new THREE.Box3()
+    for(let i=g.start;i<g.start+g.count;i++){v.fromBufferAttribute(pos,index?index.getX(i):i);if(keep(v.y,all.min.y,all.max.y))part.expandByPoint(v)}
+    return part.isEmpty()?all:part
+  }
+  const shell=boxOf(0)!,back=boxOf(0,(y,lo,hi)=>y>lo+.6*(hi-lo))!,frame=boxOf(1)
+  const box=(min:THREE.Vector3,max:THREE.Vector3)=>{const sz=max.clone().sub(min),c=max.clone().add(min).multiplyScalar(.5);return new THREE.BoxGeometry(Math.max(sz.x,.02),Math.max(sz.y,.02),Math.max(sz.z,.02)).translate(c.x,c.y,c.z)}
+  const seatTop=shell.min.y+.07
+  const parts=[
+    box(shell.min,new THREE.Vector3(shell.max.x,seatTop,shell.max.z)),
+    box(new THREE.Vector3(back.min.x,shell.min.y,back.min.z),back.max),
+  ]
+  const groups=[0,0]
+  if(frame){
+    const c=shell.getCenter(new THREE.Vector3()),w=(shell.max.x-shell.min.x)*.18,d=(shell.max.z-shell.min.z)*.18
+    parts.push(box(new THREE.Vector3(c.x-w/2,Math.max(frame.min.y,0),c.z-d/2),new THREE.Vector3(c.x+w/2,shell.min.y,c.z+d/2)))
+    groups.push(1)
+  }
+  // one material per part, in order: shell, shell, frame
+  const merged=mergeGeometries(parts.map(p=>p.toNonIndexed()),true)!
+  parts.forEach(p=>p.dispose())
+  merged.groups.forEach((g,i)=>{g.materialIndex=groups[i]})
+  return {geometry:merged,materials:[materials[0],materials[1]??materials[0]]}
 }
 
 function ViewCamera({seat,mode,zone,reduced}:{seat:Seat|null;mode:'overview'|'seat';zone:{x:number;z:number}|undefined;reduced:boolean}){
@@ -92,7 +123,12 @@ function ViewCamera({seat,mode,zone,reduced}:{seat:Seat|null;mode:'overview'|'se
 
 export function StadiumGeometry({data,zone,onSelect,onZone,interactive=true,lod}:{data:SeatingData;zone:string;onSelect?:(seat:Seat)=>void;onZone:(zone:string)=>void;interactive?:boolean;lod?:SeatLod}) {
   const architecture=useGLTF(BASE+'architecture.glb')
-  const scene=useMemo(()=>architecture.scene.clone(true),[architecture])
+  const scene=useMemo(()=>{
+    const copy=architecture.scene.clone(true)
+    // on the campus map the campus has its own ground: the model's concourse slab would show through it as a grey band
+    if(lod)copy.traverse(o=>{if(o instanceof THREE.Mesh&&(Array.isArray(o.material)?o.material:[o.material]).some(m=>m.name.startsWith('Concourse')))o.visible=false})
+    return copy
+  },[architecture,lod])
   const profile=useStore(s=>s.profile)
   const zones=useMemo(()=>data.zones.map(zone=>{
     const seats=data.chairs.filter(s=>s.zone===zone.id),xs=seats.map(s=>s.x),zs=seats.map(s=>s.z)

@@ -7,6 +7,7 @@ import { selectStation, skipWalking, stopWalking } from '../logic/actions'
 import { cameraBus } from '../scene/cameraBus'
 import { COLLEGES } from '../data/colleges'
 import { Icon } from './Icon'
+import { stationIcon } from './stationIcon'
 import { DayCta, DayPanel } from './DayPanel'
 
 /** Minimal HUD: progress + countdown on top, today's station and travel controls at the bottom. */
@@ -116,7 +117,7 @@ export function Hud() {
           {!moving && (
             <div className="today">
               <button type="button" className="today__main" onClick={() => selectStation(today.id)}>
-                <span className="today__badge">{completed.includes(today.id) ? '✓' : today.order}</span>
+                <span className="today__badge" aria-hidden="true"><Icon name={completed.includes(today.id) ? 'check' : stationIcon(today.id)} size={20} /></span>
                 <span className="today__txt">
                   <span className="eyebrow">{t(lang, 'stateToday')}</span>
                   <strong>{todayView.title}</strong>
