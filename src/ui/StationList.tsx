@@ -73,7 +73,8 @@ export function StationList({ forceOpen }: { forceOpen: boolean }) {
                         </span>
                       </span>
                       <span className="row__go" aria-hidden="true">
-                        {going ? <span className="travel__dot" /> : <Icon name={r && !forceOpen ? 'walk' : 'info'} />}
+                        {/* online-only stations get no icon here: the info button beside the row already covers them */}
+                        {going ? <span className="travel__dot" /> : r && !forceOpen ? <Icon name="walk" /> : null}
                       </span>
                     </button>
                     <button type="button" className="icon-btn icon-btn--flat row__info" onClick={() => useStore.getState().openSheet(s.id)} aria-label={`${v.title} — ${t(lang, 'whatNow')}`}>
