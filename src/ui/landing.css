@@ -1,0 +1,428 @@
+/* Landing: the stadium render as a 3D stage that tilts with the pointer.
+   --px / --py (-1…1) are written by useTilt; everything else is CSS. KFUPM palette and type. */
+.lp {
+  --px: 0;
+  --py: 0;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #0b1418;
+  color: #f7f1e3;
+  perspective: 1100px;
+}
+
+/* the world: tilted plane holding the photo */
+.lp__world {
+  position: absolute;
+  inset: -8%;
+  transform-style: preserve-3d;
+  animation: lp-fly 2.2s cubic-bezier(0.16, 0.8, 0.2, 1) both;
+}
+@keyframes lp-fly {
+  from {
+    transform: translateZ(-260px) rotateX(24deg);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.lp__stage {
+  position: absolute;
+  inset: 0;
+  transform: rotateX(calc(6deg + var(--py) * -5deg)) rotateY(calc(var(--px) * 7deg)) scale(1.08);
+  transform-origin: 50% 60%;
+  will-change: transform;
+}
+.lp__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 55% 55%;
+  display: block;
+}
+/* a soft floodlight that follows the pointer */
+.lp__glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at calc(50% + var(--px) * 30%) calc(45% + var(--py) * 25%), rgba(120, 220, 200, 0.18), transparent 38%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+.lp__shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(8, 16, 20, 0.75) 0%, rgba(8, 16, 20, 0) 22%),
+    linear-gradient(0deg, rgba(8, 20, 22, 0.92) 0%, rgba(8, 20, 22, 0.55) 34%, rgba(8, 20, 22, 0) 62%);
+}
+
+/* top bar */
+.lp__top {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 2;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  padding: calc(14px + var(--safe-t)) clamp(16px, 4vw, 48px) 14px;
+}
+.lp__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-inline-end: auto;
+  min-width: 0;
+}
+.lp__brand span:last-child {
+  display: grid;
+  line-height: 1.2;
+}
+.lp__brand strong {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 900;
+}
+.lp__brand small {
+  font-size: 12px;
+  color: rgba(247, 241, 227, 0.7);
+}
+.lp__mark {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--turquoise);
+  color: #f7f1e3;
+}
+.lp__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lp__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s, transform 0.15s;
+}
+.lp__btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.lp__btn--text {
+  padding: 0 12px;
+  background: none;
+  color: #f7f1e3;
+}
+.lp__btn--ghost {
+  background: rgba(247, 241, 227, 0.08);
+  border-color: rgba(247, 241, 227, 0.35);
+  color: #f7f1e3;
+  backdrop-filter: blur(6px);
+}
+.lp__btn--ghost:hover {
+  background: rgba(247, 241, 227, 0.16);
+}
+.lp__btn--solid {
+  background: #f7f1e3;
+  color: var(--turquoise);
+}
+.lp__btn--solid:hover:not(:disabled) {
+  background: #fff;
+}
+.lp__btn--solid:disabled {
+  opacity: 0.75;
+  cursor: progress;
+}
+.lp__btn--lg {
+  min-height: 52px;
+  padding: 0 24px;
+  font-size: 16px;
+}
+.lp__btn--block {
+  width: 100%;
+  background: var(--turquoise);
+  color: #fff;
+}
+.lp__btn--block:hover:not(:disabled) {
+  background: var(--turquoise-d);
+}
+[dir='rtl'] .lp__btn .icon--arrowNext {
+  transform: scaleX(-1);
+}
+
+/* hero copy floats on a nearer layer: it moves against the photo for depth */
+.lp__hero {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 1;
+  padding: 0 clamp(20px, 5vw, 64px) calc(clamp(28px, 7vh, 72px) + var(--safe-b));
+  transform: translate3d(calc(var(--px) * -14px), calc(var(--py) * -10px), 0);
+  animation: lp-rise 1.2s 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes lp-rise {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+}
+.lp__eyebrow {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #e3c27a;
+}
+.lp__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(44px, 8vw, 96px);
+  font-weight: 900;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+[dir='rtl'] .lp__title {
+  line-height: 1.3;
+}
+.lp__title b {
+  font-weight: 900;
+}
+.lp__body {
+  margin: 14px 0 22px;
+  max-width: 48ch;
+  font-size: clamp(15px, 1.4vw, 18px);
+  font-weight: 300;
+  color: rgba(247, 241, 227, 0.85);
+}
+.lp__sub {
+  margin: 6px 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(18px, 2.4vw, 28px);
+  font-weight: 400;
+  color: #e3c27a;
+}
+.lp__cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+}
+.lp__count {
+  font-size: 14px;
+  color: rgba(247, 241, 227, 0.8);
+}
+
+/* phones: only the portal button stays in the bar, the rest is in the hero */
+@media (max-width: 640px) {
+  .lp__btn--ghost {
+    display: none;
+  }
+  .lp__actions .lp__btn--solid span {
+    display: none;
+  }
+  .lp__actions .lp__btn--solid {
+    width: 44px;
+    padding: 0;
+  }
+  .lp__brand small {
+    display: none;
+  }
+  /* keep the stage and its screens in frame on a tall, narrow screen */
+  .lp__img {
+    object-position: 28% 40%;
+  }
+  .lp__cta .lp__btn--lg {
+    width: 100%;
+  }
+}
+
+/* mock KFUPM Portal dialog */
+.pscrim {
+  position: absolute;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(6, 14, 16, 0.55);
+  backdrop-filter: blur(4px);
+  animation: lp-fade 0.2s ease-out;
+}
+@keyframes lp-fade {
+  from {
+    opacity: 0;
+  }
+}
+.portal {
+  width: min(440px, 100%);
+  max-height: min(92dvh, 760px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+  animation: rise 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.portal__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 12px 12px 20px;
+  background: var(--turquoise);
+  color: #f7f1e3;
+}
+[dir='rtl'] .portal__head {
+  padding: 16px 20px 12px 12px;
+}
+.portal__head .lp__mark {
+  background: #f7f1e3;
+  color: var(--turquoise);
+}
+.portal__name {
+  flex: 1;
+  display: grid;
+}
+.portal__name h2 {
+  font-size: 18px;
+  font-weight: 700;
+}
+.portal__demo {
+  font-size: 12px;
+  color: #e3c27a;
+  font-weight: 700;
+}
+.portal__x {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.portal__x:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+.portal__tabs {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+  padding: 0 20px;
+  gap: 20px;
+}
+.portal__tabs button {
+  position: relative;
+  min-height: 46px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 400;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.portal__tabs button.is-on {
+  color: var(--ink);
+  font-weight: 700;
+}
+.portal__tabs button.is-on::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--turquoise);
+}
+.portal__body {
+  display: grid;
+  gap: 12px;
+  padding: 18px 20px 20px;
+  overflow-y: auto;
+}
+.portal__body .note {
+  margin: 0;
+}
+.portal__label {
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.portal__demo-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.portal__demo-list button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.portal__demo-list button:hover:not(:disabled) {
+  border-color: var(--turquoise);
+}
+.portal__demo-list strong {
+  font-size: 15px;
+}
+.portal__demo-list span {
+  grid-column: 1;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.portal__demo-list code {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  align-self: center;
+  font-size: 12.5px;
+  color: var(--turquoise);
+}
+.portal__note {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp__world,
+  .lp__hero,
+  .pscrim,
+  .portal {
+    animation: none;
+  }
+  .lp__stage {
+    transform: rotateX(6deg) scale(1.08);
+  }
+}
+
+/* sign-up form (the onboarding questions) inside the portal dialog */
+.landing__form {
+  display: grid;
+  gap: 12px;
+}

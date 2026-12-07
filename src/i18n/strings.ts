@@ -256,6 +256,18 @@ const S = {
   viewAs: { ar: 'طريقة العرض', en: 'View as' },
   viewGrid: { ar: 'عرض التقويم', en: 'Calendar view' },
   viewList: { ar: 'عرض القائمة', en: 'List view' },
+  landingHead: { ar: 'تخرج بترولي', en: 'KFUPM Graduation' },
+  landingClass: { ar: 'الدفعة السابعة والخمسون', en: 'Class Fifty-Seven' },
+  landingTitleA: { ar: 'رحلتك إلى منصة التخرج', en: 'Your walk to the graduation stage' },
+  landingTitleB: { ar: 'تبدأ من هنا', en: 'starts here' },
+  landingWhen: { ar: 'الدفعة 57 · حفل التخرج {date} · استاد الجامعة', en: 'Class 57 · Graduation ceremony {date} · University Stadium' },
+  portalSignIn: { ar: 'الدخول عبر بوابة الجامعة', en: 'Sign in with KFUPM Portal' },
+  portalTitle: { ar: 'بوابة جامعة الملك فهد', en: 'KFUPM Portal' },
+  newGrad: { ar: 'خريج جديد', en: 'New graduate' },
+  demoBadge: { ar: 'نسخة تجريبية', en: 'Demo' },
+  demoAccounts: { ar: 'حسابات تجريبية', en: 'Demo accounts' },
+  connecting: { ar: 'جارٍ الاتصال بالبوابة…', en: 'Connecting to the portal…' },
+  portalNote: { ar: 'هذه نسخة تجريبية ببيانات وهمية، وستُربط لاحقًا ببوابة الجامعة. لا تُدخل كلمة مرورك.', en: 'This is a demo with mock data; it will be connected to the KFUPM Portal later. Do not enter your password.' },
   dataNote: { ar: 'المواعيد من بيانات المحطات الرسمية للهاكاثون (افتراضية).', en: 'Dates come from the hackathon station data (hypothetical).' },
 } as const
 
