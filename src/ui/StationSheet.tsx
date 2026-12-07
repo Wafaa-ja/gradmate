@@ -227,6 +227,11 @@ export function StationSheet() {
           >
             <Icon name="check" /> {isDone ? t(lang, 'markUndone') : t(lang, 'markDone')}
           </button>
+          {(id === 'invitations' || (isDone && STATION_ITEM[id])) && (
+            <button type="button" className={`btn ${id === 'invitations' && !isDone ? 'btn--primary' : 'btn--secondary'}`} onClick={() => useStore.getState().openLocker()}>
+              <Icon name="locker" /> {t(lang, 'openLocker')}
+            </button>
+          )}
           {isDone && next && (
             <button type="button" className="btn btn--primary" onClick={() => openSheet(next.id)}>
               {t(lang, 'nextStation')} <Icon name="arrowNext" />

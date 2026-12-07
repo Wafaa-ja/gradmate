@@ -57,6 +57,9 @@ export function Hud({ onEditProfile }: { onEditProfile: () => void }) {
           <button type="button" className="icon-btn" onClick={() => setSettings({ lang: lang === 'ar' ? 'en' : 'ar' })} aria-label={t(lang, 'language')} lang={lang === 'ar' ? 'en' : 'ar'}>
             <span className="icon-btn__txt">{lang === 'ar' ? 'EN' : 'ع'}</span>
           </button>
+          <button type="button" className="icon-btn icon-btn--locker" onClick={() => useStore.getState().openLocker()} aria-label={t(lang, 'openLocker')} title={t(lang, 'openLocker')}>
+            <Icon name="locker" />
+          </button>
           <button type="button" className="icon-btn" onClick={() => useStore.getState().setMenuOpen(true)} aria-label={t(lang, 'menu')}>
             <Icon name="menu" />
           </button>

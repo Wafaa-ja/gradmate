@@ -64,12 +64,15 @@ export function Menu({ onEditProfile }: { onEditProfile: () => void }) {
         </header>
         <div className="drawer__body">
           <h3>{t(lang, 'locker')}</h3>
-          <ul className="locker">
+          <button type="button" className="btn btn--secondary btn--block" onClick={() => useStore.getState().openLocker()}>
+            <Icon name="locker" /> {t(lang, 'openLocker')}
+          </button>
+          <ul className="locker-list">
             {ITEMS.map((it) => {
               const has = collected.includes(it.id)
               return (
                 <li key={it.id} className={has ? 'is-on' : ''}>
-                  <span className="locker__box" aria-hidden="true">
+                  <span className="locker-list__box" aria-hidden="true">
                     {has ? <Icon name="check" /> : null}
                   </span>
                   <span>{t(lang, it.key)}</span>

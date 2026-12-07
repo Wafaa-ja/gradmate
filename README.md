@@ -59,6 +59,15 @@ Interaction rules:
 - The skip button in the travel bar jumps straight to the destination. Arrival works as usual (checkpoint saved, stadium toast, sheet opens).
 - Entering the stadium happens only through a gate (Gate 3) or an exit, as a continuous walk. Buildings without modelled interiors (B54, B68) stop at the entrance and say so.
 
+## My locker
+
+A movie-style 3D scene (`src/locker/`): one open blue school locker (#57) in a sunlit hallway, with the camera dollying in as the door swings open. Items the graduate collects appear inside:
+- **Gown:** marking *gown pickup* done hangs the bisht (male: black with copper shoulders and gold trim, plus a folded ghutra and igal on the shelf) or the gown with the college sash (female, plus the mortarboard). Until then the hanger is empty and the gown is a faint outline.
+- **Certificate:** the rolled diploma appears on the shelf.
+- **Invitations:** on invitations day (or from the Invitations station), the envelopes in the door basket open. There are two, plus a third for attending the rehearsal. Tapping one opens a letter form: guest name, mobile number (Saudi or international, checked), relationship, guest type (which sets the stadium gate from the data), the under-8 rule, and a personal note, with a live message preview. **Send via WhatsApp** seals the envelope in 3D (name written on it, gold wax seal) and opens WhatsApp with the message ready for the graduate to send. Nothing is sent automatically. Drafts are saved too.
+
+Completing a station that gives an item plays the celebration, then cuts to the locker as the item drops in. Every 3D action has a DOM button, so it works by keyboard and screen reader. Reduced motion skips the dolly, door swing, grain and drops. The map pauses while the locker is open. Guests are saved locally and validated on load.
+
 ## Replacing approximate data
 
 Everything you may need to correct is in `src/data/campus.ts`:

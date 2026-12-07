@@ -6,6 +6,7 @@ const P: Record<string, string> = {
   close: 'M6 6l12 12M18 6L6 18',
   target: 'M12 3v3M12 18v3M3 12h3M18 12h3M12 8a4 4 0 100 8 4 4 0 000-8z',
   stop: 'M7 7h10v10H7z',
+  locker: 'M6 3h12v18H6zM12 3v18M9 7h1.5M9 9h1.5M13.5 7H15M13.5 9H15M10.5 13v2M13.5 13v2',
   skip: 'M5 6l8 6-8 6V6zM13 6l6 6-6 6M19 6v12',
   walk: 'M13 4a1.6 1.6 0 110 3.2A1.6 1.6 0 0113 4zM10 21l2-6 2.5 2.5V21M9 11l3-3 3 3 2.5 1M12 8l-1.5 6',
   info: 'M12 8h.01M11 12h1v5h1M12 3a9 9 0 100 18 9 9 0 000-18z',

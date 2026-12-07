@@ -8,6 +8,7 @@ import { Menu } from './Menu'
 import { Onboarding } from './Onboarding'
 import { Toasts, LiveRegion } from './Toasts'
 import { Celebration } from './Celebration'
+import { Locker } from '../locker/Locker'
 import { webglAvailable } from '../logic/webgl'
 import { useReducedMotion } from '../logic/useMotionPref'
 
@@ -49,6 +50,15 @@ export function App() {
 
   const no3d = !gl || webglFailed
 
+  // a newly collected item: let the celebration play, then cut to the locker where it lands
+  const lockerNew = useStore((s) => s.lockerNew)
+  const lockerOpen = useStore((s) => s.lockerOpen)
+  useEffect(() => {
+    if (!lockerNew || lockerOpen) return
+    const id = setTimeout(() => useStore.getState().openLocker(lockerNew), 1500)
+    return () => clearTimeout(id)
+  }, [lockerNew, lockerOpen])
+
   return (
     <div className={`app${no3d ? ' app--no3d' : ''}${reduced ? ' app--reduced' : ''}`}>
       <a className="skip-link" href="#station-list" onClick={() => useStore.getState().setListOpen(true)}>
@@ -77,6 +87,7 @@ export function App() {
           <StationList forceOpen={no3d} />
           <StationSheet />
           <Menu onEditProfile={() => setEditing(true)} />
+          <Locker />
           <Celebration />
         </>
       )}
