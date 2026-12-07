@@ -5,23 +5,13 @@ import { deleteLetter, hideLetter, listLetters } from '../logic/letters'
 import { LetterCard } from '../letters/LetterCard'
 import { Icon } from '../ui/Icon'
 
-/**
- * Letters sent to this graduate: a stack of envelopes in the locker (newest on top) that fans out;
- * an envelope opens the letter, which can be hidden or deleted.
- */
-export function ReceivedLetters() {
-  const lang = useStore((s) => s.settings.lang)
-  const profile = useStore((s) => s.profile)!
-  const writing = useStore((s) => s.lettersOpen)
+/** The signed-in graduate's letters, re-read after changes. */
+export function useMyLetters() {
   // only the graduate's own record: a sign-up without one must not be shown someone else's letters
-  const me = profile.graduateId
-  const [fanned, setFanned] = useState(false)
-  const [showHidden, setShowHidden] = useState(false)
-  const [openId, setOpenId] = useState<string | null>(null)
-  const [confirm, setConfirm] = useState(false)
+  const me = useStore((s) => s.profile?.graduateId)
+  useStore((s) => s.lettersOpen) // re-read when the send page closes
   const [, setVersion] = useState(0)
   const refresh = () => setVersion((v) => v + 1)
-  const head = useRef<HTMLHeadingElement>(null)
 
   // a letter sent from another tab of this browser shows up without a reload
   useEffect(() => {
@@ -29,8 +19,30 @@ export function ReceivedLetters() {
     return () => window.removeEventListener('storage', refresh)
   }, [])
 
-  const letters = me ? listLetters(me) : []
-  const hidden = me ? listLetters(me, { hidden: true }) : []
+  return { letters: me ? listLetters(me) : [], hidden: me ? listLetters(me, { hidden: true }) : [], refresh }
+}
+
+/**
+ * Letters sent to this graduate. In the 3D locker they stand on the top shelf (ShelfLetters) and
+ * this component's stack button is only there for keyboard and screen readers; without 3D it is
+ * the visible stack. Either one fans the letters out; a letter can be hidden or deleted.
+ */
+export function ReceivedLetters({
+  letters,
+  hidden,
+  refresh,
+  fanned,
+  setFanned,
+  onShelf,
+}: ReturnType<typeof useMyLetters> & { fanned: boolean; setFanned: (v: boolean) => void; onShelf: boolean }) {
+  const lang = useStore((s) => s.settings.lang)
+  const profile = useStore((s) => s.profile)!
+  const writing = useStore((s) => s.lettersOpen)
+  const [showHidden, setShowHidden] = useState(false)
+  const [openId, setOpenId] = useState<string | null>(null)
+  const [confirm, setConfirm] = useState(false)
+  const head = useRef<HTMLHeadingElement>(null)
+
   const shown = showHidden ? hidden : letters
   const current = shown.find((l) => l.id === openId) ?? null
 
@@ -60,7 +72,7 @@ export function ReceivedLetters() {
 
   return (
     <>
-      <button type="button" className={`pstack${letters.length ? '' : ' pstack--empty'}`} onClick={() => setFanned(true)} aria-label={t(lang, 'plStackLabel', { n: letters.length })}>
+      <button type="button" className={`pstack${letters.length ? '' : ' pstack--empty'}${onShelf ? ' pstack--shelf' : ''}`} onClick={() => setFanned(true)} aria-label={t(lang, 'plStackLabel', { n: letters.length })}>
         <span className="pstack__pile" aria-hidden="true">
           {(letters.length ? letters.slice(0, 3) : [null]).reverse().map((l, i) => (
             <span key={l?.id ?? i} className={`penv${l ? ` plcard--${l.style}` : ''}`} />

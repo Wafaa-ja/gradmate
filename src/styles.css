@@ -2440,6 +2440,15 @@ h3 {
 .pstack--empty {
   opacity: 0.75;
 }
+/* the envelopes are on the 3D shelf: this button only appears when focused from the keyboard */
+.pstack--shelf:not(:focus-visible) {
+  width: 1px;
+  height: 1px;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
 .pfan {
   position: absolute;
   inset: 0;

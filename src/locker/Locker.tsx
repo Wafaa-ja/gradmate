@@ -9,7 +9,7 @@ import { useReducedMotion } from '../logic/useMotionPref'
 import { webglAvailable } from '../logic/webgl'
 import { Icon } from '../ui/Icon'
 import { InviteForm } from './InviteForm'
-import { ReceivedLetters } from './ReceivedLetters'
+import { ReceivedLetters, useMyLetters } from './ReceivedLetters'
 import type { EnvelopeState } from './LockerItems'
 
 const LockerScene = lazy(() => import('./LockerScene').then((m) => ({ default: m.LockerScene })))
@@ -40,6 +40,9 @@ export function Locker() {
   // the opening shot only plays when something new arrives, not on every visit to the tab
   const [intro, setIntro] = useState(!reduced && !!fresh)
   const head = useRef<HTMLHeadingElement>(null)
+  const mail = useMyLetters()
+  const [fanned, setFanned] = useState(false)
+  const openLetters = useCallback(() => setFanned(true), [])
 
   const now = nowMs(dateOverride)
   const invitesOpen = invitationsAvailable(now, collected)
@@ -109,6 +112,8 @@ export function Locker() {
             reduced={reduced}
             low={low}
             onEnvelope={pick}
+            letters={mail.letters}
+            onLetters={openLetters}
           />
         </Suspense>
       ) : (
@@ -194,7 +199,7 @@ export function Locker() {
         </div>
       )}
 
-      {slot === null && !intro && <ReceivedLetters />}
+      {slot === null && !intro && <ReceivedLetters {...mail} fanned={fanned} setFanned={setFanned} onShelf={gl} />}
 
       {slot !== null && <InviteForm slot={slot} onClose={() => setSlot(null)} />}
     </div>
