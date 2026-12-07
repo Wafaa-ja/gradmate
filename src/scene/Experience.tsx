@@ -34,8 +34,8 @@ export function Experience() {
   const quality = useStore((s) => s.settings.quality)
   const fastWalk = useStore((s) => s.settings.fastWalk)
   const reduced = useReducedMotion()
-  // nothing to draw while the closet or the letters page covers the map
-  const covered = useStore((s) => s.tab === 'closet' || s.lettersOpen)
+  // nothing to draw while the calendar, the closet or the letters page covers the map
+  const covered = useStore((s) => s.tab !== 'map' || s.lettersOpen)
   const [autoLow, setAutoLow] = useState(guessLow)
   const low = quality === 'low' || (quality === 'auto' && autoLow)
 
