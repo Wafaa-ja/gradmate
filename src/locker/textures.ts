@@ -220,9 +220,28 @@ export function envelopePaper(color: string, name: string | null, ink: string) {
     }
     ctx.globalAlpha = 1
     noise(ctx, W, H, 0.05, 4000)
+    // the folds that make it an envelope: two side flaps, the bottom flap over them, a paper edge
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.07)'
+    ctx.beginPath()
+    ctx.moveTo(0, 0)
+    ctx.lineTo(W / 2, H * 0.52)
+    ctx.lineTo(0, H)
+    ctx.moveTo(W, 0)
+    ctx.lineTo(W / 2, H * 0.52)
+    ctx.lineTo(W, H)
+    ctx.fill()
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.32)'
+    ctx.lineWidth = 4
+    ctx.beginPath()
+    ctx.moveTo(0, H)
+    ctx.lineTo(W / 2, H * 0.46)
+    ctx.lineTo(W, H)
+    ctx.stroke()
+    ctx.lineWidth = 10
+    ctx.strokeRect(0, 0, W, H)
     if (name) {
       ctx.save()
-      ctx.translate(W / 2, H * 0.8)
+      ctx.translate(W / 2, H * 0.68) // above the basket's lip
       ctx.transform(1, 0, -0.18, 1, 0, 0) // a hand-written slant
       ctx.fillStyle = ink
       ctx.font = `600 ${name.length > 14 ? 34 : 44}px ${FONT}`
@@ -234,8 +253,8 @@ export function envelopePaper(color: string, name: string | null, ink: string) {
       ctx.globalAlpha = 0.5
       ctx.lineWidth = 2
       ctx.beginPath()
-      ctx.moveTo(W * 0.22, H * 0.91)
-      ctx.lineTo(W * 0.78, H * 0.91)
+      ctx.moveTo(W * 0.22, H * 0.77)
+      ctx.lineTo(W * 0.78, H * 0.77)
       ctx.stroke()
       ctx.globalAlpha = 1
     }

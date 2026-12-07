@@ -262,10 +262,28 @@ h3 {
 .hud-top > * {
   pointer-events: auto;
 }
-.hud-top__end {
-  margin-inline-start: auto;
-  display: flex;
-  gap: 8px;
+/* a small ☰ on the avatar says it opens the menu */
+.menu-avatar {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+.menu-badge {
+  position: absolute;
+  bottom: -3px;
+  inset-inline-end: -4px;
+  width: 17px;
+  height: 17px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--turquoise-d);
+  box-shadow: 0 1px 4px rgba(12, 46, 49, 0.3);
+}
+button.chip {
+  color: inherit;
+  cursor: pointer;
 }
 .chip {
   display: inline-flex;
@@ -1316,9 +1334,17 @@ h3 {
   font-weight: 600;
   color: var(--ink-2);
 }
+.locker__invites--3d:not(:focus-within) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
 .env-row {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 .env {
@@ -1366,9 +1392,6 @@ h3 {
 }
 .env--1 {
   --env: #c08a3e;
-}
-.env--2 {
-  --env: #8e1f2f;
 }
 .env__seal {
   position: absolute;
@@ -2206,9 +2229,6 @@ h3 {
   background: var(--green);
   color: #fff;
 }
-.pl-entry {
-  flex: none;
-}
 
 /* the four presets; text colours keep at least 4.5:1 on their paper */
 .plcard--turquoise {
@@ -2674,4 +2694,200 @@ h3 {
   .dstep__dot {
     transition: none;
   }
+}
+
+/* closet items share the row instead of running off the screen */
+.locker__items .litem {
+  flex: 1 1 0;
+  min-width: 0;
+}
+@media (max-width: 480px) {
+  .locker__items .litem {
+    flex-direction: column;
+    justify-content: flex-start;
+    text-align: center;
+    gap: 4px;
+    padding: 6px;
+  }
+}
+.chip__greet + .chip__college {
+  white-space: normal;
+  line-height: 1.25;
+}
+
+.menu__demo > summary {
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 600;
+  justify-content: space-between;
+}
+.menu__demo > summary::after {
+  content: '▾';
+}
+.menu__demo[open] > summary::after {
+  content: '▴';
+}
+.menu__demo[open] {
+  display: grid;
+  gap: 10px;
+}
+
+/* mission deadlines */
+.deadline-soon {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0;
+  color: #8e1f2f;
+  font-weight: 700;
+  font-size: 13.5px;
+}
+.deadline-add {
+  margin: 6px 0 4px;
+}
+
+/* restrooms and prayer room: icons from afar, names once zoomed in */
+.amenities {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 3px;
+}
+.amenity {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 22px;
+  height: 22px;
+  justify-content: center;
+  padding: 0 4px;
+  border-radius: 11px;
+  background: #fffdf8;
+  color: var(--turquoise-d);
+  box-shadow: 0 1px 4px rgba(12, 46, 49, 0.3);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.amenity__name {
+  display: none;
+}
+.anchor.is-near .amenity__name {
+  display: inline;
+}
+
+.offline {
+  position: fixed;
+  z-index: 70;
+  top: calc(env(safe-area-inset-top, 0px) + 6px);
+  inset-inline: 12px;
+  max-width: 440px;
+  margin-inline: auto;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: #12302f;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* first-visit tour: a small card just above the dock, pointing at one tab at a time */
+.tour {
+  position: fixed;
+  z-index: 60;
+  inset-inline: 12px;
+  bottom: calc(var(--dock, 72px) + 8px);
+  max-width: 340px;
+  margin-inline: auto;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 2px solid var(--yellow);
+  box-shadow: 0 10px 28px rgba(12, 46, 49, 0.28);
+}
+.tour h2 {
+  margin: 0;
+  font-size: 14px;
+}
+.tour p {
+  margin: 2px 0 8px;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.tour__foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tour__foot small {
+  margin-inline-end: auto;
+}
+.tour__foot .btn {
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+/* the map's own bottom cards step aside instead of being half covered */
+.app:has(.tour) .hud-bottom {
+  visibility: hidden;
+}
+.app:has(.tour[data-step='0']) .tabbar__btn:nth-child(1),
+.app:has(.tour[data-step='1']) .tabbar__btn:nth-child(2),
+.app:has(.tour[data-step='2']) .tabbar__btn:nth-child(3) {
+  outline: 3px solid var(--yellow);
+  outline-offset: -3px;
+}
+
+/* the page a family opens from a seat link */
+.shared {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  background: var(--surface);
+  padding: 16px 16px 32px;
+}
+.shared__in {
+  max-width: 520px;
+  margin-inline: auto;
+  display: grid;
+  gap: 12px;
+}
+.shared h1 {
+  margin: 0;
+  font-size: 22px;
+}
+.shared__facts {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin: 0;
+}
+.shared__facts div {
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(17, 95, 102, 0.2);
+}
+.shared__facts div.is-wide {
+  grid-column: 1 / -1;
+}
+.shared__facts dt {
+  font-size: 12px;
+  opacity: 0.7;
+}
+.shared__facts dd {
+  margin: 0;
+  font-weight: 700;
+  font-size: 17px;
+}
+.shared__view {
+  height: 46vh;
+  min-height: 260px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #dce9ee;
+  touch-action: none;
 }

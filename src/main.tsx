@@ -12,8 +12,10 @@ import { installGestureTracker } from './logic/gesture'
 import { walker } from './nav/navigator'
 import { useStore } from './state/store'
 import { App } from './ui/App'
+import { saveForOffline } from './logic/offline'
 
 installGestureTracker()
+saveForOffline()
 // the persisted store hydrates synchronously from localStorage; spawn at the saved checkpoint
 walker.init(useStore.getState().checkpoint)
 

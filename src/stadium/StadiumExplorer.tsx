@@ -6,6 +6,7 @@ import { useReducedMotion } from '../logic/useMotionPref'
 import { useStadiumView } from './state'
 import { profileZone, zoneLabel, findSeat, eligibleZone, zoneColor, type Seat, type SeatingData } from './model'
 import { StadiumScene } from './StadiumScene'
+import { ShareSeatButton } from '../ui/ShareSeatButton'
 import './stadium.css'
 
 class PreviewBoundary extends Component<{children:ReactNode;message:string},{failed:boolean}>{
@@ -92,6 +93,7 @@ function Explorer(){
         <p className="stadium-selection" aria-live="polite">{selected?text(`المعاينة: الصف ${selected.row} · المقعد ${selected.number}`,`Preview: row ${selected.row} · seat ${selected.number}`):text('حدد مقعداً لإظهار مكانه ومشاهدة المنصة منه.','Select a seat to highlight it and see the stage from it.')}</p>
         {pick&&<button className="stadium-primary stadium-sit" disabled={!selected||!allowed} onClick={sitHere}>{selected?text(`اجلس هنا · الصف ${selected.row} · المقعد ${selected.number}`,`Sit here · Row ${selected.row} · Seat ${selected.number}`):text('اختر مقعداً للجلوس','Choose a seat to sit in')}</button>}
         <button className={pick?'stadium-secondary':'stadium-primary'} disabled={!selected||no3d} onClick={()=>setMode('seat')}>{text('شاهد من هذا المقعد','See the view from this seat')} ↗</button>
+        {selected&&allowed&&<ShareSeatButton className="stadium-secondary" seat={selected}/>}
         {graduate&&<button className="stadium-record-link" onClick={()=>{
           const result=data&&findSeat(data,profileZone(profile),graduate.seat_row,graduate.seat_number)
           if(result)select(result)

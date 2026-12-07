@@ -15,8 +15,13 @@ import { Locker } from '../locker/Locker'
 import { LettersPage } from '../letters/LettersPage'
 import { TabBar } from './TabBar'
 import { EventsView } from './events/EventsView'
+import { OfflineBanner } from './OfflineBanner'
+import { Tour } from './Tour'
+import { readSeatHash } from '../logic/shareSeat'
 import { webglAvailable } from '../logic/webgl'
 import { useReducedMotion } from '../logic/useMotionPref'
+
+const SharedSeat = lazy(() => import('../stadium/SharedSeat'))
 
 // the 3D bundle (three + r3f) loads in parallel with the UI and never blocks the station list
 const StadiumExplorer = lazy(() => import('../stadium/StadiumExplorer'))
@@ -37,6 +42,14 @@ class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean
 }
 
 export function App() {
+  // a seat link from a graduate opens its own page: the family needs no sign-in
+  const [hash, setHash] = useState(() => window.location.hash)
+  useEffect(() => {
+    const onHash = () => setHash(window.location.hash)
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+  const shared = readSeatHash(hash)
   const stadiumOpen = useStadiumView(s => s.open)
   const dayOn = useStore((s) => s.day !== null)
   const lang = useStore((s) => s.settings.lang)
@@ -83,11 +96,30 @@ export function App() {
     return () => clearTimeout(id)
   }, [lockerNew, tab])
 
+  if (shared) {
+    return (
+      <div className="app">
+        <Suspense fallback={<div className="loading">{t(lang, 'loading')}</div>}>
+          <SharedSeat
+            seat={shared}
+            onClose={() => {
+              history.replaceState(null, '', window.location.pathname + window.location.search)
+              setHash('')
+            }}
+          />
+        </Suspense>
+        <OfflineBanner />
+        <Toasts />
+      </div>
+    )
+  }
+
   if (!profile) {
     return (
       <div className={`app${reduced ? ' app--reduced' : ''}${lite ? ' app--lite' : ''}`}>
         <Landing />
         <LettersPage />
+        <OfflineBanner />
         <Toasts />
         <LiveRegion />
       </div>
@@ -146,12 +178,14 @@ export function App() {
           <Menu onEditProfile={() => setEditing(true)} />
           {tab === 'closet' && <Locker />}
           <Celebration />
+          {!curtain && !dayOn && <Tour />}
         </>
       )}
       {editing && <Onboarding onDone={() => setEditing(false)} editing={editing} />}
       <LettersPage />
       {curtain && <LandingCurtain wait={!no3d} onGone={hideCurtain} />}
       {stadiumOpen && <Suspense fallback={<div className="loading">{t(lang, 'loading')}</div>}><StadiumExplorer /></Suspense>}
+      <OfflineBanner />
       <Toasts />
       <LiveRegion />
     </div>

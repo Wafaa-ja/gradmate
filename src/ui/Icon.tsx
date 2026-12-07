@@ -42,6 +42,9 @@ const P: Record<string, string> = {
   heart: 'M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z',
   play: 'M7 5l12 7-12 7V5z',
   pause: 'M8 5v14M16 5v14',
+  restroom: 'M7 3.5h.01M5 21v-5H4l1-8h4l1 8H9v5M17 3.5h.01M15.5 21v-4H14l2-9h2l2 9h-1.5v4M12 3v18',
+  prayer: 'M12 2v3.5M12 5.5c-4 2-6 4-6 7.5h12c0-3.5-2-5.5-6-7.5zM6 13v8M18 13v8M4 21h16M10 21v-3a2 2 0 014 0v3',
+  share: 'M18 8a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM6 14.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM18 21a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM8.2 10.9l7.6-4.3M8.2 13.1l7.6 4.3',
 }
 
 export function Icon({ name, size = 20 }: { name: keyof typeof P | string; size?: number }) {

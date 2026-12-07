@@ -91,10 +91,15 @@ export function MarkerLayer() {
   )
 }
 
+type Amenity = 'restroom' | 'prayer'
+const AMENITIES: Record<string, Amenity[] | undefined> = { b60: ['restroom', 'prayer'] }
+/** metres from the camera at which the amenity icons also get their names */
+const AMENITY_NEAR = 95
+
 /** Non-interactive landmark labels from the gates map (gates, stage, parkings). */
 function Landmarks() {
   const lang = useStore((s) => s.settings.lang)
-  const labels = useMemo(
+  const labels = useMemo<{ p: number[]; ar: string; en: string; amenities?: Amenity[] }[]>(
     () => [
       { p: [-55.8, 9, -54], ar: 'البوابة 1 — الغربية', en: 'Gate 1 — West' },
       { p: [58.2, 9, -53.5], ar: 'البوابة 2 — الشمالية', en: 'Gate 2 — North' },
@@ -102,17 +107,32 @@ function Landmarks() {
       { p: [-48, 9, 54.8], ar: 'البوابة 4 — الجنوبية', en: 'Gate 4 — South' },
       { p: [-53, 13, 0], ar: 'المنصة', en: 'Stage' },
       ...LOTS.map((l) => ({ p: [l.x, 3, l.z], ar: l.label.ar, en: l.label.en })),
-      ...BUILDINGS.map((b) => ({ p: [b.x, b.h + 4, b.z], ar: b.label.ar, en: b.label.en })),
+      ...BUILDINGS.map((b) => ({ p: [b.x, b.h + 4, b.z], ar: b.label.ar, en: b.label.en, amenities: AMENITIES[b.id] })),
     ],
     [],
   )
   return (
     <>
-      {labels.map((l) => (
-        <div key={l.en} className="anchor anchor--label" ref={anchorRef(`lb:${l.en}`, l.p[0], l.p[1], l.p[2])} aria-hidden="true">
-          <div className="map-label">{lang === 'ar' ? l.ar : l.en}</div>
-        </div>
-      ))}
+      {labels.map((l) => {
+        const { amenities } = l
+        return (
+          <div key={l.en} className="anchor anchor--label" ref={anchorRef(`lb:${l.en}`, l.p[0], l.p[1], l.p[2], amenities && AMENITY_NEAR)} aria-hidden={!amenities}>
+            <div className="map-label">{lang === 'ar' ? l.ar : l.en}</div>
+            {amenities && (
+              <div className="amenities">
+                {amenities.map((a) => (
+                  <span key={a} className="amenity" role="img" aria-label={t(lang, a)}>
+                    <Icon name={a} size={14} />
+                    <span className="amenity__name" aria-hidden="true">
+                      {t(lang, a)}
+                    </span>
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        )
+      })}
     </>
   )
 }

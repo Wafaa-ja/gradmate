@@ -25,6 +25,10 @@
   padding-top: var(--safe-t);
   padding-bottom: calc(var(--tabbar-h) + 24px + var(--safe-b));
 }
+/* the details sheet lives inside .events: lift the page above the bottom bar (38) while it is open */
+.events:has(.esheet-scrim) {
+  z-index: 40;
+}
 .events[hidden] {
   display: none;
 }
@@ -66,6 +70,7 @@
   padding: 0;
   color: inherit;
   text-align: start;
+  cursor: pointer;
 }
 .ehead__avatar {
   width: 36px;

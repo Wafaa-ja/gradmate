@@ -23,6 +23,7 @@ import type { Lang } from '../../data/types'
 import type { Profile } from '../../state/store'
 import { Icon } from '../Icon'
 import { placeLabel } from './EventCard'
+import { closingText } from '../MissionDeadline'
 import { EventSheet } from './EventSheet'
 import { StageIcon } from './StageIcon'
 import { dayNum, fmtMonth, timeOnDay, fmtLongDate, fmtMonthShort, fmtShortDay, fmtWeekday, fmtWeekdayNarrow, hijriDay, hijriRange, weekRange } from './format'
@@ -73,8 +74,15 @@ export function EventsView({ active }: { active: boolean }) {
     <div className="events" hidden={!active} aria-hidden={!active}>
       <div className="events__wrap">
         <header className="ehead">
-          <div className="ehead__who">
-            <img className="ehead__avatar" src={avatar} alt="" width={36} height={36} />
+          {/* the avatar and name open the menu: no loose icons above a bottom-bar layout */}
+          <button type="button" className="ehead__who" onClick={() => useStore.getState().setMenuOpen(true)} aria-haspopup="dialog" title={t(lang, 'menu')}>
+            <span className="menu-avatar">
+              <img className="ehead__avatar" src={avatar} alt="" width={36} height={36} />
+              <span className="menu-badge" aria-hidden="true">
+                <Icon name="menu" size={11} />
+              </span>
+            </span>
+            <span className="sr-only">{t(lang, 'menu')}: </span>
             <span className="ehead__txt">
               <span className="ehead__hi">
                 {firstName ? (
@@ -89,19 +97,14 @@ export function EventsView({ active }: { active: boolean }) {
                 {countdown} · {t(lang, 'progressDone', { n: doneCount, total: STATIONS.length })}
               </span>
             </span>
-          </div>
-          <button
-            type="button"
-            className="ehead__btn"
-            aria-label={attention.length ? t(lang, 'notifications', { n: attention.length }) : t(lang, 'notificationsNone')}
-            onClick={() => attention[0] && setOpenId(attention[0].id)}
-          >
-            <Icon name="bell" />
-            {attention.length > 0 && <span className="ehead__dot" aria-hidden="true" />}
           </button>
-          <button type="button" className="ehead__btn" onClick={() => useStore.getState().setMenuOpen(true)} aria-label={t(lang, 'menu')}>
-            <Icon name="menu" />
-          </button>
+          {/* the bell shows only when there is something to open */}
+          {attention.length > 0 && (
+            <button type="button" className="ehead__btn" aria-label={t(lang, 'notifications', { n: attention.length })} onClick={() => setOpenId(attention[0].id)}>
+              <Icon name="bell" />
+              <span className="ehead__dot" aria-hidden="true" />
+            </button>
+          )}
         </header>
 
         <TodayStrip todayKey={todayKey} day={day} onToday={() => setDay(todayKey)} next={next} now={now} completed={completed} lang={lang} profile={profile} onOpen={setOpenId} />
@@ -154,7 +157,7 @@ function Chip({ item, day, now, completed, lang, profile, onOpen, label }: ChipP
           {timeOnDay(item, day, lang)}
           {!item.online && ` · ${placeLabel(item, lang, profile)}`}
         </span>
-        {status === 'urgent' && <span className="gchip__flag">{t(lang, 'stUrgent')}</span>}
+        {status === 'urgent' && <span className="gchip__flag">{closingText(item.station, now, lang) ?? t(lang, 'stUrgent')}</span>}
         {status === 'completed' && <Icon name="check" size={14} />}
       </button>
     </li>

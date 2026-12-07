@@ -4,7 +4,7 @@ import { OrbitControls, useTexture } from '@react-three/drei'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import * as THREE from 'three'
 import { banner, floorTiles, glowSprite, lockerFront, lockerInner, LOCKER_BLUE, mirrorGlass, pennant, shaftGradient, stickyNote, wallBlocks } from './textures'
-import { Appear, Bisht, Diploma, Envelope, GhutraIgal, Gown, Hanger, Mortarboard, type EnvelopeState } from './LockerItems'
+import { Appear, Bisht, Diploma, ENV_H, Envelope, GhutraIgal, Gown, Hanger, Mortarboard, type EnvelopeState } from './LockerItems'
 import type { Gender, Lang } from '../data/types'
 import { ShelfLetters } from './ShelfLetters'
 import type { Letter } from '../logic/letters'
@@ -250,8 +250,8 @@ function HeroLocker(p: LockerSceneProps) {
         <Diploma />
       </Appear>
 
-      {/* letters from others, standing at the front of the shelf */}
-      <ShelfLetters letters={p.letters} onOpen={p.onLetters} position={[0, SHELF_Y - BASE + 0.007, 0.17]} />
+      {/* letters from others, piled at the front of the shelf */}
+      <ShelfLetters letters={p.letters} onOpen={p.onLetters} position={[0, SHELF_Y - BASE + 0.007, 0.162]} />
 
       {/* the gown on its hanger (the hanger is always there; the gown appears once collected) */}
       <group position={[0, ROD_Y - BASE - 0.06, 0.02]}>
@@ -378,17 +378,20 @@ function DoorInside(p: LockerSceneProps) {
         <mesh material={wire} position={[0, -0.06, 0.05]}>
           <boxGeometry args={[0.36, 0.006, 0.09]} />
         </mesh>
-        <mesh material={wire} position={[0, -0.035, 0.095]}>
-          <boxGeometry args={[0.36, 0.05, 0.004]} />
+        <mesh material={wire} position={[0, -0.042, 0.095]}>
+          <boxGeometry args={[0.36, 0.03, 0.004]} />
         </mesh>
         {[-1, 1].map((s) => (
           <mesh key={s} material={wire} position={[s * 0.18, -0.035, 0.05]}>
             <boxGeometry args={[0.004, 0.05, 0.09]} />
           </mesh>
         ))}
+        {/* standing on the basket's floor, leaning back against the door, one overlapping the other */}
         {p.envelopes.map((e, i) => (
-          <group key={e.slot} position={[(i - (p.envelopes.length - 1) / 2) * 0.105, 0.045 + (i === 1 ? 0.03 : 0), 0.025 + i * 0.024]} rotation-z={(i - 1) * -0.12}>
-            <Envelope slot={e.slot} state={e.state} name={e.name} onPick={p.onEnvelope} reduced={p.reduced} />
+          <group key={e.slot} position={[(i - (p.envelopes.length - 1) / 2) * 0.136, -0.057, 0.045 + i * 0.022]} rotation-x={-0.16}>
+            <group position-y={ENV_H / 2}>
+              <Envelope slot={e.slot} state={e.state} name={e.name} onPick={p.onEnvelope} reduced={p.reduced} />
+            </group>
           </group>
         ))}
         {/* camera focus point for the invitation close-up */}

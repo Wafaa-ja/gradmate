@@ -36,6 +36,8 @@ export interface Settings {
   quality: Quality
   sound: boolean
   fastWalk: boolean
+  /** demo: open received letters before ceremony day */
+  openLettersEarly: boolean
 }
 
 /** Bottom navigation: the Events calendar or the 3D campus journey. Not persisted. */
@@ -124,6 +126,7 @@ export const DEFAULT_SETTINGS: Settings = {
   quality: 'auto',
   sound: false,
   fastWalk: false,
+  openLettersEarly: false,
 }
 
 const DEFAULT_PERSISTED: Persisted = {
@@ -167,7 +170,7 @@ const COLLEGE_CODES = ['CCM', 'CEP', 'CCH', 'KBS', 'CPG', 'CDB']
 const DEGREES = ['bachelor', 'graduate']
 const isStrArr = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === 'string')
 const STATION_IDS = new Set((stationsFile as { stations: { id: string }[] }).stations.map((s) => s.id))
-const ITEM_IDS = new Set(['gown', 'invitations', 'extraInvite', 'certificate'])
+const ITEM_IDS = new Set(['gown', 'invitations', 'certificate'])
 
 /** Validates (and repairs) anything loaded from storage. Unknown/invalid fields fall back to defaults. */
 export function sanitize(raw: unknown): Persisted {
@@ -202,6 +205,7 @@ export function sanitize(raw: unknown): Persisted {
     if (s.quality === 'auto' || s.quality === 'high' || s.quality === 'low') out.settings.quality = s.quality
     if (typeof s.sound === 'boolean') out.settings.sound = s.sound
     if (typeof s.fastWalk === 'boolean') out.settings.fastWalk = s.fastWalk
+    if (typeof s.openLettersEarly === 'boolean') out.settings.openLettersEarly = s.openLettersEarly
   }
   // the checkpoint must be a node that still exists in the current map
   if (typeof r.checkpoint === 'string' && NODES[r.checkpoint]) out.checkpoint = r.checkpoint

@@ -41,14 +41,14 @@
     "title": "Invitations",
     "question": "Whom do I invite, and how?",
     "summary": "Each graduate gets two e-invitations for the main ceremony by university email and WhatsApp; each invitation admits one person only.",
-    "steps": ["Make sure both invitations reached your university email and WhatsApp.", "Send each invitation to one guest — an invitation does not cover everyone in the car.", "Graduates who attend the rehearsal get one extra invitation free."],
+    "steps": ["Make sure both invitations reached your university email and WhatsApp.", "Send each invitation to one guest — an invitation does not cover everyone in the car."],
     "rules": ["No entry without an invitation.", "Children under eight, including infants, are not admitted.", "Non-graduating students do not attend without an invitation."],
     "next_deadline": "Rehearsal"
   },
   "rehearsal": {
     "title": "Rehearsal",
     "question": "When and where is the rehearsal?",
-    "summary": "The rehearsal is on Wednesday 14 April 2027 at 8:30 pm. Attending matters for organising the procession, and attendees get one extra free invitation.",
+    "summary": "The rehearsal is on Wednesday 14 April 2027 at 8:30 pm. Attending matters for organising the procession.",
     "steps": ["Attend the rehearsal on time.", "Follow the organisers to learn your place in the procession."],
     "next_deadline": "Ceremony day"
   },

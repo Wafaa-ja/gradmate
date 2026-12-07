@@ -36,6 +36,16 @@ export function todayStation(now: number): Station {
   return next ?? STATIONS[STATIONS.length - 1]
 }
 
+/** A mission can be ticked off only once it has opened (late is fine). */
+export function hasOpened(s: Station, now: number): boolean {
+  return now >= riyadhTime(s.opens_at)
+}
+
+/** Received letters stay sealed until the ceremony's date. */
+export function lettersSealed(now: number): boolean {
+  return now < riyadhTime(`${DATA.meta.ceremony.date}T00:00`)
+}
+
 export type StationState = 'done' | 'today' | 'open' | 'upcoming' | 'closed'
 export function stationState(s: Station, now: number, completed: string[], today: Station): StationState {
   if (completed.includes(s.id)) return 'done'
@@ -114,6 +124,5 @@ export function resolveDestination(stationId: string, p: Profile | null): Resolv
 export const STATION_ITEM: Record<string, string> = {
   'gown-pickup': 'gown',
   invitations: 'invitations',
-  rehearsal: 'extraInvite',
   ceremony: 'certificate',
 }

@@ -54,10 +54,16 @@ export function Hud() {
   return (
     <>
       <header className="hud-top" ref={header}>
-        <div className="chip chip--profile">
-          <span className="avatar" style={{ background: COLLEGES[profile.college].color }} aria-hidden="true">
-            {(profile.name || (profile.gender === 'male' ? 'خ' : 'خ')).slice(0, 1)}
+        <button type="button" className="chip chip--profile" onClick={() => useStore.getState().setMenuOpen(true)} aria-haspopup="dialog" title={t(lang, 'menu')}>
+          <span className="menu-avatar" aria-hidden="true">
+            <span className="avatar" style={{ background: COLLEGES[profile.college].color }}>
+              {(profile.name || 'خ').slice(0, 1)}
+            </span>
+            <span className="menu-badge">
+              <Icon name="menu" size={11} />
+            </span>
           </span>
+          <span className="sr-only">{t(lang, 'menu')}: </span>
           <span className="chip__stack">
             <strong className="chip__greet">{greeting}</strong>
             <span className="chip__college">{college}</span>
@@ -68,15 +74,10 @@ export function Hud() {
               <span className="chip__count">{t(lang, 'progressShort', { n: done, total: STATIONS.length })}</span>
             </span>
           </span>
-        </div>
+        </button>
         <span className="chip chip--count" role="timer" aria-live="off">
           <Icon name="cap" /> {countdown}
         </span>
-        <div className="hud-top__end">
-          <button type="button" className="icon-btn" onClick={() => useStore.getState().setMenuOpen(true)} aria-label={t(lang, 'menu')}>
-            <Icon name="menu" />
-          </button>
-        </div>
       </header>
 
       {!webglFailed && !dayOn && (

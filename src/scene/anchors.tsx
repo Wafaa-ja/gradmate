@@ -11,13 +11,15 @@ interface Anchor {
   y: number
   z: number
   el: HTMLElement
+  /** within this camera distance the element gets .is-near (details appear on zooming in) */
+  near?: number
 }
 const anchors = new Map<string, Anchor>()
 
-export function anchorRef(id: string, x: number, y: number, z: number) {
+export function anchorRef(id: string, x: number, y: number, z: number, near?: number) {
   return (el: HTMLElement | null) => {
     if (el) {
-      anchors.set(id, { x, y, z, el })
+      anchors.set(id, { x, y, z, el, near })
       el.style.visibility = 'hidden' // until first projected
     } else anchors.delete(id)
   }
@@ -29,7 +31,9 @@ const v = new THREE.Vector3()
 export function AnchorProjector() {
   useFrame(({ camera, size }) => {
     anchors.forEach((a) => {
-      v.set(a.x, a.y, a.z).project(camera)
+      v.set(a.x, a.y, a.z)
+      if (a.near) a.el.classList.toggle('is-near', camera.position.distanceTo(v) < a.near)
+      v.project(camera)
       const visible = v.z > -1 && v.z < 1 && Math.abs(v.x) < 1.15 && Math.abs(v.y) < 1.15
       const st = a.el.style
       if (!visible) {

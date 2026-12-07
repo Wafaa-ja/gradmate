@@ -4,7 +4,9 @@ import { t, fmtDate } from '../../i18n/strings'
 import { CAL_ITEMS, eventStatus } from '../../logic/events'
 import { viewStation } from '../../logic/localize'
 import { personalDetails } from '../../logic/personal'
-import { STATION_ITEM, nowMs, resolveDestination, riyadhTime } from '../../logic/stations'
+import { ShareSeatButton } from '../ShareSeatButton'
+import { AddToCalendar, ClosingSoon } from '../MissionDeadline'
+import { STATION_ITEM, nowMs, resolveDestination, riyadhTime, hasOpened } from '../../logic/stations'
 import { viewOnMap } from '../../logic/actions'
 import { Icon } from '../Icon'
 import { STATUS_KEY, fmtTime } from './format'
@@ -65,6 +67,7 @@ export function EventSheet({ id, onClose }: { id: string | null; onClose: () => 
   const resolved = resolveDestination(id, profile)
   const { rows, notAllowed } = personalDetails(s, v, lang, profile)
   const isDone = completed.includes(id)
+  const notYet = !isDone && !hasOpened(s, nowMs(dateOverride))
   const location = resolved ? resolved.dest.label[lang] : v.location || t(lang, 'online')
 
   const goToMap = () => {
@@ -130,6 +133,8 @@ export function EventSheet({ id, onClose }: { id: string | null; onClose: () => 
               <dd>{location}</dd>
             </div>
           </dl>
+          <ClosingSoon station={s} now={nowMs(dateOverride)} done={isDone} lang={lang} />
+          {!isDone && <AddToCalendar station={s} title={v.title} location={location} now={nowMs(dateOverride)} lang={lang} />}
 
           {resolved?.dest.approx && <p className="enote">{t(lang, 'approx')}</p>}
           {item.online && <p className="enote">{v.links.length ? t(lang, 'onlineAction') : t(lang, 'onlineNoLink')}</p>}
@@ -183,6 +188,7 @@ export function EventSheet({ id, onClose }: { id: string | null; onClose: () => 
         </div>
 
         <footer className="esheet__foot">
+          {id === 'seating' && <ShareSeatButton className="ebtn" />}
           {!item.online && resolved && (
             <button type="button" className="ebtn ebtn--primary" onClick={goToMap}>
               {t(lang, 'viewOnMap')}
@@ -199,9 +205,11 @@ export function EventSheet({ id, onClose }: { id: string | null; onClose: () => 
             className={`ebtn${!isDone && item.online && !v.links.length ? ' ebtn--primary' : ''}`}
             onClick={() => toggleComplete(id, STATION_ITEM[id])}
             aria-pressed={isDone}
+            disabled={notYet}
           >
             {isDone ? t(lang, 'markUndone') : t(lang, 'markDone')}
           </button>
+          {notYet && <p className="enote">{t(lang, 'notYet', { date: fmtDate(riyadhTime(s.opens_at), lang) })}</p>}
         </footer>
       </section>
     </div>
