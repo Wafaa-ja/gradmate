@@ -1,6 +1,6 @@
 import { useStadiumView } from '../stadium/state'
 import { Suspense, useEffect, useState } from 'react'
-import { Canvas } from '@react-three/fiber'
+import { Canvas, useThree } from '@react-three/fiber'
 import { PerformanceMonitor } from '@react-three/drei'
 import * as THREE from 'three'
 import { useStore } from '../state/store'
@@ -92,9 +92,27 @@ export function Experience() {
 
 /** Fires once the stadium model is in and a frame has drawn, so the landing curtain can fade away (App). */
 function SceneReady() {
+  const gl = useThree((s) => s.gl)
+  const scene = useThree((s) => s.scene)
+  const camera = useThree((s) => s.camera)
   useEffect(() => {
+    let live = true
     const id = requestAnimationFrame(() => requestAnimationFrame(() => window.dispatchEvent(new Event(SCENE_READY))))
-    return () => cancelAnimationFrame(id)
-  }, [])
+    // The app opens on the calendar, where the map is paused: warm it up in the background
+    // (compile every shader, upload every model and texture, draw one frame) so the first tap on
+    // Map shows the campus at once instead of stalling.
+    const warm = () => {
+      if (!live) return
+      gl.render(scene, camera)
+    }
+    const idle = (cb: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(cb, { timeout: 1500 }) : setTimeout(cb, 300))
+    gl.compileAsync(scene, camera)
+      .then(() => idle(warm))
+      .catch(() => idle(warm))
+    return () => {
+      live = false
+      cancelAnimationFrame(id)
+    }
+  }, [gl, scene, camera])
   return null
 }

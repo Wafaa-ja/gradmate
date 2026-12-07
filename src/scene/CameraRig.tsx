@@ -60,20 +60,38 @@ export function CameraRig() {
     if (navStatus === 'moving') chaseDist.current = CHASE_D
   }, [navStatus])
 
-  // initial framing on the graduate
-  useEffect(() => {
+  // the standard framing on the graduate: at the start, on coming back to the map from another tab,
+  // and when the ceremony-day run-through ends (it leaves the camera in a close-up)
+  const frame = useRef(() => {})
+  frame.current = () => {
     const st = walker.state
     // portrait phones see less of the ground horizontally: start further back
     const aspect = size.width / Math.max(1, size.height)
     const k = aspect < 0.8 ? 1.75 : aspect < 1.1 ? 1.3 : 1
     camera.position.set(st.x + START_OFFSET.x * k, st.y + START_OFFSET.y * k, st.z + START_OFFSET.z * k)
+    zoomTo.current = null
+    focusTo.current = null
+    chaseYaw.current = null
+    polar.current = CHASE_POLAR
+    side.current = 0
     const c = controls.current
     if (c) {
       c.target.set(st.x, st.y, st.z)
       c.update()
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [camera])
+  }
+  useEffect(() => frame.current(), [camera])
+  useEffect(
+    () =>
+      useStore.subscribe((s, prev) => {
+        const back = s.tab === 'map' && prev.tab !== 'map'
+        const dayOver = !s.day && prev.day
+        if (!back && !dayOver) return
+        if (!s.follow) s.setFollow(true)
+        frame.current()
+      }),
+    [],
+  )
 
   useEffect(() => {
     const c = controls.current
