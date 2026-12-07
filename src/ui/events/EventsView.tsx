@@ -87,7 +87,7 @@ export function EventsView({ active, onEditProfile }: { active: boolean; onEditP
                 )}
               </span>
               <span>
-                {countdown} · {t(lang, 'progressShort', { n: doneCount, total: STATIONS.length })}
+                {countdown} · {t(lang, 'progressDone', { n: doneCount, total: STATIONS.length })}
               </span>
             </span>
           </button>

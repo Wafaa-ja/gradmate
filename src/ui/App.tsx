@@ -1,6 +1,6 @@
 import { cameraBus } from '../scene/cameraBus'
 import { useStadiumView } from '../stadium/state'
-import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
+import { Component, lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useStore } from '../state/store'
 import { t } from '../i18n/strings'
 import { Hud } from './Hud'
@@ -8,6 +8,8 @@ import { StationSheet } from './StationSheet'
 import { StationList } from './StationList'
 import { Menu } from './Menu'
 import { Onboarding } from './Onboarding'
+import { Landing, CeremonyPicture } from './Landing'
+import { SCENE_READY } from '../scene/sceneReady'
 import { Toasts, LiveRegion } from './Toasts'
 import { Celebration } from './Celebration'
 import { Locker } from '../locker/Locker'
@@ -42,6 +44,9 @@ export function App() {
   const stadiumFallback = useStore((s) => s.stadiumFallback)
   const tab = useStore((s) => s.tab)
   const [editing, setEditing] = useState(false)
+  // signed in from the landing in this visit: the ceremony picture stays as a curtain until the map has drawn
+  const [curtain, setCurtain] = useState(() => !useStore.getState().profile)
+  const hideCurtain = useCallback(() => setCurtain(false), [])
   const [gl] = useState(webglAvailable)
   const reduced = useReducedMotion()
 
@@ -57,6 +62,14 @@ export function App() {
 
   const no3d = !gl || webglFailed
 
+  // The landing is only a picture. The map scene's code is downloaded in the background while it
+  // shows, but built only after sign-in, so typing never stutters.
+  useEffect(() => {
+    if (profile || no3d) return
+    const id = setTimeout(() => void import('../scene/Experience'), 1200)
+    return () => clearTimeout(id)
+  }, [profile, no3d])
+
   // a newly collected item: let the celebration play, then cut to the locker where it lands
   const lockerNew = useStore((s) => s.lockerNew)
   const lockerOpen = useStore((s) => s.lockerOpen)
@@ -66,11 +79,23 @@ export function App() {
     return () => clearTimeout(id)
   }, [lockerNew, lockerOpen])
 
+  if (!profile) {
+    return (
+      <div className={`app${reduced ? ' app--reduced' : ''}`}>
+        <Landing />
+        <Toasts />
+        <LiveRegion />
+      </div>
+    )
+  }
+
   return (
-    <div className={`app app--tabs app--tab-${profile && !editing ? tab : 'map'}${no3d ? ' app--no3d' : ''}${reduced ? ' app--reduced' : ''}`}>
-      <a className="skip-link" href="#station-list" onClick={() => useStore.getState().setListOpen(true)}>
+    <div className={`app app--tabs app--tab-${!editing ? tab : 'map'}${no3d ? ' app--no3d' : ''}${reduced ? ' app--reduced' : ''}`}>
+      {/* A button, not a link: the list only exists once opened, so a #station-list link had no target.
+          Opening the list moves focus to its heading (StationList). */}
+      <button type="button" className="skip-link" onClick={() => useStore.getState().setListOpen(true)}>
         {t(lang, 'skipToList')}
-      </a>
+      </button>
       {!no3d && (
         <SceneBoundary>
           <Suspense fallback={<div className="loading">{t(lang, 'loading')}</div>}>
@@ -88,7 +113,7 @@ export function App() {
       )}
       {stadiumFallback && <div className="banner" role="status">{t(lang, 'stadiumFallback')}</div>}
 
-      {profile && !editing && (
+      {!editing && (
         <>
           {/* map UI only renders on the map tab; the 3D scene above stays mounted on both */}
           {tab === 'map' && (
@@ -106,10 +131,40 @@ export function App() {
           <Celebration />
         </>
       )}
-      {(!profile || editing) && <Onboarding onDone={() => setEditing(false)} editing={editing} />}
-      {profile && stadiumOpen && <Suspense fallback={<div className="loading">{t(lang, 'loading')}</div>}><StadiumExplorer /></Suspense>}
+      {editing && <Onboarding onDone={() => setEditing(false)} editing={editing} />}
+      {curtain && <LandingCurtain wait={!no3d} onGone={hideCurtain} />}
+      {stadiumOpen && <Suspense fallback={<div className="loading">{t(lang, 'loading')}</div>}><StadiumExplorer /></Suspense>}
       <Toasts />
       <LiveRegion />
+    </div>
+  )
+}
+
+/**
+ * The landing picture, full screen, over the map while it builds. When the map has drawn (or after a
+ * safety timeout) it pushes in slightly and fades, so sign-in flows into the journey instead of cutting.
+ */
+function LandingCurtain({ wait, onGone }: { wait: boolean; onGone: () => void }) {
+  const [leaving, setLeaving] = useState(!wait)
+  useEffect(() => {
+    if (!leaving) return
+    // removed after the fade (also covers reduced motion, where there is no transition to wait for)
+    const id = setTimeout(onGone, 1300)
+    return () => clearTimeout(id)
+  }, [leaving, onGone])
+  useEffect(() => {
+    if (leaving) return
+    const go = () => setLeaving(true)
+    window.addEventListener(SCENE_READY, go)
+    const id = setTimeout(go, 8000)
+    return () => {
+      window.removeEventListener(SCENE_READY, go)
+      clearTimeout(id)
+    }
+  }, [leaving])
+  return (
+    <div className={`curtain${leaving ? ' is-leaving' : ''}`} aria-hidden="true">
+      <CeremonyPicture className="curtain__img" />
     </div>
   )
 }

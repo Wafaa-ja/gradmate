@@ -16,6 +16,7 @@ npm run preview    # serve dist/
 
 Node 20+ is required. On this machine Node lives in `/opt/anaconda3/envs/media/bin`.
 Add `?nogl` to the URL to force the no-3D (list-only) fallback.
+The first screen is the landing page: sign in with any `student_id` from `src/data/graduates.json` (e.g. `s202077581`) or create an account with the onboarding questions. The landing background is `public/img/landing-ceremony.webp` (JPEG fallback beside it), a render of the ceremony; after sign-in it covers the map until the 3D scene has drawn, then fades into it.
 
 ## Working together
 

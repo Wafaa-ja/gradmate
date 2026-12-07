@@ -6,7 +6,7 @@ import { matchGraduate } from '../logic/stations'
 import type { CollegeCode, DegreeLevel, Gender } from '../data/types'
 
 /** Asked once. Everything after is personalised from these four answers. */
-export function Onboarding({ onDone, editing }: { onDone: () => void; editing: boolean }) {
+export function Onboarding({ onDone, editing, embedded = false }: { onDone: () => void; editing: boolean; embedded?: boolean }) {
   const lang = useStore((s) => s.settings.lang)
   const setSettings = useStore((s) => s.setSettings)
   const current = useStore((s) => s.profile)
@@ -23,9 +23,10 @@ export function Onboarding({ onDone, editing }: { onDone: () => void; editing: b
     onDone()
   }
 
-  return (
-    <div className="onboard" role="dialog" aria-modal="true" aria-labelledby="onboard-title">
-      <form className="onboard__card" onSubmit={submit}>
+  const form = (
+      <form className={embedded ? 'landing__form' : 'onboard__card'} onSubmit={submit}>
+        {!embedded && (
+        <>
         <div className="onboard__top">
           <span className="brand-mark" aria-hidden="true">
             <span />
@@ -39,6 +40,8 @@ export function Onboarding({ onDone, editing }: { onDone: () => void; editing: b
         </p>
         <h1 id="onboard-title">{t(lang, 'welcomeTitle')}</h1>
         <p className="muted">{t(lang, 'welcomeBody')}</p>
+        </>
+        )}
 
         <label className="field">
           <span>{t(lang, 'name')}</span>
@@ -81,10 +84,16 @@ export function Onboarding({ onDone, editing }: { onDone: () => void; editing: b
         </fieldset>
 
         <button type="submit" className="btn btn--primary btn--block">
-          {editing ? '✓' : ''} {t(lang, 'start')}
+          {embedded ? t(lang, 'signupBtn') : `${editing ? '✓ ' : ''}${t(lang, 'start')}`}
         </button>
         <p className="fine">{t(lang, 'sampleNote')}</p>
       </form>
+  )
+
+  if (embedded) return form
+  return (
+    <div className="onboard" role="dialog" aria-modal="true" aria-labelledby="onboard-title">
+      {form}
     </div>
   )
 }
