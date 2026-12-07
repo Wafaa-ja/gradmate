@@ -77,7 +77,7 @@ export function Menu({ onEditProfile }: { onEditProfile: () => void }) {
             <input type="checkbox" role="switch" checked={settings.fastWalk} onChange={(e) => setSettings({ fastWalk: e.target.checked })} />
           </label>
           <div className="setting">
-            <span>{t(lang, 'language')}</span>
+            <span>{t(lang, 'languageLbl')}</span>
             <button type="button" className="btn btn--ghost btn--sm" onClick={() => setSettings({ lang: lang === 'ar' ? 'en' : 'ar' })}>
               {lang === 'ar' ? 'English' : 'العربية'}
             </button>

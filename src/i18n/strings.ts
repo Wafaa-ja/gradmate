@@ -74,6 +74,7 @@ const S = {
   start: { ar: 'ابدأ الرحلة', en: 'Start my journey' },
   sampleNote: { ar: 'بيانات المقعد والتذاكر من ملف الخريجين التجريبي للهاكاثون.', en: 'Seat and ticket details come from the hackathon sample graduates file.' },
   language: { ar: 'English', en: 'العربية' },
+  languageLbl: { ar: 'اللغة', en: 'Language' },
   settings: { ar: 'الإعدادات', en: 'Settings' },
   reduceMotion: { ar: 'تقليل الحركة', en: 'Reduce motion' },
   motionSystem: { ar: 'حسب الجهاز', en: 'Device setting' },
