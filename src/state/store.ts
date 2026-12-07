@@ -35,6 +35,9 @@ export interface Settings {
   fastWalk: boolean
 }
 
+/** Bottom navigation: the Events calendar or the 3D campus journey. Not persisted. */
+export type AppTab = 'events' | 'map'
+
 export type NavStatus = 'idle' | 'planning' | 'moving' | 'arrived' | 'stopped' | 'unreachable'
 
 export interface Toast {
@@ -65,6 +68,7 @@ interface Transient {
   celebrate: number
   webglFailed: boolean
   stadiumFallback: boolean
+  tab: AppTab
 }
 
 interface Actions {
@@ -85,6 +89,7 @@ interface Actions {
   setInStadium: (v: boolean) => void
   setWebglFailed: (v: boolean) => void
   setStadiumFallback: (v: boolean) => void
+  setTab: (tab: AppTab) => void
 }
 
 export type State = Persisted & Transient & Actions
@@ -203,6 +208,7 @@ export const useStore = create<State>()(
       celebrate: 0,
       webglFailed: false,
       stadiumFallback: false,
+      tab: 'events',
 
       setProfile: (profile) => set({ profile }),
       resetProfile: () => set({ profile: null, completed: [], collected: [], checkpoint: null }),
@@ -236,6 +242,7 @@ export const useStore = create<State>()(
       setInStadium: (inStadium) => set({ inStadium }),
       setWebglFailed: (webglFailed) => set({ webglFailed }),
       setStadiumFallback: (stadiumFallback) => set({ stadiumFallback }),
+      setTab: (tab) => set({ tab }),
     }),
     {
       name: SAVE_KEY,

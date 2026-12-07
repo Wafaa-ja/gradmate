@@ -35,6 +35,17 @@ export function selectStation(id: string) {
   if (res === 'already') store.setListOpen(false)
 }
 
+/**
+ * "View on Map" from the Events calendar: switch to the 3D tab (the scene was never unmounted,
+ * so the walker and camera are exactly where they were) and hand over to selectStation, the
+ * same entry point the map markers use. The walk highlights the marker and the camera follows;
+ * the existing station sheet opens on arrival with the place's details.
+ */
+export function viewOnMap(id: string) {
+  useStore.getState().setTab('map')
+  selectStation(id)
+}
+
 export function skipWalking() {
   walker.skip()
 }

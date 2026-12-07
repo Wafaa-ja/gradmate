@@ -8,6 +8,8 @@ import { Menu } from './Menu'
 import { Onboarding } from './Onboarding'
 import { Toasts, LiveRegion } from './Toasts'
 import { Celebration } from './Celebration'
+import { TabBar } from './TabBar'
+import { EventsView } from './events/EventsView'
 import { webglAvailable } from '../logic/webgl'
 import { useReducedMotion } from '../logic/useMotionPref'
 
@@ -33,6 +35,7 @@ export function App() {
   const profile = useStore((s) => s.profile)
   const webglFailed = useStore((s) => s.webglFailed)
   const stadiumFallback = useStore((s) => s.stadiumFallback)
+  const tab = useStore((s) => s.tab)
   const [editing, setEditing] = useState(false)
   const [gl] = useState(webglAvailable)
   const reduced = useReducedMotion()
@@ -50,7 +53,7 @@ export function App() {
   const no3d = !gl || webglFailed
 
   return (
-    <div className={`app${no3d ? ' app--no3d' : ''}${reduced ? ' app--reduced' : ''}`}>
+    <div className={`app app--tabs app--tab-${profile && !editing ? tab : 'map'}${no3d ? ' app--no3d' : ''}${reduced ? ' app--reduced' : ''}`}>
       <a className="skip-link" href="#station-list" onClick={() => useStore.getState().setListOpen(true)}>
         {t(lang, 'skipToList')}
       </a>
@@ -73,9 +76,16 @@ export function App() {
 
       {profile && !editing && (
         <>
-          <Hud onEditProfile={() => setEditing(true)} />
-          <StationList forceOpen={no3d} />
-          <StationSheet />
+          {/* map UI only renders on the map tab; the 3D scene above stays mounted on both */}
+          {tab === 'map' && (
+            <>
+              <Hud onEditProfile={() => setEditing(true)} />
+              <StationList forceOpen={no3d} />
+              <StationSheet />
+            </>
+          )}
+          <EventsView active={tab === 'events'} onEditProfile={() => setEditing(true)} />
+          <TabBar />
           <Menu onEditProfile={() => setEditing(true)} />
           <Celebration />
         </>
