@@ -33,7 +33,8 @@ export function Experience() {
   const quality = useStore((s) => s.settings.quality)
   const fastWalk = useStore((s) => s.settings.fastWalk)
   const reduced = useReducedMotion()
-  const inCloset = useStore((s) => s.tab === 'closet')
+  // nothing to draw while the closet or the letters page covers the map
+  const covered = useStore((s) => s.tab === 'closet' || s.lettersOpen)
   const [autoLow, setAutoLow] = useState(guessLow)
   const low = quality === 'low' || (quality === 'auto' && autoLow)
 
@@ -46,7 +47,7 @@ export function Experience() {
     <>
     <Canvas
       className="scene"
-      frameloop={stadiumOpen || inCloset ? 'never' : 'always'}
+      frameloop={stadiumOpen || covered ? 'never' : 'always'}
       dpr={[1, dprMax]}
       shadows={low ? false : { type: THREE.PCFShadowMap }}
       gl={{ antialias: !low, powerPreference: 'high-performance', alpha: false }}

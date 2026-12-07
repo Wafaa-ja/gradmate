@@ -55,6 +55,10 @@ export function Menu({ onEditProfile }: { onEditProfile: () => void }) {
           </button>
         </header>
         <div className="drawer__body">
+          <button type="button" className="btn btn--secondary btn--block" onClick={() => useStore.getState().setLettersOpen(true)}>
+            <Icon name="mail" /> {t(lang, 'plTitle')}
+          </button>
+
           <h3>{t(lang, 'settings')}</h3>
           <div className="setting">
             <span>{t(lang, 'reduceMotion')}</span>

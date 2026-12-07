@@ -31,6 +31,7 @@ const P: Record<string, string> = {
   globe: 'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z',
   fire: 'M12 21c-3.9 0-6.5-2.6-6.5-6 0-3.6 3-5.6 3.8-9 2.5 1.6 3.4 3.8 3.2 6 1-.6 1.7-1.6 2-2.8 1.8 1.6 3 3.6 3 5.8 0 3.4-2.6 6-5.5 6z',
   chevDown: 'M6 9l6 6 6-6',
+  mail: 'M3 6h18v12H3zM3 7l9 7 9-7',
 }
 
 export function Icon({ name, size = 20 }: { name: keyof typeof P | string; size?: number }) {

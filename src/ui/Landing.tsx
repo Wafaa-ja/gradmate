@@ -114,6 +114,9 @@ export function Landing() {
             <Onboarding embedded editing={false} onDone={() => {}} />
           </div>
         )}
+        <button type="button" className="btn btn--secondary btn--block pl-entry" onClick={() => useStore.getState().setLettersOpen(true)}>
+          <Icon name="mail" /> {t(lang, 'plTitle')}
+        </button>
       </aside>
     </div>
   )

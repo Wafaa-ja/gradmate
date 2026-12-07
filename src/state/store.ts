@@ -65,6 +65,8 @@ interface Transient {
   sheetStationId: string | null
   listOpen: boolean
   menuOpen: boolean
+  /** the "send a letter" page is open */
+  lettersOpen: boolean
   toasts: Toast[]
   announcement: string
   inStadium: boolean
@@ -88,6 +90,7 @@ interface Actions {
   openSheet: (id: string | null) => void
   setListOpen: (o: boolean) => void
   setMenuOpen: (o: boolean) => void
+  setLettersOpen: (o: boolean) => void
   toast: (text: string) => void
   dismissToast: (id: number) => void
   announce: (text: string) => void
@@ -212,6 +215,7 @@ export const useStore = create<State>()(
       sheetStationId: null,
       listOpen: false,
       menuOpen: false,
+      lettersOpen: false,
       toasts: [],
       announcement: '',
       inStadium: false,
@@ -244,6 +248,7 @@ export const useStore = create<State>()(
       openSheet: (sheetStationId) => set({ sheetStationId }),
       setListOpen: (listOpen) => set({ listOpen }),
       setMenuOpen: (menuOpen) => set({ menuOpen }),
+      setLettersOpen: (lettersOpen) => set({ lettersOpen, menuOpen: false }),
       toast: (text) => {
         const id = toastId++
         set({ toasts: [...get().toasts.slice(-2), { id, text }] })

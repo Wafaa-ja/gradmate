@@ -12,6 +12,7 @@ import { SCENE_READY } from '../scene/sceneReady'
 import { Toasts, LiveRegion } from './Toasts'
 import { Celebration } from './Celebration'
 import { Locker } from '../locker/Locker'
+import { LettersPage } from '../letters/LettersPage'
 import { TabBar } from './TabBar'
 import { EventsView } from './events/EventsView'
 import { webglAvailable } from '../logic/webgl'
@@ -83,6 +84,7 @@ export function App() {
     return (
       <div className={`app${reduced ? ' app--reduced' : ''}${lite ? ' app--lite' : ''}`}>
         <Landing />
+        <LettersPage />
         <Toasts />
         <LiveRegion />
       </div>
@@ -131,6 +133,7 @@ export function App() {
         </>
       )}
       {editing && <Onboarding onDone={() => setEditing(false)} editing={editing} />}
+      <LettersPage />
       {curtain && <LandingCurtain wait={!no3d} onGone={hideCurtain} />}
       {stadiumOpen && <Suspense fallback={<div className="loading">{t(lang, 'loading')}</div>}><StadiumExplorer /></Suspense>}
       <Toasts />

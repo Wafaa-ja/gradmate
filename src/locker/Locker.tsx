@@ -9,6 +9,7 @@ import { useReducedMotion } from '../logic/useMotionPref'
 import { webglAvailable } from '../logic/webgl'
 import { Icon } from '../ui/Icon'
 import { InviteForm } from './InviteForm'
+import { ReceivedLetters } from './ReceivedLetters'
 import type { EnvelopeState } from './LockerItems'
 
 const LockerScene = lazy(() => import('./LockerScene').then((m) => ({ default: m.LockerScene })))
@@ -192,6 +193,8 @@ export function Locker() {
           </ul>
         </div>
       )}
+
+      {slot === null && !intro && <ReceivedLetters />}
 
       {slot !== null && <InviteForm slot={slot} onClose={() => setSlot(null)} />}
     </div>
