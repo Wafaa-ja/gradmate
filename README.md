@@ -17,6 +17,25 @@ npm run preview    # serve dist/
 Node 20+ is required. On this machine Node lives in `/opt/anaconda3/envs/media/bin`.
 Add `?nogl` to the URL to force the no-3D (list-only) fallback.
 
+## Working together
+
+First time (each teammate):
+1. Accept the GitHub invite (email, or https://github.com/Wafaa-ja/gradmate/invitations).
+2. Install Node 20+ and git, then:
+   ```bash
+   git clone https://github.com/Wafaa-ja/gradmate.git
+   cd gradmate
+   npm install
+   npm run dev
+   ```
+3. To work with Claude: open the Claude desktop app → **Code** tab → start a session in the `gradmate` folder.
+
+Every time:
+- `git pull` before starting, so you have each other's latest changes.
+- Work on your own branch (`git switch -c your-name/feature`), push it, and merge through a pull request on GitHub.
+- Run `npm test` and `npm run build` before opening a pull request.
+- Never commit secrets: `.mcp.json`, `.env*` and `.claude/` are git-ignored on purpose.
+
 ## How it works
 
 | Area | Files | Notes |
