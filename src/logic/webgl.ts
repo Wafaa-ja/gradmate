@@ -6,7 +6,11 @@ export function webglAvailable(): boolean {
   if (typeof location !== 'undefined' && new URLSearchParams(location.search).has('nogl')) return false
   try {
     const c = document.createElement('canvas')
-    return !!(c.getContext('webgl2') || c.getContext('webgl'))
+    const gl = (c.getContext('webgl2') || c.getContext('webgl')) as WebGLRenderingContext | null
+    // give the probe context back at once: browsers allow only a few live WebGL contexts per page,
+    // and a leaked one can push the map's own context out
+    gl?.getExtension('WEBGL_lose_context')?.loseContext()
+    return !!gl
   } catch {
     return false
   }

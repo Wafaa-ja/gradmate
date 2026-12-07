@@ -173,6 +173,7 @@ const S = {
   tickets: { ar: 'تذاكر الضيوف', en: 'Guest tickets' },
   pickupDay: { ar: 'يوم استلام زيّك', en: 'Your gown pickup day' },
   approxBadge: { ar: 'تقريبي', en: 'approx.' },
+  tryAgain: { ar: 'حاول مرة أخرى', en: 'Try again' },
   webglFail: { ar: 'تعذّر تشغيل الخريطة ثلاثية الأبعاد على هذا الجهاز. ما زالت كل المحطات متاحة من القائمة.', en: '3D map is unavailable on this device. Every station is still available from the list.' },
   stadiumFallback: { ar: 'تعذّر تحميل نموذج الاستاد — يظهر استاد مبسّط', en: 'Stadium model failed to load — showing a simplified stadium' },
   loading: { ar: 'جارٍ تجهيز الحرم الجامعي…', en: 'Preparing the campus…' },

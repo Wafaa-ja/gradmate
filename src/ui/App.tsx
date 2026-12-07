@@ -48,7 +48,9 @@ export function App() {
   // signed in from the landing in this visit: the ceremony picture stays as a curtain until the map has drawn
   const [curtain, setCurtain] = useState(() => !useStore.getState().profile)
   const hideCurtain = useCallback(() => setCurtain(false), [])
-  const [gl] = useState(webglAvailable)
+  const [gl, setGl] = useState(webglAvailable)
+  // bumped by "Try again" on the no-3D banner: rebuilds the scene with a fresh WebGL context
+  const [sceneKey, setSceneKey] = useState(0)
   const reduced = useReducedMotion()
   // the low graphics setting also drops the blur behind glass surfaces
   const lite = useStore((s) => s.settings.quality === 'low')
@@ -100,7 +102,7 @@ export function App() {
         {t(lang, 'skipToList')}
       </button>
       {!no3d && (
-        <SceneBoundary>
+        <SceneBoundary key={sceneKey}>
           <Suspense fallback={<div className="loading">{t(lang, 'loading')}</div>}>
             <Experience />
           </Suspense>
@@ -110,7 +112,19 @@ export function App() {
         <>
           <div className="nogl" aria-hidden="true" />
           <div className="banner banner--nogl" role="status">
-            {t(lang, 'webglFail')}
+            {t(lang, 'webglFail')}{' '}
+            <button
+              type="button"
+              className="banner__retry"
+              onClick={() => {
+                const ok = webglAvailable()
+                setGl(ok)
+                useStore.getState().setWebglFailed(!ok)
+                setSceneKey((k) => k + 1)
+              }}
+            >
+              {t(lang, 'tryAgain')}
+            </button>
           </div>
         </>
       )}

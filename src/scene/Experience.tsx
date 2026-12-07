@@ -57,10 +57,15 @@ export function Experience() {
         gl.toneMapping = THREE.ACESFilmicToneMapping
         gl.toneMappingExposure = 1.05
         const canvas = gl.domElement
+        // A lost context is usually handed back (Chrome drops one when too many are open, or when
+        // the GPU resets): wait for that before falling back to the list
+        let giveUp = 0
         canvas.addEventListener('webglcontextlost', (e) => {
           e.preventDefault()
-          useStore.getState().setWebglFailed(true)
+          console.warn('[GradMate] WebGL context lost; waiting for it to come back')
+          giveUp = window.setTimeout(() => useStore.getState().setWebglFailed(true), 3000)
         })
+        canvas.addEventListener('webglcontextrestored', () => window.clearTimeout(giveUp))
       }}
       // R3F puts these on its wrapper div: a labelled region is valid ARIA and keeps the pin buttons inside reachable
       role="region"

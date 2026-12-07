@@ -119,6 +119,24 @@ h3 {
   font-size: 14px;
 }
 
+.banner__retry {
+  margin-inline-start: 6px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--turquoise);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+/* wide screens: the station list sits along one side, keep the banner beside it */
+@media (min-width: 760px) {
+  .banner--nogl {
+    inset-inline-start: 468px;
+  }
+}
+
 .eyebrow {
   margin: 0;
   font-size: 12.5px;
