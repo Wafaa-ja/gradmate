@@ -2012,3 +2012,144 @@ h3 {
 .app--reduced .icard {
   animation: none;
 }
+
+/* ───────── landing (first screen, before sign-in) ───────── */
+.landing {
+  position: absolute;
+  inset: 0;
+  background: #f2ddba;
+}
+.landing__scene {
+  position: absolute;
+  inset: 0 440px 0 0;
+  overflow: hidden;
+}
+.landing__poster,
+.landing__canvas {
+  position: absolute !important;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+}
+.landing__poster {
+  object-fit: cover;
+}
+.landing__canvas {
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+.landing__scene.is-ready .landing__canvas {
+  opacity: 1;
+}
+.landing__hero {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 72px clamp(20px, 5vw, 56px) clamp(24px, 5vh, 48px);
+  color: #fff;
+  background: linear-gradient(180deg, rgba(11, 66, 71, 0), rgba(11, 66, 71, 0.82) 55%);
+  pointer-events: none;
+}
+.landing__eyebrow {
+  margin: 0 0 6px;
+  font-weight: 600;
+  color: var(--yellow);
+  font-size: 15px;
+}
+.landing__hero h1 {
+  margin: 0;
+  font-size: clamp(26px, 3.4vw, 44px);
+  line-height: 1.25;
+  max-width: 18ch;
+  text-wrap: balance;
+}
+.landing__body {
+  margin: 10px 0 16px;
+  max-width: 46ch;
+  font-size: clamp(15px, 1.3vw, 17px);
+  opacity: 0.92;
+}
+.landing__count {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.95);
+  color: var(--turquoise-d);
+  font-weight: 600;
+}
+.landing__panel {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 440px;
+  overflow-y: auto;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  padding: calc(24px + var(--safe-t)) 28px calc(24px + var(--safe-b));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.landing__tabs {
+  margin-top: 8px;
+}
+.landing__tabs .seg__opt {
+  border: 0;
+  font: inherit;
+  font-weight: 600;
+  background: transparent;
+  color: var(--ink);
+}
+.landing__form {
+  display: grid;
+  gap: 12px;
+}
+.landing__form .note {
+  margin: 0;
+}
+@media (max-width: 759px) {
+  .landing {
+    overflow-y: auto;
+  }
+  .landing__scene {
+    position: relative;
+    inset: auto;
+    height: 46vh;
+    min-height: 300px;
+  }
+  .landing__hero {
+    padding: 56px 20px 40px;
+  }
+  .landing__body {
+    display: none;
+  }
+  .landing__panel {
+    position: relative;
+    inset: auto;
+    width: auto;
+    margin-top: -24px;
+    border-radius: 24px 24px 0 0;
+    padding: 20px 20px calc(24px + var(--safe-b));
+    min-height: calc(54vh + 24px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing__canvas {
+    transition: none;
+  }
+}
+.landing__tabs .seg__opt.is-on {
+  background: var(--turquoise);
+  color: #fff;
+}
+.landing__tabs .seg__opt:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 2px;
+}
+.landing__welcome h2 {
+  margin: 8px 0 4px;
+  font-size: 22px;
+}
+.landing__welcome .muted {
+  margin: 0;
+}

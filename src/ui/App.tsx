@@ -6,6 +6,7 @@ import { StationSheet } from './StationSheet'
 import { StationList } from './StationList'
 import { Menu } from './Menu'
 import { Onboarding } from './Onboarding'
+import { Landing } from './Landing'
 import { Toasts, LiveRegion } from './Toasts'
 import { Celebration } from './Celebration'
 import { Locker } from '../locker/Locker'
@@ -50,6 +51,14 @@ export function App() {
 
   const no3d = !gl || webglFailed
 
+  // Before sign-in only the light landing stadium is built. The map scene's code is downloaded in
+  // the background while the landing shows, but built only after sign-in, so typing never stutters.
+  useEffect(() => {
+    if (profile || no3d) return
+    const id = setTimeout(() => void import('../scene/Experience'), 2500)
+    return () => clearTimeout(id)
+  }, [profile, no3d])
+
   // a newly collected item: let the celebration play, then cut to the locker where it lands
   const lockerNew = useStore((s) => s.lockerNew)
   const lockerOpen = useStore((s) => s.lockerOpen)
@@ -58,6 +67,16 @@ export function App() {
     const id = setTimeout(() => useStore.getState().openLocker(lockerNew), 1500)
     return () => clearTimeout(id)
   }, [lockerNew, lockerOpen])
+
+  if (!profile) {
+    return (
+      <div className={`app${reduced ? ' app--reduced' : ''}`}>
+        <Landing gl={!no3d} />
+        <Toasts />
+        <LiveRegion />
+      </div>
+    )
+  }
 
   return (
     <div className={`app${no3d ? ' app--no3d' : ''}${reduced ? ' app--reduced' : ''}`}>
@@ -81,7 +100,7 @@ export function App() {
       )}
       {stadiumFallback && <div className="banner" role="status">{t(lang, 'stadiumFallback')}</div>}
 
-      {profile && !editing && (
+      {!editing && (
         <>
           <Hud onEditProfile={() => setEditing(true)} />
           <StationList forceOpen={no3d} />
@@ -91,7 +110,7 @@ export function App() {
           <Celebration />
         </>
       )}
-      {(!profile || editing) && <Onboarding onDone={() => setEditing(false)} editing={editing} />}
+      {editing && <Onboarding onDone={() => setEditing(false)} editing={editing} />}
       <Toasts />
       <LiveRegion />
     </div>

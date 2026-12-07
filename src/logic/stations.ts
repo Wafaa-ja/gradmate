@@ -51,6 +51,24 @@ export function matchGraduate(p: Pick<Profile, 'gender' | 'college' | 'degree'>)
   return GRADUATES.find((x) => x.gender === g && x.college_code === p.college && degreeLevel(x.degree) === p.degree)
 }
 
+/** Sign-in for the demo: look a graduate up by student ID (case and spaces ignored). */
+export function findGraduateByStudentId(id: string): Graduate | undefined {
+  const key = id.trim().toLowerCase()
+  if (!key) return undefined
+  return GRADUATES.find((g) => g.student_id.toLowerCase() === key)
+}
+
+/** The profile a signed-in graduate gets: everything comes from their record, nothing is asked. */
+export function profileFromGraduate(g: Graduate): Profile {
+  return {
+    name: g.name,
+    gender: g.gender === 'أنثى' ? 'female' : 'male',
+    college: g.college_code,
+    degree: degreeLevel(g.degree),
+    graduateId: g.graduate_id,
+  }
+}
+
 export function graduateOf(p: Profile | null): Graduate | undefined {
   if (!p) return undefined
   return (p.graduateId && GRADUATES.find((g) => g.graduate_id === p.graduateId)) || matchGraduate(p)

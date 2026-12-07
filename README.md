@@ -16,6 +16,7 @@ npm run preview    # serve dist/
 
 Node 20+ is required. On this machine Node lives in `/opt/anaconda3/envs/media/bin`.
 Add `?nogl` to the URL to force the no-3D (list-only) fallback.
+The first screen is the landing page: sign in with any `student_id` from `src/data/graduates.json` (e.g. `s202077581`) or create an account with the onboarding questions. `public/img/landing-poster.jpg` is a still of the landing scene shown until the live 3D is ready; regenerate it if the stadium changes.
 
 ## Working together
 

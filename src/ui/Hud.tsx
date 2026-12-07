@@ -36,7 +36,7 @@ export function Hud({ onEditProfile }: { onEditProfile: () => void }) {
   const done = completed.filter((c) => STATIONS.some((s) => s.id === c)).length
   const moving = navStatus === 'moving'
   // "هلا بالخريج <name>" + the college, so name and college are visible on every screen (brief, p. 7)
-  const greeting = t(lang, profile.gender === 'female' ? 'greetFemale' : 'greetMale', { name: profile.name.trim() }).trim()
+  const greeting = t(lang, profile.gender === 'female' ? 'greetFemale' : 'greetMale', { name: profile.name.trim().split(/\s+/)[0] ?? '' }).trim()
   const college = COLLEGES[profile.college][lang === 'ar' ? 'ar' : 'en']
 
   return (
