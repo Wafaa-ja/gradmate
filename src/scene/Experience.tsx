@@ -3,6 +3,7 @@ import { Canvas } from '@react-three/fiber'
 import { PerformanceMonitor } from '@react-three/drei'
 import * as THREE from 'three'
 import { useStore } from '../state/store'
+import { t } from '../i18n/strings'
 import { walker } from '../nav/navigator'
 import { useReducedMotion } from '../logic/useMotionPref'
 import { Lights } from './Lights'
@@ -25,6 +26,7 @@ function guessLow(): boolean {
 }
 
 export function Experience() {
+  const lang = useStore((s) => s.settings.lang)
   const quality = useStore((s) => s.settings.quality)
   const fastWalk = useStore((s) => s.settings.fastWalk)
   const reduced = useReducedMotion()
@@ -55,7 +57,9 @@ export function Experience() {
           useStore.getState().setWebglFailed(true)
         })
       }}
-      aria-label="3D map"
+      // R3F puts these on its wrapper div: a labelled region is valid ARIA and keeps the pin buttons inside reachable
+      role="region"
+      aria-label={t(lang, 'stationMap')}
     >
       <color attach="background" args={['#DCEBEF']} />
       <fog attach="fog" args={['#DCEBEF', 380, 1100]} />

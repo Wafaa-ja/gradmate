@@ -80,9 +80,11 @@ export function App() {
 
   return (
     <div className={`app${no3d ? ' app--no3d' : ''}${reduced ? ' app--reduced' : ''}`}>
-      <a className="skip-link" href="#station-list" onClick={() => useStore.getState().setListOpen(true)}>
+      {/* A button, not a link: the list only exists once opened, so a #station-list link had no target.
+          Opening the list moves focus to its heading (StationList). */}
+      <button type="button" className="skip-link" onClick={() => useStore.getState().setListOpen(true)}>
         {t(lang, 'skipToList')}
-      </a>
+      </button>
       {!no3d && (
         <SceneBoundary>
           <Suspense fallback={<div className="loading">{t(lang, 'loading')}</div>}>
