@@ -105,6 +105,9 @@ const routeKey = (g: Graduate) => ROUTES.find((r) => r.female === (g.gender === 
 const DEMO: Graduate[] = [
   ...ROUTES.map((r) => GRADUATES.find((g) => (g.gender === 'أنثى') === r.female && g.kfupm_resident === r.resident)),
   GRADUATES.find((g) => g.degree !== 'بكالوريوس'),
+  // the team's two Computing & Mathematics accounts
+  GRADUATES.find((g) => g.student_id === 's202231458'), // زياد المشعل · علوم الحاسب
+  GRADUATES.find((g) => g.student_id === 's202231467'), // أنس العماري · هندسة البرمجيات
 ].filter((g, i, a): g is Graduate => !!g && a.indexOf(g) === i)
 
 /**
