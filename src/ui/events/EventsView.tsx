@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from '../../state/store'
 import { t } from '../../i18n/strings'
 import {
@@ -25,7 +25,6 @@ import { Icon } from '../Icon'
 import { placeLabel } from './EventCard'
 import { closingText } from '../MissionDeadline'
 import { EventSheet } from './EventSheet'
-import { StageIcon } from './StageIcon'
 import { dayNum, fmtMonth, timeOnDay, fmtLongDate, fmtMonthShort, fmtShortDay, fmtWeekday, fmtWeekdayNarrow, hijriDay, hijriRange, weekRange } from './format'
 
 const noon = (d: string) => Date.parse(`${d}T12:00:00+03:00`)
@@ -46,12 +45,17 @@ export function EventsView({ active }: { active: boolean }) {
   const now = nowMs(dateOverride)
   const todayKey = riyadhDay(now)
   const startDay = useMemo(() => defaultDay(now), [dateOverride]) // eslint-disable-line react-hooks/exhaustive-deps
+  // the day tapped in the calendar; `card` says whether its floating card is open
   const [day, setDay] = useState(startDay)
+  const [card, setCard] = useState(false)
   const [openId, setOpenId] = useState<string | null>(null)
   const [view, setView] = useState<'grid' | 'list'>('grid')
 
   // the demo date tool moves "today": follow it
-  useEffect(() => setDay(startDay), [startDay])
+  useEffect(() => {
+    setDay(startDay)
+    setCard(false)
+  }, [startDay])
 
   const attention = CAL_ITEMS.filter((i) => eventStatus(i, now, completed) === 'urgent')
   const doneCount = completed.filter((c) => STATIONS.some((s) => s.id === c)).length
@@ -60,10 +64,7 @@ export function EventsView({ active }: { active: boolean }) {
 
   const pickDay = (d: string) => {
     setDay(d)
-    // on a phone the day's list sits under the grid: bring it into view
-    if (window.matchMedia('(max-width: 959px)').matches) {
-      requestAnimationFrame(() => document.getElementById('gtoday-title')?.scrollIntoView({ block: 'start', inline: 'nearest', behavior: 'smooth' }))
-    }
+    setCard(true)
   }
 
   const firstName = profile.name.trim().split(/\s+/)[0]
@@ -71,6 +72,7 @@ export function EventsView({ active }: { active: boolean }) {
   const countdown = daysLeft > 0 ? t(lang, 'countdown', { d: daysLeft }) : daysLeft === 0 ? t(lang, 'countdownToday') : t(lang, 'countdownPast')
 
   return (
+    <>
     <div className="events" hidden={!active} aria-hidden={!active}>
       <div className="events__wrap">
         <header className="ehead">
@@ -107,7 +109,7 @@ export function EventsView({ active }: { active: boolean }) {
           )}
         </header>
 
-        <TodayStrip todayKey={todayKey} day={day} onToday={() => setDay(todayKey)} next={next} now={now} completed={completed} lang={lang} profile={profile} onOpen={setOpenId} />
+        <TodayStrip todayKey={todayKey} day={startDay} next={next} now={now} completed={completed} lang={lang} profile={profile} onOpen={setOpenId} />
 
         <div className="events__body">
           <section className="kcal" aria-labelledby="kcal-title">
@@ -137,8 +139,10 @@ export function EventsView({ active }: { active: boolean }) {
           </section>
         </div>
       </div>
-      <EventSheet id={active ? openId : null} onClose={() => setOpenId(null)} />
     </div>
+      {active && card && <DayCard day={day} todayKey={todayKey} now={now} completed={completed} lang={lang} profile={profile} onOpen={setOpenId} covered={openId !== null} onClose={() => setCard(false)} />}
+      <EventSheet id={active ? openId : null} onClose={() => setOpenId(null)} />
+    </>
   )
 }
 
@@ -152,39 +156,96 @@ function Chip({ item, day, now, completed, lang, profile, onOpen, label }: ChipP
   return (
     <li>
       <button type="button" className={cls} onClick={() => onOpen(item.id)} aria-haspopup="dialog">
-        <span className="gchip__title">{label ?? v.title}</span>
-        <span className="gchip__time">
-          {timeOnDay(item, day, lang)}
-          {!item.online && ` · ${placeLabel(item, lang, profile)}`}
+        {/* a checklist box: ticked once the mission is done */}
+        <span className="gchip__box" aria-hidden="true">
+          {status === 'completed' && <Icon name="check" size={14} />}
+        </span>
+        <span className="gchip__text">
+          <span className="gchip__title">{label ?? v.title}</span>
+          <span className="gchip__time">
+            {timeOnDay(item, day, lang)}
+            {!item.online && ` · ${placeLabel(item, lang, profile)}`}
+          </span>
         </span>
         {status === 'urgent' && <span className="gchip__flag">{closingText(item.station, now, lang) ?? t(lang, 'stUrgent')}</span>}
-        {status === 'completed' && <Icon name="check" size={14} />}
+        {status === 'completed' && <span className="sr-only">{t(lang, 'stateDone')}</span>}
+        <span className="gchip__go">
+          <span aria-hidden="true">{t(lang, 'details')}</span>
+          <Icon name="arrowNext" size={16} />
+        </span>
       </button>
     </li>
   )
 }
 
-/** Top of the page: only today's steps, as thin chips. */
-function TodayStrip(p: { todayKey: string; day: string; onToday: () => void; next: CalItem | null; now: number; completed: string[]; lang: Lang; profile: Profile; onOpen: (id: string) => void }) {
+type DayProps = { day: string; todayKey: string; now: number; completed: string[]; lang: Lang; profile: Profile; onOpen: (id: string) => void }
+
+const dayItems = (day: string, completed: string[]) =>
+  itemsOnDay(day).sort((a, b) => Number(completed.includes(a.id)) - Number(completed.includes(b.id)) || a.end - b.end)
+
+/** A day's missions as a checklist: how many are ticked, and a row to open each one. */
+function Checklist({ items, day, now, completed, lang, profile, onOpen }: Omit<DayProps, 'todayKey'> & { items: CalItem[] }) {
+  return (
+    <>
+      <p className="gcheck__head">
+        <b>{t(lang, 'checklist', { n: items.filter((i) => completed.includes(i.id)).length, total: items.length })}</b>
+        <span>{t(lang, 'checklistHint')}</span>
+      </p>
+      <ul className="gchips">
+        {items.map((i) => (
+          <Chip key={i.id} item={i} day={day} now={now} completed={completed} lang={lang} profile={profile} onOpen={onOpen} />
+        ))}
+      </ul>
+    </>
+  )
+}
+
+/** Floating card for the day tapped in the calendar, so the tap visibly does something. */
+function DayCard(p: DayProps & { covered: boolean; onClose: () => void }) {
+  const { day, lang, covered, onClose } = p
+  const items = dayItems(day, p.completed)
+  const head = useRef<HTMLHeadingElement>(null)
+  useEffect(() => head.current?.focus({ preventScroll: true }), [day])
+  useEffect(() => {
+    // a mission's details open on top of this card and take Escape first
+    if (covered) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [covered, onClose])
+  return (
+    <div className="esheet-scrim" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <section className="esheet" role="dialog" aria-modal="true" aria-labelledby="daycard-title">
+        <div className="esheet__grab" aria-hidden="true" />
+        <header className="esheet__head">
+          <p className="esheet__eyebrow">{day === p.todayKey ? t(lang, 'today') : t(lang, 'selectedDay')}</p>
+          <button type="button" className="ehead__btn" onClick={onClose} aria-label={t(lang, 'close')}>
+            <Icon name="close" />
+          </button>
+        </header>
+        <div className="esheet__body">
+          <h2 id="daycard-title" ref={head} tabIndex={-1} className="esheet__title">
+            {fmtWeekday(day, lang)} <small>{fmtShortDay(noon(day), lang)}</small>
+          </h2>
+          {items.length ? <Checklist {...p} items={items} /> : <p className="gtoday__none">{t(lang, 'nothingThisDay')}</p>}
+        </div>
+      </section>
+    </div>
+  )
+}
+
+/** Top of the page: only today's missions, as a checklist. */
+function TodayStrip(p: DayProps & { next: CalItem | null }) {
   const { day, todayKey, lang } = p
   const isToday = day === todayKey
-  const items = itemsOnDay(day).sort((a, b) => Number(p.completed.includes(a.id)) - Number(p.completed.includes(b.id)) || a.end - b.end)
+  const items = dayItems(day, p.completed)
   return (
     <section className="gtoday" aria-labelledby="gtoday-title">
       <h2 id="gtoday-title" className="gtoday__head">
         {isToday ? t(lang, 'today') : fmtWeekday(day, lang)} <span>{fmtShortDay(noon(day), lang)}</span>
-        {!isToday && (
-          <button type="button" className="elink gtoday__back" onClick={p.onToday}>
-            {t(lang, 'backToToday')}
-          </button>
-        )}
       </h2>
       {items.length ? (
-        <ul className="gchips">
-          {items.map((i) => (
-            <Chip key={i.id} item={i} day={day} now={p.now} completed={p.completed} lang={lang} profile={p.profile} onOpen={p.onOpen} />
-          ))}
-        </ul>
+        <Checklist {...p} items={items} />
       ) : (
         <p className="gtoday__none">
           {isToday ? t(lang, 'nothingToday') : t(lang, 'nothingThisDay')}
@@ -260,6 +321,9 @@ function markText(m: DayMark, title: string, lang: Lang): string {
   return title
 }
 
+/** chips shown in one day square before the rest fold into "+n" */
+const DAY_CHIPS = 3
+
 /** Sunday–Saturday week rows like the KFUPM academic calendar. */
 function CalendarGrid({ day, todayKey, now, completed, lang, gender, onPick }: GridProps) {
   const head = WEEKS[0]
@@ -308,9 +372,7 @@ function DayCell(p: { d: string; first: boolean; selected: boolean; today: boole
   const stage = inRange ? stageOfDay(d) : null
   const ceremony = d === CEREMONY_DAY
   const lead = marks[0]
-  const leadTitle = lead ? viewStation(lead.item.station, lang, p.gender).title : ''
   const allDone = stage ? itemsOnDay(d).every((i) => p.completed.includes(i.id)) : false
-  const urgent = marks.some((m) => m.type !== 'opens' && eventStatus(m.item, p.now, p.completed) === 'urgent')
   const showMonth = p.first || d.endsWith('-01')
 
   const cls = [
@@ -320,7 +382,6 @@ function DayCell(p: { d: string; first: boolean; selected: boolean; today: boole
     stage && 'is-open',
     lead && `has-mark has-${lead.item.kind}`,
     ceremony && 'is-ceremony',
-    urgent && 'is-urgent',
     allDone && 'is-done',
     p.selected && 'is-sel',
     p.today && 'is-today',
@@ -333,16 +394,21 @@ function DayCell(p: { d: string; first: boolean; selected: boolean; today: boole
 
   return (
     <button type="button" className={cls} disabled={!inRange} aria-pressed={p.selected} aria-label={label} onClick={() => p.onPick(d)}>
-      <span className="kcal__num">{dayNum(d)}</span>
-      {lead && (
-        <span className="kcal__lbl">
-          {markText(lead, leadTitle, lang)}
-          {marks.length > 1 && <span className="kcal__more"> {t(lang, 'moreMarks', { n: marks.length - 1 })}</span>}
+      <span className="kcal__head">
+        <span className="kcal__num">{dayNum(d)}</span>
+        {showMonth && <span className="kcal__month">{fmtMonthShort(d, lang)}</span>}
+        <span className="kcal__hijri">{hijriDay(d, lang)}</span>
+      </span>
+      {/* the day's missions as small task chips, like a phone calendar */}
+      {marks.slice(0, DAY_CHIPS).map((m) => (
+        <span
+          key={`${m.item.id}:${m.type}`}
+          className={`kchip kchip--${m.type === 'closes' ? 'closes' : m.item.kind}${p.completed.includes(m.item.id) ? ' is-done' : ''}`}
+        >
+          {viewStation(m.item.station, lang, p.gender).title}
         </span>
-      )}
-      {stage && <StageIcon id={stage.id} className="kcal__wm" size={48} />}
-      {showMonth && <span className="kcal__month">{fmtMonthShort(d, lang)}</span>}
-      <span className="kcal__hijri">{hijriDay(d, lang)}</span>
+      ))}
+      {marks.length > DAY_CHIPS && <span className="kcal__more">{t(lang, 'moreMarks', { n: marks.length - DAY_CHIPS })}</span>}
     </button>
   )
 }
@@ -350,18 +416,16 @@ function DayCell(p: { d: string; first: boolean; selected: boolean; today: boole
 function Legend({ lang }: { lang: Lang }) {
   const items: [string, Parameters<typeof t>[1]][] = [
     ['task', 'lgTask'],
+    ['closes', 'lgCloses'],
     ['event', 'lgEvent'],
     ['ceremony', 'lgCeremony'],
-    ['open', 'lgOpen'],
     ['weekend', 'lgWeekend'],
   ]
   return (
     <ul className="kcal__legend">
       {items.map(([k, key]) => (
         <li key={k}>
-          <span className={`kcal__sw kcal__sw--${k}`} aria-hidden="true">
-            {k === 'open' && <StageIcon id="gown-pickup" size={14} />}
-          </span>
+          <span className={`kcal__sw kcal__sw--${k}`} aria-hidden="true" />
           {t(lang, key)}
         </li>
       ))}
