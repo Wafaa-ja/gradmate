@@ -129,6 +129,9 @@ function Landmarks() {
       { p: [48.1, 9, 54.8], ar: 'البوابة 3 — الشرقية', en: 'Gate 3 — East' },
       { p: [-48, 9, 54.8], ar: 'البوابة 4 — الجنوبية', en: 'Gate 4 — South' },
       { p: [-53, 13, 0], ar: 'المنصة', en: 'Stage' },
+      // behind the stage screen, one on each side
+      { p: [-78, 8, -12], ar: '', en: 'stage-restroom', amenities: ['restroom'] },
+      { p: [-78, 8, 12], ar: '', en: 'stage-prayer', amenities: ['prayer'] },
       ...LOTS.map((l) => ({ p: [l.x, 3, l.z], ar: l.label.ar, en: l.label.en })),
       ...BUILDINGS.map((b) => ({ p: [b.x, b.h + 4, b.z], ar: b.label.ar, en: b.label.en, amenities: AMENITIES[b.id] })),
     ],
@@ -140,7 +143,7 @@ function Landmarks() {
         const { amenities } = l
         return (
           <div key={l.en} className="anchor anchor--label" ref={anchorRef(`lb:${l.en}`, l.p[0], l.p[1], l.p[2], amenities && AMENITY_NEAR)} aria-hidden={!amenities}>
-            <div className="map-label">{lang === 'ar' ? l.ar : l.en}</div>
+            {l.ar && <div className="map-label">{lang === 'ar' ? l.ar : l.en}</div>}
             {amenities && (
               <div className="amenities">
                 {amenities.map((a) => (
