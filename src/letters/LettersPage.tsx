@@ -6,7 +6,6 @@ import type { Graduate } from '../data/types'
 import { GRADUATES, findGraduateByStudentId, graduateOf } from '../logic/stations'
 import {
   LETTER_MAX,
-  LETTER_STYLES,
   NAME_MAX,
   cleanSenderId,
   getSender,
@@ -22,7 +21,6 @@ import { LetterCard } from './LetterCard'
 
 type Step = 'signin' | 'find' | 'write' | 'preview' | 'done'
 
-const STYLE_KEYS: Record<LetterStyle, Key> = { turquoise: 'plStyleTurquoise', beige: 'plStyleBeige', green: 'plStyleGreen', night: 'plStyleNight' }
 const ERROR_KEYS: Record<SendError, Key> = {
   noSender: 'plErrId',
   noName: 'plErrName',
@@ -60,7 +58,8 @@ function LettersFlow() {
   const [query, setQuery] = useState('')
   const [to, setTo] = useState<Graduate | null>(null)
   const [text, setText] = useState('')
-  const [style, setStyle] = useState<LetterStyle>('turquoise')
+  // one card style for every letter (the style picker was removed)
+  const style: LetterStyle = 'turquoise'
   const [name, setName] = useState(sender?.name ?? '')
   const [error, setError] = useState<{ key: Key; seconds?: number } | null>(null)
   const head = useRef<HTMLHeadingElement>(null)
@@ -143,7 +142,12 @@ function LettersFlow() {
       <div className="pl__wrap">
         <header className="pl__head">
           <div>
-            <p className="eyebrow">{t(lang, 'plTitle')}</p>
+            <p className="eyebrow pl__brand">
+              <span className="pl__mark" aria-hidden="true">
+                <Icon name="mail" size={18} />
+              </span>
+              {t(lang, 'plTitle')}
+            </p>
             <h2 id="pl-title" ref={head} tabIndex={-1}>
               {t(lang, title[step])}
             </h2>
@@ -254,17 +258,6 @@ function LettersFlow() {
                 {text.length}/{LETTER_MAX}
               </bdi>
             </p>
-            <fieldset className="field">
-              <legend>{t(lang, 'plStyle')}</legend>
-              <div className="pl__styles">
-                {LETTER_STYLES.map((s) => (
-                  <label key={s} className={`pl__swatch plcard--${s}${style === s ? ' is-on' : ''}`}>
-                    <input type="radio" name="pl-style" checked={style === s} onChange={() => setStyle(s)} />
-                    {t(lang, STYLE_KEYS[s])}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
             <label className="field">
               <span>{t(lang, 'plSenderName')}</span>
               <input value={name} maxLength={NAME_MAX} autoComplete="name" onChange={(e) => setName(e.target.value)} />
