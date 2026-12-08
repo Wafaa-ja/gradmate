@@ -17,7 +17,6 @@ const LockerScene = lazy(() => import('./LockerScene').then((m) => ({ default: m
 const ITEMS = [
   { id: 'gown', key: 'itemGown', station: 'gown-pickup' },
   { id: 'invitations', key: 'itemInvitations', station: 'invitations' },
-  { id: 'certificate', key: 'itemCertificate', station: 'ceremony' },
 ] as const
 
 /**
