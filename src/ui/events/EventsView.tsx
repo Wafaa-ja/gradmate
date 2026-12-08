@@ -9,7 +9,6 @@ import {
   eventStatus,
   itemsOnDay,
   marksOnDay,
-  nextTask,
   riyadhDay,
   stageOfDay,
   weekday,
@@ -59,8 +58,6 @@ export function EventsView({ active }: { active: boolean }) {
     setCard(false)
   }, [startDay])
 
-  const next = nextTask(now, completed)
-
   const pickDay = (d: string) => {
     setDay(d)
     setCard(true)
@@ -71,8 +68,6 @@ export function EventsView({ active }: { active: boolean }) {
     <div className="events" hidden={!active} aria-hidden={!active}>
       <AppHeader />
       <div className="events__wrap">
-
-        <TodayStrip todayKey={todayKey} day={startDay} next={next} now={now} completed={completed} lang={lang} profile={profile} onOpen={setOpenId} />
 
         <div className="events__body">
           <section className="kcal" aria-labelledby="kcal-title">
@@ -193,35 +188,6 @@ function DayCard(p: DayProps & { covered: boolean; onClose: () => void }) {
         </div>
       </section>
     </div>
-  )
-}
-
-/** Top of the page: only today's missions, as a checklist. */
-function TodayStrip(p: DayProps & { next: CalItem | null }) {
-  const { day, todayKey, lang } = p
-  const isToday = day === todayKey
-  const items = dayItems(day, p.completed)
-  return (
-    <section className="gtoday" aria-labelledby="gtoday-title">
-      <h2 id="gtoday-title" className="gtoday__head">
-        {isToday ? t(lang, 'today') : fmtWeekday(day, lang)} <span>{fmtShortDay(noon(day), lang)}</span>
-      </h2>
-      {items.length ? (
-        <Checklist {...p} items={items} />
-      ) : (
-        <p className="gtoday__none">
-          {isToday ? t(lang, 'nothingToday') : t(lang, 'nothingThisDay')}
-          {isToday && p.next && (
-            <>
-              {' · '}
-              <button type="button" className="elink" onClick={() => p.onOpen(p.next!.id)}>
-                {t(lang, 'nextUp', { title: viewStation(p.next.station, lang, p.profile.gender).title, date: fmtShortDay(p.next.start, lang) })}
-              </button>
-            </>
-          )}
-        </p>
-      )}
-    </section>
   )
 }
 
