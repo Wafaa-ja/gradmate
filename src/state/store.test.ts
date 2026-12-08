@@ -66,7 +66,7 @@ describe('destinations', () => {
     expect(resolveDestination('gown-pickup', female)!.dest.id).toBe('b68')
     expect(resolveDestination('seating', male)!.node).toBe('seat:zone_male__business')
     expect(resolveDestination('seating', female)!.node).toBe('seat:zone_female_undergraduate__business')
-    expect(resolveDestination('ceremony', male)!.dest.id).toBe('stage') // the ceremony replaced the certificate station
+    expect(resolveDestination('ceremony', male)!.dest.id).toBe('procession') // the ceremony replaced the certificate station
     expect(STATIONS.map((s) => s.order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])
   })
 })

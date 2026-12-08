@@ -66,7 +66,7 @@ describe('ceremony day', () => {
       expect(dayPlan(p, null).steps.map((s) => s.id)).toEqual(['pickup', 'bus', 'enter', 'seat', 'procession', 'exit'])
     }
     const nodes = dayPlan(base, null).steps.flatMap((s) => s.legs.flatMap((l) => (l.kind === 'walk' ? [l.to, ...(l.via ?? [])] : [])))
-    expect(nodes.some((n) => n.startsWith('stage_foot') || n === 'stage_top')).toBe(false)
+    expect(nodes.some((n) => NODES[n].x < -43.5 && Math.abs(NODES[n].z) < 20)).toBe(false) // never up on the stage
   })
 
   it('every walking leg of every persona is reachable, and all leave by the procession exit gate', () => {

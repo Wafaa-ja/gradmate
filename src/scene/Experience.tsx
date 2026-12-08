@@ -17,6 +17,7 @@ import { CameraRig } from './CameraRig'
 import { MarkerLayer } from './Markers'
 import { AnchorProjector } from './anchors'
 import { RouteLine } from './RouteLine'
+import { ProcessionArrows } from './ProcessionArrows'
 import { DayRoutes } from './DayRoutes'
 
 /** Starting guess for "auto" quality: phones and low-core devices start light. */
@@ -87,6 +88,7 @@ export function Experience() {
       {/* order matters: Character advances the walker before CameraRig reads it */}
       <Character />
       <CameraRig />
+      <ProcessionArrows />
       <RouteLine />
       <AnchorProjector />
     </Canvas>

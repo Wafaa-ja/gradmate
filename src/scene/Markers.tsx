@@ -33,10 +33,11 @@ export function MarkerLayer() {
     for (const s of STATIONS) {
       const r = resolveDestination(s.id, profile)
       if (!r) continue
-      const n = NODES[r.node]
+      const at = r.dest.markerNode ?? r.node
+      const n = NODES[at]
       // stations sharing a node stack upwards instead of overlapping
-      const k = seen.get(r.node) ?? 0
-      seen.set(r.node, k + 1)
+      const k = seen.get(at) ?? 0
+      seen.set(at, k + 1)
       out.push({
         id: s.id,
         order: s.order,
@@ -87,7 +88,29 @@ export function MarkerLayer() {
         )
       })}
       <Landmarks />
+      <ProcessionLabels />
     </div>
+  )
+}
+
+/** metres from the camera within which the procession labels appear */
+const ROUTE_NEAR = 430
+
+/** The three names on the official procession route image, shown once the stadium fills the view. */
+function ProcessionLabels() {
+  const lang = useStore((s) => s.settings.lang)
+  return (
+    <>
+      {[
+        { id: 'start', node: 'pr_start', y: 15, key: 'routeStart' as const },
+        { id: 'gate', node: 'pgate', y: 15, key: 'routeGate' as const },
+        { id: 'exit', node: 'pexit', y: 5, key: 'routeExit' as const },
+      ].map((l) => (
+        <div key={l.id} className="anchor anchor--label anchor--route" ref={anchorRef(`pr:${l.id}`, NODES[l.node].x, l.y, NODES[l.node].z, ROUTE_NEAR)}>
+          <div className="map-label map-label--route">{t(lang, l.key)}</div>
+        </div>
+      ))}
+    </>
   )
 }
 

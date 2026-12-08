@@ -4,17 +4,50 @@ A mobile-first 3D campus journey for KFUPM graduates (Batch 57 hackathon data). 
 across a schematic campus and into the stadium, station by station, from gown pickup to the stage
 and the exit. Arabic (RTL) is the default; English (LTR) is one tap away.
 
+## What is in the app
+
+- **Calendar:** every mission with its opening and closing dates, a warning when one is about to close,
+  and an "add to my phone calendar" file. A mission cannot be marked done before it opens.
+- **Map:** walk to each place on a 3D campus, with restroom and prayer icons on Building 60.
+- **Ceremony day:** a six-step run-through from the bus stop to the seat, the procession and the exit.
+- **Closet:** collected items, two guest invitations, and "Petroleum Letters" that stay sealed until
+  ceremony day.
+- **Share my seat:** a link that shows family the seat and their gate, with no sign-in.
+- **Offline:** the built app is saved on the phone at the first visit.
+- **First-visit tour**, replayable from the menu.
+
+## Stack
+
+Vite + React + TypeScript as a static single-page app, react-three-fiber for the 3D scenes, Zustand
+for state, and Vitest for tests. There is no server: it can be hosted on any static host.
+
+## Prototype scope
+
+These are mock or local in this version, and need a backend for real use:
+
+| Part | Now | For production |
+|---|---|---|
+| Sign-in | Any sample student ID, no password | University single sign-on |
+| Graduate records | Sample file shipped with the app | Server API, each graduate sees only their own |
+| Progress and guests | Saved on this device only | Stored per account |
+| "Done" | Marked by the graduate | Confirmed by the university's systems |
+| Petroleum Letters | Stored in the browser: sender and graduate must use the same one | Shared database |
+| Invitations | The graduate sends a WhatsApp message themselves | Official issue by the university |
+| Reminders | In-app warnings and a calendar file | Messages sent by a server |
+
 ## Run
 
 ```bash
 npm install
 npm run dev        # http://localhost:5173 (exposed on the LAN for phone testing)
-npm test           # 26 unit tests: routing, motion, saves, today-station, destinations
+npm test           # unit tests: routing, motion, saves, dates, the ceremony day, letters, seat links
 npm run build      # typecheck + production build in dist/
 npm run preview    # serve dist/
 ```
 
-Node 20+ is required. On this machine Node lives in `/opt/anaconda3/envs/media/bin`.
+Node 20+ is required. Offline mode works only in the built app (`npm run build`, then
+`npm run preview` or any HTTPS host), not on the dev server. After a new build, close the app fully
+and reopen it to get the update.
 Add `?nogl` to the URL to force the no-3D (list-only) fallback.
 The first screen is the landing page: sign in with any `student_id` from `src/data/graduates.json` (e.g. `s202077581`) or create an account with the onboarding questions. The landing background is `public/img/landing-ceremony.webp` (JPEG fallback beside it), a render of the ceremony; after sign-in it covers the map until the 3D scene has drawn, then fades into it.
 
@@ -65,7 +98,7 @@ Interaction rules:
 A movie-style 3D scene (`src/locker/`): one open blue school locker (#57) in a sunlit hallway, with the camera dollying in as the door swings open. Items the graduate collects appear inside:
 - **Gown:** marking *gown pickup* done hangs the bisht (male: black with copper shoulders and gold trim, plus a folded ghutra and igal on the shelf) or the gown with the college sash (female, plus the mortarboard). Until then the hanger is empty and the gown is a faint outline.
 - **Certificate:** the rolled diploma appears on the shelf.
-- **Invitations:** on invitations day (or from the Invitations station), the envelopes in the door basket open. There are two, plus a third for attending the rehearsal. Tapping one opens a letter form: guest name, mobile number (Saudi or international, checked), relationship, guest type (which sets the stadium gate from the data), the under-8 rule, and a personal note, with a live message preview. **Send via WhatsApp** seals the envelope in 3D (name written on it, gold wax seal) and opens WhatsApp with the message ready for the graduate to send. Nothing is sent automatically. Drafts are saved too.
+- **Invitations:** on invitations day (or from the Invitations station), the envelopes in the door basket open. There are two, one guest each. Tapping one opens a letter form: guest name, mobile number (Saudi or international, checked), relationship, guest type (which sets the stadium gate from the data), the under-8 rule, and a personal note, with a live message preview. **Send via WhatsApp** seals the envelope in 3D (name written on it, gold wax seal) and opens WhatsApp with the message ready for the graduate to send. Nothing is sent automatically. Drafts are saved too.
 
 Completing a station that gives an item plays the celebration, then cuts to the locker as the item drops in. Every 3D action has a DOM button, so it works by keyboard and screen reader. Reduced motion skips the dolly, door swing, grain and drops. The map pauses while the locker is open. Guests are saved locally and validated on load.
 
@@ -119,7 +152,7 @@ Everything you may need to correct is in `src/data/campus.ts`:
 
 ## What was tested
 
-Automated (`npm test`, 70 passing):
+Automated (`npm test`, 75 passing; logic only, no screen tests):
 - Graph connectivity in both directions, one-way exits, and every GLB seat zone mapped to a node.
 - No edge crosses a building or the rim without a portal.
 - Rerouting from mid-edge, procession order and unreachable goals.
@@ -141,16 +174,13 @@ Manual, in the Claude desktop browser pane, at desktop size, 375×812 portrait a
 - `?nogl` list-only fallback.
 - No console errors on load or while walking.
 
-**Performance (honest):** the browser pane renders at about 30 fps in both Auto and Light quality. The identical figures show this is the pane's own refresh cap, so it says nothing about real phones. **No physical phone was tested.** The scene is built to be cheap:
-- 1,832-triangle stadium GLB.
-- One instanced draw call for ~3,400 chairs; palms, fins and road markings are instanced too.
-- One shadow-casting light with its frustum following the graduate.
-- DPR capped at 2 (1.25 in Light quality).
-- Auto quality drops to Light on low-core devices or when `PerformanceMonitor` sees sustained frame drops.
+**Performance (honest):** measured on the built app on a laptop, in a desktop browser at phone size.
+**No physical phone was tested.**
+- About 0.7 MB for the first screen, about 3.7 MB after sign-in, 5.6 MB saved for offline use.
+- Map: about 57 draw calls and 350,000 triangles per frame, 60 fps on the laptop. The calendar draws no 3D.
+- DPR is capped at 2 (1.25 in Light quality), and Auto quality drops to Light on weaker devices.
 
 ## Limitations
-
-- **Framework:** the official brief asks for Next.js or Django; this build uses Vite + React (a static single-page app). All of the 3D and UI code is plain React, so it could later be moved into a Next.js client component with little change.
 
 - **Map accuracy:** the campus outside the stadium is schematic.
   - B54, B60 and parkings 54/59/60 follow the "not to scale" gates map.

@@ -65,13 +65,13 @@ export const GENDER_GATE = {
   female: { outside: 'ex_f_out', inside: ['ex_f', 'fx2', 'fx1', 'e_21'] },
 } as const
 
-/** The procession route without the stage: east lane north, north lane west, down the west lane. */
+/** The first half of the procession: east lane north, north lane west, down to the stage front. */
 export const PROCESSION_LAP = PROCESSION_SEQUENCE.slice(0, PROCESSION_SEQUENCE.indexOf('stage_front') + 1)
 /**
  * After the stage front, everyone continues down the west lane, east along the south lane, and
  * curves out through the exit gate at the south-east (procession route image: بوابة الخروج).
  */
-export const WAY_OUT = ['stage_front', 'sw', 's_mid', 'sp_s', 'g3_lane', 'se', 'px1', 'pexit', 'pexit_out']
+export const WAY_OUT = PROCESSION_SEQUENCE.slice(PROCESSION_SEQUENCE.indexOf('stage_front'))
 const EXIT_LABEL: Label = { ar: 'بوابة الخروج', en: 'exit gate' }
 
 const GATE_LABEL: Record<'male' | 'female', Label> = {

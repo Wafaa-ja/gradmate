@@ -5,7 +5,7 @@
  *   x = east (metres), z = SOUTH (metres), y = up. North is −z. Origin = stadium centre.
  *
  * Sources and honesty rules
- * - Everything INSIDE the stadium (lanes, aisles, gates, exits, stage, zones) is taken from the
+ * - Everything INSIDE the stadium (lanes, aisles, gates, exits, zones) is taken from the
  *   GLB node positions, which the team built from the official seating plan V5, the procession
  *   route image and the stadium gates map. See reference/ for the images.
  * - Outside the stadium, B54, B60 and parkings 54/59/60 follow the relative layout of the
@@ -62,9 +62,7 @@ const nodeList: NavNode[] = [
   { id: 's_mid', x: 0, z: 34.5 },
   { id: 'sw', x: -43.5, z: 34.5 },
   { id: 'w_30', x: -43.5, z: 30 },
-  { id: 'stage_front', x: -43.5, z: 0 },
-  { id: 'stage_foot', x: -45.4, z: 0 }, // foot of web_stage_steps
-  { id: 'stage_top', x: -50.6, z: 0, y: 1.3 }, // on the stage deck, centre
+  { id: 'stage_front', x: -43.5, z: 0 }, // west lane, passing in front of the stage (nobody goes up)
   // Procession start (anchor_route_start) and the curve onto the east lane
   { id: 'pr_start', x: 43, z: 26, y: F },
   { id: 'pr_curve', x: 51.5, z: 23.5 },
@@ -209,8 +207,6 @@ const oneway = (...ids: string[]): Edge[] => ids.slice(1).map((id, i) => [ids[i]
 export const EDGES: Edge[] = [
   // procession lanes (closed loop around the seating)
   ...chain('nw', 'pgate', 'sp_n', 'ne', 'e_mid', 'e_18', 'e_21', 'se', 'g3_lane', 'sp_s', 's_mid', 'sw', 'w_30', 'stage_front', 'nw'),
-  ['stage_front', 'stage_foot'],
-  ['stage_foot', 'stage_top'],
   ...chain('pr_start', 'pr_curve', 'e_18'),
   ['pr_start', 'sp_26'],
   // seating spine
@@ -251,8 +247,12 @@ export const EDGES: Edge[] = [
 
 export const NODES: Record<string, NavNode> = Object.fromEntries(nodeList.map((n) => [n.id, n]))
 
-/** Scripted procession (station 10): from the procession start, anticlockwise to the stage. */
-export const PROCESSION_SEQUENCE = ['pr_start', 'pr_curve', 'e_18', 'e_mid', 'ne', 'sp_n', 'pgate', 'nw', 'stage_front', 'stage_foot', 'stage_top']
+/**
+ * Scripted procession (station 10), from the official procession route image: from the start point,
+ * north up the east lane, west through the procession gate, south past the front of the stage,
+ * east along the south lane and out through the exit gate. The stage is never climbed.
+ */
+export const PROCESSION_SEQUENCE = ['pr_start', 'pr_curve', 'e_18', 'e_mid', 'ne', 'sp_n', 'pgate', 'nw', 'stage_front', 'sw', 's_mid', 'sp_s', 'g3_lane', 'se', 'px1', 'pexit', 'pexit_out']
 
 export const START_NODE = 'start'
 
@@ -266,6 +266,8 @@ export interface Destination {
   kind: DestKind
   /** True when the position is NOT from a supplied map. */
   approx: boolean
+  /** Where the station marker stands, when that is not where the walk ends. */
+  markerNode?: string
   /** True when the building interior is not modelled: the graduate stops at the entrance. */
   stopAtEntrance?: boolean
   source: string
@@ -282,7 +284,7 @@ export const DESTINATIONS: Record<string, Destination> = {
   ),
   gate3: { id: 'gate3', node: 'g3_out', kind: 'gate', approx: false, label: { ar: 'البوابة الشرقية (3)', en: 'East Gate (3)' }, source: 'Stadium gates map + GLB gate_3' },
   prStart: { id: 'prStart', node: 'pr_start', kind: 'stadium', approx: false, label: { ar: 'نقطة بداية المسيرة', en: 'Procession start' }, source: 'Procession route image + GLB anchor_route_start' },
-  stage: { id: 'stage', node: 'stage_top', kind: 'stadium', approx: false, label: { ar: 'المنصة', en: 'Stage' }, source: 'Seating plan V5 + GLB web_stage_deck' },
+  procession: { id: 'procession', node: 'pexit_out', markerNode: 's_mid', kind: 'stadium', approx: false, label: { ar: 'مسار المسيرة', en: 'Procession route' }, source: 'Procession route image' },
   exitMale: { id: 'exitMale', node: 'ex_m_out', kind: 'exit', approx: false, label: { ar: 'مخرج الخريجين', en: 'Male graduates exit' }, source: 'Stadium gates map + GLB exit_male' },
   exitFemale: { id: 'exitFemale', node: 'ex_f_out', kind: 'exit', approx: false, label: { ar: 'مخرج الخريجات', en: 'Female graduates exit' }, source: 'Stadium gates map + GLB exit_female' },
   processionExit: { id: 'processionExit', node: 'pexit_out', kind: 'exit', approx: false, label: { ar: 'بوابة الخروج', en: 'Exit gate' }, source: 'Procession route image (بوابة الخروج) + GLB procession exit' },
@@ -307,7 +309,7 @@ export const STATION_DESTINATION: Record<string, { male: DestPick; female: DestP
   buses: { male: { resident: 'bus303', commuter: 'stop_g64' }, female: { resident: 'stop_900', commuter: 'stop_school' } },
   gate: { male: 'gate3', female: 'gate3' },
   seating: { male: 'seat', female: 'seat' },
-  ceremony: { male: 'stage', female: 'stage' },
+  ceremony: { male: 'procession', female: 'procession' },
   // everyone leaves the procession through the south-east exit gate (procession route image)
   after: { male: 'processionExit', female: 'processionExit' },
 }

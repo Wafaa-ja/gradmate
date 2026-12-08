@@ -534,6 +534,14 @@ button.chip {
   top: 0;
   will-change: transform;
 }
+.anchor--route:not(.is-near) {
+  display: none;
+}
+.map-label.map-label--route {
+  background: #5b2a86;
+  color: #fff;
+  font-weight: 700;
+}
 .anchor--label {
   z-index: 0 !important;
 }
@@ -2795,51 +2803,104 @@ button.chip {
   pointer-events: none;
 }
 
-/* first-visit tour: a small card just above the dock, pointing at one tab at a time */
-.tour {
+/* first-visit tour: dims the app, cuts a spotlight around one real control, and puts a card beside it.
+   It lives in <body>, outside .app, so screens that make the app inert never lock it. */
+.coach {
   position: fixed;
-  z-index: 60;
+  inset: 0;
+  z-index: 80;
+  /* swallow taps: the tour moves the app itself, so a stray tap cannot open a sheet behind it */
+  pointer-events: auto;
+}
+.coach--dim {
+  background: rgba(8, 30, 32, 0.45);
+}
+.coach__hole {
+  position: fixed;
+  border-radius: 16px;
+  box-shadow:
+    0 0 0 3px var(--yellow),
+    0 0 0 9999px rgba(8, 30, 32, 0.58);
+  transition:
+    left 0.35s ease,
+    top 0.35s ease,
+    width 0.35s ease,
+    height 0.35s ease;
+  pointer-events: none;
+}
+.coach__card {
+  position: fixed;
   inset-inline: 12px;
-  bottom: calc(var(--dock, 72px) + 8px);
-  max-width: 340px;
+  max-width: 360px;
   margin-inline: auto;
-  padding: 10px 12px;
+  padding: 12px 14px;
   border-radius: 16px;
   background: var(--surface);
+  color: var(--ink);
   border: 2px solid var(--yellow);
-  box-shadow: 0 10px 28px rgba(12, 46, 49, 0.28);
+  box-shadow: 0 12px 32px rgba(12, 46, 49, 0.35);
+  animation: coach-in 0.25s ease both;
 }
-.tour h2 {
+.coach__card--free {
+  top: 50%;
+  transform: translateY(-50%);
+  animation: none;
+}
+.coach--still .coach__hole {
+  transition: none;
+}
+.coach--still .coach__card {
+  animation: none;
+}
+@keyframes coach-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+.coach__dots {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.coach__dots span {
+  width: 14px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(12, 46, 49, 0.15);
+}
+.coach__dots .is-done {
+  background: rgba(12, 46, 49, 0.4);
+}
+.coach__dots .is-on {
+  width: 22px;
+  background: var(--yellow);
+}
+.coach__card h2 {
   margin: 0;
-  font-size: 14px;
+  font-size: 15px;
 }
-.tour p {
-  margin: 2px 0 8px;
-  font-size: 12.5px;
-  line-height: 1.45;
+.coach__card h2:focus {
+  outline: none;
 }
-.tour__foot {
+.coach__card p {
+  margin: 4px 0 10px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.coach__foot {
   display: flex;
   align-items: center;
   gap: 6px;
 }
-.tour__foot small {
+.coach__foot small {
   margin-inline-end: auto;
+  opacity: 0.7;
 }
-.tour__foot .btn {
-  min-height: 34px;
+.coach__foot .btn {
+  min-height: 36px;
   padding: 0 12px;
   font-size: 13px;
-}
-/* the map's own bottom cards step aside instead of being half covered */
-.app:has(.tour) .hud-bottom {
-  visibility: hidden;
-}
-.app:has(.tour[data-step='0']) .tabbar__btn:nth-child(1),
-.app:has(.tour[data-step='1']) .tabbar__btn:nth-child(2),
-.app:has(.tour[data-step='2']) .tabbar__btn:nth-child(3) {
-  outline: 3px solid var(--yellow);
-  outline-offset: -3px;
 }
 
 /* the page a family opens from a seat link */
