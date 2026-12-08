@@ -477,6 +477,21 @@
 .kcal__day.has-month .kcal__hijri {
   display: none;
 }
+.kcal__wm {
+  position: absolute;
+  top: 55%;
+  left: 50%;
+  width: 62%;
+  height: auto;
+  max-width: 40px;
+  transform: translate(-50%, -50%);
+  color: var(--e-accent);
+  opacity: 0.16;
+  pointer-events: none;
+}
+.kcal__day.is-done .kcal__wm {
+  opacity: 0.08;
+}
 .kchip {
   flex: none;
   display: block;

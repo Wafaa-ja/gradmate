@@ -25,6 +25,7 @@ import { Icon } from '../Icon'
 import { placeLabel } from './EventCard'
 import { closingText } from '../MissionDeadline'
 import { EventSheet } from './EventSheet'
+import { StageIcon } from './StageIcon'
 import { dayNum, fmtMonth, timeOnDay, fmtLongDate, fmtMonthShort, fmtShortDay, fmtWeekday, fmtWeekdayNarrow, hijriDay, hijriRange, weekRange } from './format'
 
 const noon = (d: string) => Date.parse(`${d}T12:00:00+03:00`)
@@ -399,6 +400,8 @@ function DayCell(p: { d: string; first: boolean; selected: boolean; today: boole
         {showMonth && <span className="kcal__month">{fmtMonthShort(d, lang)}</span>}
         <span className="kcal__hijri">{hijriDay(d, lang)}</span>
       </span>
+      {/* an empty day inside a mission's window carries its faint emblem: still open */}
+      {stage && marks.length === 0 && <StageIcon id={stage.id} className="kcal__wm" size={40} />}
       {/* the day's missions as small task chips, like a phone calendar */}
       {marks.slice(0, DAY_CHIPS).map((m) => (
         <span
