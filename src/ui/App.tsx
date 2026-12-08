@@ -16,6 +16,7 @@ import { LettersPage } from '../letters/LettersPage'
 import { TabBar } from './TabBar'
 import { EventsView } from './events/EventsView'
 import { OfflineBanner } from './OfflineBanner'
+import { NoticePopup } from '../notify/NoticePopup'
 import { Tour } from './Tour'
 import { readSeatHash } from '../logic/shareSeat'
 import { webglAvailable } from '../logic/webgl'
@@ -186,6 +187,7 @@ export function App() {
       {curtain && <LandingCurtain wait={!no3d} onGone={hideCurtain} />}
       {stadiumOpen && <Suspense fallback={<div className="loading">{t(lang, 'loading')}</div>}><StadiumExplorer /></Suspense>}
       <OfflineBanner />
+      <NoticePopup />
       <Toasts />
       <LiveRegion />
     </div>

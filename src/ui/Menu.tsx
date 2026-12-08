@@ -4,6 +4,7 @@ import { t, fmtDate } from '../i18n/strings'
 import { DATA, STATIONS, riyadhTime } from '../logic/stations'
 import { viewStation } from '../logic/localize'
 import { Icon } from './Icon'
+import { DEMO_NOTICES, notify } from '../notify/notify'
 import { useTour } from './Tour'
 
 /** Settings, demo date tool and profile actions. */
@@ -59,6 +60,19 @@ export function Menu({ onEditProfile }: { onEditProfile: () => void }) {
           <button type="button" className="btn btn--secondary btn--block" onClick={() => useStore.getState().setLettersOpen(true)}>
             <Icon name="mail" /> {t(lang, 'plTitle')}
           </button>
+
+          {/* demo: send a pop-up notification the way the organisers would on ceremony day */}
+          <h3>{t(lang, 'demoNotify')}</h3>
+          <div className="menu__notices">
+            {DEMO_NOTICES.map((n) => (
+              <button key={n.kind} type="button" className="btn btn--ghost btn--block" onClick={() => {
+                  setMenuOpen(false)
+                  setTimeout(() => notify(n, lang), 400)
+                }}>
+                <Icon name="bell" /> {n.title[lang]}
+              </button>
+            ))}
+          </div>
 
           <h3>{t(lang, 'settings')}</h3>
           <div className="setting">
