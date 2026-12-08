@@ -23,7 +23,7 @@ export function Celebration() {
     return () => clearTimeout(id)
   }, [n])
   if (!show) return null
-  const big = completed[completed.length - 1] === 'certificate'
+  const big = completed[completed.length - 1] === 'ceremony'
   return (
     <div className="celebrate" aria-hidden="true">
       {!reduced &&

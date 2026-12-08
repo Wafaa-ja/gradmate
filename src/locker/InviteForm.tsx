@@ -120,7 +120,7 @@ export function InviteForm({ slot, onClose }: { slot: number; onClose: () => voi
               {t(lang, 'inviteFormTitle')}
             </h2>
             <span className="ihero__sub">
-              {slot === 2 ? t(lang, 'inviteExtra') : t(lang, 'inviteSlot', { n: slot + 1 })} · {t(lang, 'inviteFormSub')}
+              {t(lang, 'inviteSlot', { n: slot + 1 })} · {t(lang, 'inviteFormSub')}
             </span>
           </div>
           <button type="button" className="icon-btn ihero__close" onClick={onClose} aria-label={t(lang, 'close')}>
@@ -195,17 +195,6 @@ export function InviteForm({ slot, onClose }: { slot: number; onClose: () => voi
             {err('phone')}
           </label>
 
-          <label className="field" htmlFor={`${id}-rel`}>
-            <span>{t(lang, 'guestRelation')}</span>
-            <select id={`${id}-rel`} value={relation} onChange={(e) => setRelation(e.target.value as Relation)}>
-              {RELATIONS.map((r) => (
-                <option key={r} value={r}>
-                  {t(lang, `rel_${r}`)}
-                </option>
-              ))}
-            </select>
-          </label>
-
           <fieldset className="field">
             <legend>{t(lang, 'guestCategory')}</legend>
             <div className="seg">
@@ -227,12 +216,27 @@ export function InviteForm({ slot, onClose }: { slot: number; onClose: () => voi
           </label>
           {err('age')}
 
+          <details className="letter__preview" open={!!existing?.note}>
+            <summary>{t(lang, 'guestMore')}</summary>
+          <label className="field" htmlFor={`${id}-rel`}>
+            <span>{t(lang, 'guestRelation')}</span>
+            <select id={`${id}-rel`} value={relation} onChange={(e) => setRelation(e.target.value as Relation)}>
+              {RELATIONS.map((r) => (
+                <option key={r} value={r}>
+                  {t(lang, `rel_${r}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+
           <label className="field" htmlFor={`${id}-note`}>
             <span>
               {t(lang, 'guestNote')} <small className="muted">{note.length}/{NOTE_MAX}</small>
             </span>
             <textarea id={`${id}-note`} rows={3} value={note} maxLength={NOTE_MAX} placeholder={t(lang, 'guestNotePh')} onChange={(e) => setNote(e.target.value)} />
           </label>
+
+          </details>
 
           <details className="letter__preview">
             <summary>{t(lang, 'invitePreview')}</summary>

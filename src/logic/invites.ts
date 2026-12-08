@@ -4,14 +4,13 @@ import { fmtDate } from '../i18n/strings'
 
 /**
  * Personal invitations, prepared from the locker.
- * Each graduate has two invitations (one guest each) plus one extra for attending the
- * rehearsal (rules from the invitations station in stations.json).
+ * Each graduate has two invitations, one guest each.
  */
 export type GuestCategory = 'family' | 'individual' | 'accessible'
 export type Relation = 'mother' | 'father' | 'spouse' | 'sibling' | 'relative' | 'friend' | 'other'
 
 export interface Guest {
-  slot: number // 0, 1 = standard invitations; 2 = the extra (rehearsal) invitation
+  slot: number // 0 or 1
   name: string
   phone: string // normalised digits, international form without '+', e.g. 9665XXXXXXXX
   relation: Relation
@@ -30,10 +29,8 @@ const GATE = STATIONS.find((s) => s.id === 'gate') as unknown as {
   guests?: { arrival?: string; stadium_gates?: Record<string, string> }
 }
 
-/** How many invitations the graduate may send right now. */
-export function inviteSlots(collected: string[]): number {
-  return 2 + (collected.includes('extraInvite') ? 1 : 0)
-}
+/** How many invitations each graduate has. */
+export const INVITE_SLOTS = 2
 
 /** Has the invitations window opened (or has the graduate already collected them)? */
 export function invitationsAvailable(now: number, collected: string[]): boolean {
@@ -125,7 +122,7 @@ export function sanitizeGuests(raw: unknown): Guest[] {
     if (!r || typeof r !== 'object') continue
     const g = r as Record<string, unknown>
     const slot = g.slot
-    if (typeof slot !== 'number' || ![0, 1, 2].includes(slot) || seen.has(slot)) continue
+    if (typeof slot !== 'number' || ![0, 1].includes(slot) || seen.has(slot)) continue
     if (typeof g.name !== 'string' || !g.name.trim()) continue
     const phone = typeof g.phone === 'string' ? normalizePhone('+' + g.phone) : null
     if (!phone) continue

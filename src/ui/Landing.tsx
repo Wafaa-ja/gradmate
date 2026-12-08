@@ -32,6 +32,9 @@ export function Landing() {
       <div className="lp__shade" aria-hidden="true" />
 
       <header className="lp__top">
+        <button type="button" className="lp__btn lp__btn--letters" onClick={() => useStore.getState().setLettersOpen(true)}>
+          <Icon name="mail" /> {t(lang, 'plTitle')}
+        </button>
         <button type="button" className="lp__btn lp__btn--solid" onClick={() => setPortal('login')}>
           {t(lang, 'portalSignIn')}
         </button>
@@ -88,10 +91,19 @@ function useTilt(ref: React.RefObject<HTMLDivElement | null>) {
   }, [ref])
 }
 
-/** Three sample graduates to try the demo with: a woman, a man, and a postgraduate. */
+/**
+ * Sample graduates to try the demo with: one per ceremony-day route (man / woman × living off /
+ * on campus, from the portal record), and a postgraduate.
+ */
+const ROUTES = [
+  { key: 'demoMaleOff', female: false, resident: false },
+  { key: 'demoMaleOn', female: false, resident: true },
+  { key: 'demoFemaleOff', female: true, resident: false },
+  { key: 'demoFemaleOn', female: true, resident: true },
+] as const
+const routeKey = (g: Graduate) => ROUTES.find((r) => r.female === (g.gender === 'أنثى') && r.resident === g.kfupm_resident)?.key
 const DEMO: Graduate[] = [
-  GRADUATES.find((g) => g.gender === 'أنثى'),
-  GRADUATES.find((g) => g.gender === 'ذكر'),
+  ...ROUTES.map((r) => GRADUATES.find((g) => (g.gender === 'أنثى') === r.female && g.kfupm_resident === r.resident)),
   GRADUATES.find((g) => g.degree !== 'بكالوريوس'),
 ].filter((g, i, a): g is Graduate => !!g && a.indexOf(g) === i)
 
@@ -200,6 +212,7 @@ function PortalDialog({ initial, onClose }: { initial: 'login' | 'signup'; onClo
                     <strong>{g.name}</strong>
                     <span>
                       {COLLEGES[g.college_code]?.[lang] ?? g.college} · {g.degree}
+                      {routeKey(g) && <> · {t(lang, routeKey(g)!)}</>}
                     </span>
                     <code dir="ltr">{g.student_id}</code>
                   </button>
@@ -213,14 +226,6 @@ function PortalDialog({ initial, onClose }: { initial: 'login' | 'signup'; onClo
             <Onboarding embedded editing={false} onDone={() => {}} />
           </div>
         )}
-        <div className="portal__foot">
-          <button type="button" className="btn btn--secondary btn--block pl-entry" onClick={() => {
-              onClose()
-              useStore.getState().setLettersOpen(true)
-            }}>
-            <Icon name="mail" /> {t(lang, 'plTitle')}
-          </button>
-        </div>
       </section>
     </div>
   )

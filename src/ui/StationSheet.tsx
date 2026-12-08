@@ -1,14 +1,17 @@
 import { useStadiumView } from '../stadium/state'
 import { useEffect, useRef } from 'react'
+import { ShareSeatButton } from './ShareSeatButton'
+import { AddToCalendar, ClosingSoon } from './MissionDeadline'
 import { useStore } from '../state/store'
 import { t, fmtDate } from '../i18n/strings'
-import { STATIONS, STATION_ITEM, nowMs, resolveDestination, riyadhTime, stationState, todayStation } from '../logic/stations'
+import { STATIONS, STATION_ITEM, nowMs, resolveDestination, riyadhTime, stationState, todayStation, hasOpened } from '../logic/stations'
 import { viewStation } from '../logic/localize'
 import { personalDetails } from '../logic/personal'
 import { selectStation } from '../logic/actions'
 import { walker } from '../nav/navigator'
 import { NODES } from '../data/campus'
 import { Icon } from './Icon'
+import { DayCta } from './DayPanel'
 
 /**
  * Bottom sheet for one station. Order of content answers the graduate's questions:
@@ -66,6 +69,7 @@ export function StationSheet() {
   const state = stationState(station, now, completed, todayStation(now))
   const resolved = resolveDestination(id, profile)
   const isDone = completed.includes(id)
+  const notYet = !isDone && !hasOpened(station, now)
   const atPlace = resolved ? Math.hypot(walker.state.x - NODES[resolved.node].x, walker.state.z - NODES[resolved.node].z) < 1 : false
   const idx = STATIONS.findIndex((s) => s.id === id)
   const next = STATIONS[idx + 1]
@@ -146,6 +150,8 @@ export function StationSheet() {
             </>
           )}
         </dl>
+        <ClosingSoon station={station} now={now} done={isDone} lang={lang} />
+        {!isDone && <AddToCalendar station={station} title={v.title} location={resolved?.dest.label[lang] ?? v.location ?? ''} now={now} lang={lang} />}
 
         {personal.length > 0 && (
           <>
@@ -190,11 +196,15 @@ export function StationSheet() {
             {t(lang, 'source')}: {resolved.dest.source}
           </p>
         )}
+        {/* the ceremony-day stations: play the whole day on the map */}
+        {['parking', 'buses', 'gate', 'seating', 'after'].includes(id) && <DayCta />}
       </div>
 
       <footer className="sheet__foot">
         <p className="eyebrow sheet__next-label">{t(lang, 'nextAction')}</p>
+        {notYet && <p className="fine">{t(lang, 'notYet', { date: fmtDate(riyadhTime(station.opens_at), lang) })}</p>}
         <div className="sheet__actions">
+          {id === 'seating' && <ShareSeatButton className="btn btn--secondary" />}
           {id === 'seating' && <button className="btn btn--primary" onClick={() => useStadiumView.getState().show()}>{lang === 'ar' ? 'استكشف المقاعد ثلاثية الأبعاد' : 'Explore 3D seats'}</button>}
           {resolved && !atPlace && !isDone && (
             <button type="button" className="btn btn--primary" onClick={() => selectStation(id)} disabled={walking}>
@@ -206,6 +216,7 @@ export function StationSheet() {
             className={`btn ${isDone ? 'btn--ghost' : resolved && !atPlace ? 'btn--secondary' : 'btn--primary'}`}
             onClick={() => toggleComplete(id, STATION_ITEM[id])}
             aria-pressed={isDone}
+            disabled={notYet}
           >
             <Icon name="check" /> {isDone ? t(lang, 'markUndone') : t(lang, 'markDone')}
           </button>
@@ -224,9 +235,12 @@ export function StationSheet() {
           <button type="button" className="btn btn--ghost btn--sm" disabled={!prev} onClick={() => prev && openSheet(prev.id)}>
             <Icon name="arrowPrev" size={16} /> {t(lang, 'prevStation')}
           </button>
-          <button type="button" className="btn btn--ghost btn--sm" disabled={!next} onClick={() => next && openSheet(next.id)}>
-            {t(lang, 'nextStation')} <Icon name="arrowNext" size={16} />
-          </button>
+          {/* once done, the big "next" button above covers this */}
+          {!isDone && (
+            <button type="button" className="btn btn--ghost btn--sm" disabled={!next} onClick={() => next && openSheet(next.id)}>
+              {t(lang, 'nextStation')} <Icon name="arrowNext" size={16} />
+            </button>
+          )}
         </nav>
       </footer>
     </section>

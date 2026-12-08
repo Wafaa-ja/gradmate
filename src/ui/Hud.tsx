@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from '../state/store'
 import { t } from '../i18n/strings'
 import { CEREMONY_AT, STATIONS, nowMs, resolveDestination, todayStation } from '../logic/stations'
@@ -7,6 +7,8 @@ import { selectStation, skipWalking, stopWalking } from '../logic/actions'
 import { cameraBus } from '../scene/cameraBus'
 import { COLLEGES } from '../data/colleges'
 import { Icon } from './Icon'
+import { stationIcon } from './stationIcon'
+import { DayCta, DayPanel } from './DayPanel'
 
 /** Minimal HUD: progress + countdown on top, today's station and travel controls at the bottom. */
 export function Hud() {
@@ -20,7 +22,18 @@ export function Hud() {
   const sheetOpen = useStore((s) => s.sheetStationId !== null)
   const listOpen = useStore((s) => s.listOpen)
   const webglFailed = useStore((s) => s.webglFailed)
+  const dayOn = useStore((s) => s.day !== null)
   const [tick, setTick] = useState(0)
+  // the ceremony-day button sits just under the header, whatever height the header has
+  const header = useRef<HTMLElement>(null)
+  const [headerH, setHeaderH] = useState(64)
+  useLayoutEffect(() => {
+    const el = header.current
+    if (!el) return
+    const ro = new ResizeObserver(() => setHeaderH(el.offsetHeight))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
   useEffect(() => {
     const id = setInterval(() => setTick((x) => x + 1), 60_000)
     return () => clearInterval(id)
@@ -40,11 +53,17 @@ export function Hud() {
 
   return (
     <>
-      <header className="hud-top">
-        <div className="chip chip--profile">
-          <span className="avatar" style={{ background: COLLEGES[profile.college].color }} aria-hidden="true">
-            {(profile.name || (profile.gender === 'male' ? 'خ' : 'خ')).slice(0, 1)}
+      <header className="hud-top" ref={header}>
+        <button type="button" className="chip chip--profile" onClick={() => useStore.getState().setMenuOpen(true)} aria-haspopup="dialog" title={t(lang, 'menu')}>
+          <span className="menu-avatar" aria-hidden="true">
+            <span className="avatar" style={{ background: COLLEGES[profile.college].color }}>
+              {(profile.name || 'خ').slice(0, 1)}
+            </span>
+            <span className="menu-badge">
+              <Icon name="menu" size={11} />
+            </span>
           </span>
+          <span className="sr-only">{t(lang, 'menu')}: </span>
           <span className="chip__stack">
             <strong className="chip__greet">{greeting}</strong>
             <span className="chip__college">{college}</span>
@@ -55,18 +74,13 @@ export function Hud() {
               <span className="chip__count">{t(lang, 'progressShort', { n: done, total: STATIONS.length })}</span>
             </span>
           </span>
-        </div>
+        </button>
         <span className="chip chip--count" role="timer" aria-live="off">
           <Icon name="cap" /> {countdown}
         </span>
-        <div className="hud-top__end">
-          <button type="button" className="icon-btn" onClick={() => useStore.getState().setMenuOpen(true)} aria-label={t(lang, 'menu')}>
-            <Icon name="menu" />
-          </button>
-        </div>
       </header>
 
-      {!webglFailed && (
+      {!webglFailed && !dayOn && (
         <div className="hud-zoom" role="group" aria-label={t(lang, 'stationMap')}>
           <button type="button" className="icon-btn" onClick={() => cameraBus.send({ type: 'zoom', factor: 0.7 })} aria-label={t(lang, 'zoomIn')}>
             <Icon name="plus" />
@@ -77,7 +91,24 @@ export function Hud() {
         </div>
       )}
 
-      {!sheetOpen && !listOpen && (
+      {!dayOn && !moving && !sheetOpen && !listOpen && (
+        <div className="hud-daycta" style={{ top: `calc(${headerH + 20}px + var(--safe-t))` }}>
+          <DayCta />
+        </div>
+      )}
+
+      {dayOn && !webglFailed && (
+        <div className="hud-bottom hud-bottom--day">
+          {!follow && (
+            <button type="button" className="pill pill--follow" onClick={() => cameraBus.send({ type: 'recenter' })}>
+              <Icon name="target" /> {t(lang, 'follow')}
+            </button>
+          )}
+          <DayPanel />
+        </div>
+      )}
+
+      {!dayOn && !sheetOpen && !listOpen && (
         <div className="hud-bottom">
           {!follow && !webglFailed && (
             <button type="button" className="pill pill--follow" onClick={() => cameraBus.send({ type: 'recenter' })}>
@@ -102,7 +133,7 @@ export function Hud() {
           {!moving && (
             <div className="today">
               <button type="button" className="today__main" onClick={() => selectStation(today.id)}>
-                <span className="today__badge">{completed.includes(today.id) ? '✓' : today.order}</span>
+                <span className="today__badge" aria-hidden="true"><Icon name={completed.includes(today.id) ? 'check' : stationIcon(today.id)} size={20} /></span>
                 <span className="today__txt">
                   <span className="eyebrow">{t(lang, 'stateToday')}</span>
                   <strong>{todayView.title}</strong>

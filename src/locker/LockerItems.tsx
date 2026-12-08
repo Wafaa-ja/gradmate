@@ -309,13 +309,13 @@ export type EnvelopeState = 'blank' | 'draft' | 'sent' | 'locked'
 export const ENVELOPE_COLORS = [
   { paper: '#F4F1EA', ink: '#5B4426' }, // ivory
   { paper: '#C08A3E', ink: '#3A2410' }, // kraft gold
-  { paper: '#8E1F2F', ink: '#F3D9A5' }, // burgundy (the extra invitation)
 ]
 
 const hitMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
 
 const ENV_W = 0.17
-const ENV_H = 0.118
+export const ENV_H = 0.118
+const FLAP = ENV_H * 0.5
 
 /**
  * An envelope, back side out: flap + gold wax seal, like a real invitation.
@@ -336,17 +336,19 @@ export function Envelope({
 }) {
   const col = ENVELOPE_COLORS[slot]
   const map = useMemo(() => envelopePaper(col.paper, state === 'blank' || state === 'locked' ? null : name, col.ink), [col, name, state])
-  const flapMap = useMemo(() => envelopePaper(col.paper, null, col.ink), [col])
-  const body = useMemo(
-    () => new THREE.MeshStandardMaterial({ map, roughness: 0.85, transparent: state === 'locked', opacity: state === 'locked' ? 0.35 : 1 }),
-    [map, state],
-  )
+  // not yet open: the same paper, just dimmed, so it still reads as an envelope
+  const dim = state === 'locked' ? 0.7 : 1
+  const body = useMemo(() => new THREE.MeshStandardMaterial({ map, roughness: 0.85, color: new THREE.Color().setScalar(dim) }), [map, dim])
   const flapMat = useMemo(
-    () => new THREE.MeshStandardMaterial({ map: flapMap, roughness: 0.8, color: '#E9E4DA', side: THREE.DoubleSide }),
-    [flapMap],
+    () => new THREE.MeshStandardMaterial({ roughness: 0.8, color: new THREE.Color(col.paper).multiplyScalar(0.92 * dim), side: THREE.DoubleSide }),
+    [col, dim],
+  )
+  const edgeMat = useMemo(
+    () => new THREE.MeshStandardMaterial({ roughness: 0.9, color: new THREE.Color(col.paper).multiplyScalar(0.55 * dim), side: THREE.DoubleSide }),
+    [col, dim],
   )
   const flapGeo = useMemo(() => {
-    const s = new THREE.Shape([new THREE.Vector2(-ENV_W / 2, 0), new THREE.Vector2(ENV_W / 2, 0), new THREE.Vector2(0, -ENV_H * 0.62)])
+    const s = new THREE.Shape([new THREE.Vector2(-ENV_W / 2, 0), new THREE.Vector2(ENV_W / 2, 0), new THREE.Vector2(0, -FLAP)])
     return new THREE.ShapeGeometry(s)
   }, [])
   const group = useRef<THREE.Group>(null)
@@ -393,11 +395,13 @@ export function Envelope({
           <boxGeometry args={[ENV_W, ENV_H, 0.004]} />
         </mesh>
         {/* flap hinged at the top edge */}
-        <group ref={flap} position={[0, ENV_H / 2, 0.0025]} visible={!locked}>
+        <group ref={flap} position={[0, ENV_H / 2, 0.0028]}>
+          {/* a slightly deeper triangle behind draws the flap's edge */}
+          <mesh geometry={flapGeo} material={edgeMat} position-z={-0.0003} scale-y={1.07} />
           <mesh geometry={flapGeo} material={flapMat} />
         </group>
         {state === 'sent' && (
-          <mesh material={goldMat} position={[0, ENV_H / 2 - ENV_H * 0.6, 0.006]} rotation-x={Math.PI / 2}>
+          <mesh material={goldMat} position={[0, ENV_H / 2 - FLAP * 0.92, 0.006]} rotation-x={Math.PI / 2}>
             <cylinderGeometry args={[0.015, 0.017, 0.006, 16]} />
           </mesh>
         )}

@@ -24,6 +24,8 @@ const STAGE: Record<string, string[]> = {
   seating: ['M10 18v10h10', 'M10 28l-1 8', 'M20 28l1 8', 'M13 28v-7h7v7', 'M28 18v10h10', 'M28 28l-1 8', 'M38 28l1 8', 'M31 28v-7h7v7', 'M6 42h36'],
   // certificate: a rolled diploma with a ribbon
   certificate: ['M8 14h26a4 4 0 010 8H8a4 4 0 010-8z', 'M8 22v12h22', 'M34 22v4', 'M30 34a5 5 0 1010 0 5 5 0 00-10 0z', 'M32 38l-2 7 5-2 5 2-2-7', 'M14 28h10'],
+  // the ceremony: the stadium bowl around the field
+  ceremony: ['M4 24c0-7 9-12 20-12s20 5 20 12-9 12-20 12S4 31 4 24z', 'M12 24c0-3.5 5.4-6 12-6s12 2.5 12 6-5.4 6-12 6-12-2.5-12-6z', 'M24 18v12', 'M8 17l-2-4M40 17l2-4M24 12V7'],
   // after the ceremony: a mortarboard tossed in the air
   after: ['M4 18l20-9 20 9-20 9z', 'M12 22v9c7 4 17 4 24 0v-9', 'M44 18v10', 'M10 6l1 3M38 4l-1 3M24 2v3'],
 }

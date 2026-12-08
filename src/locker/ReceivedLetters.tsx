@@ -1,3 +1,4 @@
+import { lettersSealed, nowMs } from '../logic/stations'
 import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../state/store'
 import { fmtDate, t } from '../i18n/strings'
@@ -41,10 +42,13 @@ export function ReceivedLetters({
   const [showHidden, setShowHidden] = useState(false)
   const [openId, setOpenId] = useState<string | null>(null)
   const [confirm, setConfirm] = useState(false)
+  const dateOverride = useStore((s) => s.dateOverride)
+  const early = useStore((s) => s.settings.openLettersEarly)
+  const sealed = !early && lettersSealed(nowMs(dateOverride))
   const head = useRef<HTMLHeadingElement>(null)
 
   const shown = showHidden ? hidden : letters
-  const current = shown.find((l) => l.id === openId) ?? null
+  const current = sealed ? null : (shown.find((l) => l.id === openId) ?? null)
 
   const back = () => {
     setConfirm(false)
@@ -135,7 +139,9 @@ export function ReceivedLetters({
               </>
             ) : (
               <>
-                {shown.length ? (
+                {sealed ? (
+                  <p className="muted pfan__empty">{letters.length ? t(lang, 'plSealed', { n: letters.length }) : t(lang, 'plSealedNone')}</p>
+                ) : shown.length ? (
                   <ul className="pfan__list">
                     {shown.map((l, i) => (
                       <li key={l.id} style={{ ['--i' as string]: i }}>
@@ -149,7 +155,7 @@ export function ReceivedLetters({
                 ) : (
                   <p className="muted pfan__empty">{t(lang, 'plEmptyInbox')}</p>
                 )}
-                {(hidden.length > 0 || showHidden) && (
+                {!sealed && (hidden.length > 0 || showHidden) && (
                   <button type="button" className="pl__link" onClick={() => setShowHidden(!showHidden)}>
                     {showHidden ? t(lang, 'plBackToInbox') : t(lang, 'plShowHidden', { n: hidden.length })}
                   </button>

@@ -49,8 +49,8 @@ describe('today station (Asia/Riyadh)', () => {
     // 5 April: invitations (opened 1 Apr), gown-schedule (28 Mar), gown-pickup (4 Apr) are all open
     expect(todayStation(riyadhTime('2027-04-05T10:00')).id).toBe('gown-pickup')
   })
-  it('ceremony evening opens on the certificate station', () => {
-    expect(todayStation(riyadhTime('2027-04-15T20:30')).id).toBe('certificate')
+  it('ceremony evening opens on the ceremony station', () => {
+    expect(todayStation(riyadhTime('2027-04-15T20:30')).id).toBe('ceremony')
   })
   it('after everything closes → last station', () => {
     expect(todayStation(riyadhTime('2027-06-01T10:00')).id).toBe('after')
@@ -59,14 +59,14 @@ describe('today station (Asia/Riyadh)', () => {
 
 describe('destinations', () => {
   it('online steps have no destination; physical ones depend on gender', () => {
-    const male = { name: 'x', gender: 'male' as const, college: 'KBS' as const, degree: 'bachelor' as const, graduateId: null }
+    const male = { name: 'x', gender: 'male' as const, college: 'KBS' as const, degree: 'bachelor' as const, graduateId: null, resident: false }
     const female = { ...male, gender: 'female' as const }
     expect(resolveDestination('graduation-status', male)).toBeNull()
     expect(resolveDestination('gown-pickup', male)!.dest.id).toBe('b54')
     expect(resolveDestination('gown-pickup', female)!.dest.id).toBe('b68')
     expect(resolveDestination('seating', male)!.node).toBe('seat:zone_male__business')
     expect(resolveDestination('seating', female)!.node).toBe('seat:zone_female_undergraduate__business')
-    expect(resolveDestination('certificate', male)!.procession).toBe(true)
+    expect(resolveDestination('ceremony', male)!.dest.id).toBe('procession') // the ceremony replaced the certificate station
     expect(STATIONS.map((s) => s.order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])
   })
 })

@@ -57,6 +57,30 @@
   backdrop-filter: blur(4px);
 }
 
+/* ───────── over live 3D: no blur ─────────
+   A blur behind a pane is recomputed every time the canvas under it redraws, which stutters on
+   laptop and phone graphics. On the map and closet the panes are just more opaque instead. */
+.app.app--tab-map,
+.app.app--tab-closet {
+  --glass: rgba(255, 253, 248, 0.9);
+  --glass-strong: rgba(255, 253, 248, 0.96);
+  --glass-blur: none;
+}
+.app.app--tab-map .scrim,
+.app.app--tab-closet .scrim,
+.app .pfan {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.app.app--tab-map .toast,
+.app.app--tab-closet .toast,
+.app.app--tab-closet .litem,
+.app.app--tab-closet .locker__invites,
+.app.app--tab-closet .locker__caption {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
 /* ───────── floating dock ───────── */
 .app .tabbar {
   inset-inline: 12px;

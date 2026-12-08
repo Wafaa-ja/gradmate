@@ -44,7 +44,16 @@ function LettersFlow() {
   const profile = useStore((s) => s.profile)
   const close = () => useStore.getState().setLettersOpen(false)
 
-  const [sender, setSenderState] = useState<Sender | null>(getSender)
+  const [sender, setSenderState] = useState<Sender | null>(() => {
+    const saved = getSender()
+    if (saved) return saved
+    // already signed in to the app as a graduate: use that record, do not ask again
+    const mine = profile?.graduateId ? graduateOf(profile) : undefined
+    if (!mine) return null
+    const me = { id: mine.student_id, name: profile!.name }
+    setSender(me)
+    return me
+  })
   const [step, setStep] = useState<Step>(sender ? 'find' : 'signin')
   // a graduate already signed in to the app only has to confirm their ID
   const [idInput, setIdInput] = useState(() => (profile?.graduateId && graduateOf(profile)?.student_id) || '')

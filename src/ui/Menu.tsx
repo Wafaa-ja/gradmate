@@ -4,6 +4,7 @@ import { t, fmtDate } from '../i18n/strings'
 import { DATA, STATIONS, riyadhTime } from '../logic/stations'
 import { viewStation } from '../logic/localize'
 import { Icon } from './Icon'
+import { useTour } from './Tour'
 
 /** Settings, demo date tool and profile actions. */
 export function Menu({ onEditProfile }: { onEditProfile: () => void }) {
@@ -69,38 +70,24 @@ export function Menu({ onEditProfile }: { onEditProfile: () => void }) {
             ], (motion) => setSettings({ motion }))}
           </div>
           <div className="setting">
-            <span>{t(lang, 'quality')}</span>
-            {radio<Quality>('quality', settings.quality, [
-              { v: 'auto', label: t(lang, 'qAuto') },
-              { v: 'high', label: t(lang, 'qHigh') },
-              { v: 'low', label: t(lang, 'qLow') },
-            ], (quality) => setSettings({ quality }))}
-          </div>
-          <label className="setting setting--switch">
-            <span>{t(lang, 'fastWalk')}</span>
-            <input type="checkbox" role="switch" checked={settings.fastWalk} onChange={(e) => setSettings({ fastWalk: e.target.checked })} />
-          </label>
-          <div className="setting">
             <span>{t(lang, 'languageLbl')}</span>
             <button type="button" className="btn btn--ghost btn--sm" onClick={() => setSettings({ lang: lang === 'ar' ? 'en' : 'ar' })}>
               {lang === 'ar' ? 'English' : 'العربية'}
             </button>
           </div>
 
-          <h3>{t(lang, 'dateTool')}</h3>
-          <label className="field">
-            <span className="sr-only">{t(lang, 'dateTool')}</span>
-            <select value={dateOverride ?? ''} onChange={(e) => setDateOverride(e.target.value || null)}>
-              <option value="">{t(lang, 'dateReal')}</option>
-              {presets.map((p) => (
-                <option key={p.value + p.label} value={p.value}>
-                  {p.label} — {fmtDate(riyadhTime(p.value), lang, false)}
-                </option>
-              ))}
-            </select>
-          </label>
+          <button
+            type="button"
+            className="btn btn--ghost btn--block"
+            onClick={() => {
+              setMenuOpen(false)
+              useTour.getState().show()
+            }}
+          >
+            <Icon name="info" /> {t(lang, 'tourReplay')}
+          </button>
 
-          <h3>{t(lang, 'editProfile')}</h3>
+          <h3>{t(lang, 'account')}</h3>
           <div className="stack">
             <button
               type="button"
@@ -136,6 +123,36 @@ export function Menu({ onEditProfile }: { onEditProfile: () => void }) {
               </div>
             )}
           </div>
+          <details className="menu__demo">
+            <summary>{t(lang, 'demoTools')}</summary>
+            <div className="setting">
+              <span>{t(lang, 'quality')}</span>
+              {radio<Quality>('quality', settings.quality, [
+                { v: 'auto', label: t(lang, 'qAuto') },
+                { v: 'high', label: t(lang, 'qHigh') },
+                { v: 'low', label: t(lang, 'qLow') },
+              ], (quality) => setSettings({ quality }))}
+            </div>
+            <label className="setting setting--switch">
+              <span>{t(lang, 'fastWalk')}</span>
+              <input type="checkbox" role="switch" checked={settings.fastWalk} onChange={(e) => setSettings({ fastWalk: e.target.checked })} />
+            </label>
+            <label className="setting setting--switch">
+              <span>{t(lang, 'plOpenEarly')}</span>
+              <input type="checkbox" role="switch" checked={settings.openLettersEarly} onChange={(e) => setSettings({ openLettersEarly: e.target.checked })} />
+            </label>
+            <label className="field">
+              <span>{t(lang, 'dateTool')}</span>
+              <select value={dateOverride ?? ''} onChange={(e) => setDateOverride(e.target.value || null)}>
+                <option value="">{t(lang, 'dateReal')}</option>
+                {presets.map((p) => (
+                  <option key={p.value + p.label} value={p.value}>
+                    {p.label} — {fmtDate(riyadhTime(p.value), lang, false)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </details>
           <p className="fine">{t(lang, 'disclaimer')}</p>
         </div>
       </aside>

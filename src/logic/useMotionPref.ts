@@ -16,3 +16,10 @@ export function useReducedMotion(): boolean {
   }, [])
   return pref === 'reduce' || (pref === 'system' && sys)
 }
+
+/** The same rule, read once outside React (for timers in the ceremony-day player). */
+export function reducedMotionNow(): boolean {
+  const pref = useStore.getState().settings.motion
+  if (pref !== 'system') return pref === 'reduce'
+  return typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}

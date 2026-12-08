@@ -35,7 +35,7 @@ export function personalDetails(station: Station, v: StationView, lang: Lang, pr
         { label: t(lang, 'row'), value: String(grad.seat_row) },
         { label: t(lang, 'seatNo'), value: String(grad.seat_number) },
       )
-    if (id === 'rehearsal' || id === 'certificate')
+    if (id === 'rehearsal' || id === 'ceremony')
       rows.push({ label: t(lang, 'marchOrder'), value: `${grad.march_group} · ${COLLEGES[profile.college][lang === 'ar' ? 'ar' : 'en']} #${grad.college_order_in_march}` })
   }
   const notAllowed = (v.details?.not_allowed as string[] | undefined) ?? []

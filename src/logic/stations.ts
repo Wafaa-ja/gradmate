@@ -36,6 +36,16 @@ export function todayStation(now: number): Station {
   return next ?? STATIONS[STATIONS.length - 1]
 }
 
+/** A mission can be ticked off only once it has opened (late is fine). */
+export function hasOpened(s: Station, now: number): boolean {
+  return now >= riyadhTime(s.opens_at)
+}
+
+/** Received letters stay sealed until the ceremony's date. */
+export function lettersSealed(now: number): boolean {
+  return now < riyadhTime(`${DATA.meta.ceremony.date}T00:00`)
+}
+
 export type StationState = 'done' | 'today' | 'open' | 'upcoming' | 'closed'
 export function stationState(s: Station, now: number, completed: string[], today: Station): StationState {
   if (completed.includes(s.id)) return 'done'
@@ -66,6 +76,7 @@ export function profileFromGraduate(g: Graduate): Profile {
     college: g.college_code,
     degree: degreeLevel(g.degree),
     graduateId: g.graduate_id,
+    resident: g.kfupm_resident,
   }
 }
 
@@ -77,7 +88,7 @@ export function graduateOf(p: Profile | null): Graduate | undefined {
 export interface ResolvedDest {
   dest: Destination
   node: string
-  /** For the certificate: walk the procession sequence */
+  /** Walk the procession sequence on the way (the ceremony station) */
   procession: boolean
 }
 
@@ -86,7 +97,8 @@ export function resolveDestination(stationId: string, p: Profile | null): Resolv
   if (!p) return null
   const entry = STATION_DESTINATION[stationId]
   if (!entry) return null
-  const key = entry[p.gender]
+  const pick = entry[p.gender]
+  const key = pick && typeof pick === 'object' ? (p.resident ? pick.resident : pick.commuter) : pick
   if (!key) return null
   if (key === 'seat') {
     const zone = glbZoneNode(p.college, p.gender, p.degree)
@@ -105,13 +117,12 @@ export function resolveDestination(stationId: string, p: Profile | null): Resolv
     }
   }
   const dest = DESTINATIONS[key]
-  return { dest, node: dest.node, procession: stationId === 'certificate' }
+  return { dest, node: dest.node, procession: dest.id === 'procession' }
 }
 
 /** Item collected when a station is marked done (shown in the locker). */
 export const STATION_ITEM: Record<string, string> = {
   'gown-pickup': 'gown',
   invitations: 'invitations',
-  rehearsal: 'extraInvite',
-  certificate: 'certificate',
+  ceremony: 'certificate',
 }

@@ -1,5 +1,6 @@
 // Shapes of the hackathon data files (src/data/stations.json, src/data/graduates.json).
-// The JSON files are copied unchanged from the technical-track attachment package.
+// The JSON files come from the technical-track attachment package. Team edits: the ceremony-day
+// parking and bus text in stations.json, and `kfupm_resident` (KFUPM housing) in graduates.json.
 
 export type Gender = 'male' | 'female'
 export type Lang = 'ar' | 'en'
@@ -73,6 +74,8 @@ export interface Graduate {
   stadium_gate: string
   stadium_exit: string
   gown_pickup_location: string
+  /** lives in KFUPM housing (comes from the KFUPM portal with the rest of the record) */
+  kfupm_resident: boolean
 }
 
 export type CollegeCode = 'CCM' | 'CEP' | 'CCH' | 'KBS' | 'CPG' | 'CDB'

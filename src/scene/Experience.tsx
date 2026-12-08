@@ -1,6 +1,6 @@
 import { useStadiumView } from '../stadium/state'
 import { Suspense, useEffect, useState } from 'react'
-import { Canvas } from '@react-three/fiber'
+import { Canvas, useThree } from '@react-three/fiber'
 import { PerformanceMonitor } from '@react-three/drei'
 import * as THREE from 'three'
 import { useStore } from '../state/store'
@@ -17,6 +17,8 @@ import { CameraRig } from './CameraRig'
 import { MarkerLayer } from './Markers'
 import { AnchorProjector } from './anchors'
 import { RouteLine } from './RouteLine'
+import { ProcessionArrows } from './ProcessionArrows'
+import { DayRoutes } from './DayRoutes'
 
 /** Starting guess for "auto" quality: phones and low-core devices start light. */
 function guessLow(): boolean {
@@ -33,8 +35,8 @@ export function Experience() {
   const quality = useStore((s) => s.settings.quality)
   const fastWalk = useStore((s) => s.settings.fastWalk)
   const reduced = useReducedMotion()
-  // nothing to draw while the closet or the letters page covers the map
-  const covered = useStore((s) => s.tab === 'closet' || s.lettersOpen)
+  // nothing to draw while the calendar, the closet or the letters page covers the map
+  const covered = useStore((s) => s.tab !== 'map' || s.lettersOpen)
   const [autoLow, setAutoLow] = useState(guessLow)
   const low = quality === 'low' || (quality === 'auto' && autoLow)
 
@@ -56,10 +58,15 @@ export function Experience() {
         gl.toneMapping = THREE.ACESFilmicToneMapping
         gl.toneMappingExposure = 1.05
         const canvas = gl.domElement
+        // A lost context is usually handed back (Chrome drops one when too many are open, or when
+        // the GPU resets): wait for that before falling back to the list
+        let giveUp = 0
         canvas.addEventListener('webglcontextlost', (e) => {
           e.preventDefault()
-          useStore.getState().setWebglFailed(true)
+          console.warn('[GradMate] WebGL context lost; waiting for it to come back')
+          giveUp = window.setTimeout(() => useStore.getState().setWebglFailed(true), 3000)
         })
+        canvas.addEventListener('webglcontextrestored', () => window.clearTimeout(giveUp))
       }}
       // R3F puts these on its wrapper div: a labelled region is valid ARIA and keeps the pin buttons inside reachable
       role="region"
@@ -77,9 +84,11 @@ export function Experience() {
         <SceneReady />
       </Suspense>
       <Buildings lowQuality={low} />
+      <DayRoutes />
       {/* order matters: Character advances the walker before CameraRig reads it */}
       <Character />
       <CameraRig />
+      <ProcessionArrows />
       <RouteLine />
       <AnchorProjector />
     </Canvas>
@@ -90,9 +99,27 @@ export function Experience() {
 
 /** Fires once the stadium model is in and a frame has drawn, so the landing curtain can fade away (App). */
 function SceneReady() {
+  const gl = useThree((s) => s.gl)
+  const scene = useThree((s) => s.scene)
+  const camera = useThree((s) => s.camera)
   useEffect(() => {
+    let live = true
     const id = requestAnimationFrame(() => requestAnimationFrame(() => window.dispatchEvent(new Event(SCENE_READY))))
-    return () => cancelAnimationFrame(id)
-  }, [])
+    // The app opens on the calendar, where the map is paused: warm it up in the background
+    // (compile every shader, upload every model and texture, draw one frame) so the first tap on
+    // Map shows the campus at once instead of stalling.
+    const warm = () => {
+      if (!live) return
+      gl.render(scene, camera)
+    }
+    const idle = (cb: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(cb, { timeout: 1500 }) : setTimeout(cb, 300))
+    gl.compileAsync(scene, camera)
+      .then(() => idle(warm))
+      .catch(() => idle(warm))
+    return () => {
+      live = false
+      cancelAnimationFrame(id)
+    }
+  }, [gl, scene, camera])
   return null
 }

@@ -4,17 +4,50 @@ A mobile-first 3D campus journey for KFUPM graduates (Batch 57 hackathon data). 
 across a schematic campus and into the stadium, station by station, from gown pickup to the stage
 and the exit. Arabic (RTL) is the default; English (LTR) is one tap away.
 
+## What is in the app
+
+- **Calendar:** every mission with its opening and closing dates, a warning when one is about to close,
+  and an "add to my phone calendar" file. A mission cannot be marked done before it opens.
+- **Map:** walk to each place on a 3D campus, with restroom and prayer icons on Building 60.
+- **Ceremony day:** a six-step run-through from the bus stop to the seat, the procession and the exit.
+- **Closet:** collected items, two guest invitations, and "Petroleum Letters" that stay sealed until
+  ceremony day.
+- **Share my seat:** a link that shows family the seat and their gate, with no sign-in.
+- **Offline:** the built app is saved on the phone at the first visit.
+- **First-visit tour**, replayable from the menu.
+
+## Stack
+
+Vite + React + TypeScript as a static single-page app, react-three-fiber for the 3D scenes, Zustand
+for state, and Vitest for tests. There is no server: it can be hosted on any static host.
+
+## Prototype scope
+
+These are mock or local in this version, and need a backend for real use:
+
+| Part | Now | For production |
+|---|---|---|
+| Sign-in | Any sample student ID, no password | University single sign-on |
+| Graduate records | Sample file shipped with the app | Server API, each graduate sees only their own |
+| Progress and guests | Saved on this device only | Stored per account |
+| "Done" | Marked by the graduate | Confirmed by the university's systems |
+| Petroleum Letters | Stored in the browser: sender and graduate must use the same one | Shared database |
+| Invitations | The graduate sends a WhatsApp message themselves | Official issue by the university |
+| Reminders | In-app warnings and a calendar file | Messages sent by a server |
+
 ## Run
 
 ```bash
 npm install
 npm run dev        # http://localhost:5173 (exposed on the LAN for phone testing)
-npm test           # 26 unit tests: routing, motion, saves, today-station, destinations
+npm test           # unit tests: routing, motion, saves, dates, the ceremony day, letters, seat links
 npm run build      # typecheck + production build in dist/
 npm run preview    # serve dist/
 ```
 
-Node 20+ is required. On this machine Node lives in `/opt/anaconda3/envs/media/bin`.
+Node 20+ is required. Offline mode works only in the built app (`npm run build`, then
+`npm run preview` or any HTTPS host), not on the dev server. After a new build, close the app fully
+and reopen it to get the update.
 Add `?nogl` to the URL to force the no-3D (list-only) fallback.
 The first screen is the landing page: sign in with any `student_id` from `src/data/graduates.json` (e.g. `s202077581`) or create an account with the onboarding questions. The landing background is `public/img/landing-ceremony.webp` (JPEG fallback beside it), a render of the ceremony; after sign-in it covers the map until the 3D scene has drawn, then fades into it.
 
@@ -65,23 +98,61 @@ Interaction rules:
 A movie-style 3D scene (`src/locker/`): one open blue school locker (#57) in a sunlit hallway, with the camera dollying in as the door swings open. Items the graduate collects appear inside:
 - **Gown:** marking *gown pickup* done hangs the bisht (male: black with copper shoulders and gold trim, plus a folded ghutra and igal on the shelf) or the gown with the college sash (female, plus the mortarboard). Until then the hanger is empty and the gown is a faint outline.
 - **Certificate:** the rolled diploma appears on the shelf.
-- **Invitations:** on invitations day (or from the Invitations station), the envelopes in the door basket open. There are two, plus a third for attending the rehearsal. Tapping one opens a letter form: guest name, mobile number (Saudi or international, checked), relationship, guest type (which sets the stadium gate from the data), the under-8 rule, and a personal note, with a live message preview. **Send via WhatsApp** seals the envelope in 3D (name written on it, gold wax seal) and opens WhatsApp with the message ready for the graduate to send. Nothing is sent automatically. Drafts are saved too.
+- **Invitations:** on invitations day (or from the Invitations station), the envelopes in the door basket open. There are two, one guest each. Tapping one opens a letter form: guest name, mobile number (Saudi or international, checked), relationship, guest type (which sets the stadium gate from the data), the under-8 rule, and a personal note, with a live message preview. **Send via WhatsApp** seals the envelope in 3D (name written on it, gold wax seal) and opens WhatsApp with the message ready for the graduate to send. Nothing is sent automatically. Drafts are saved too.
 
 Completing a station that gives an item plays the celebration, then cuts to the locker as the item drops in. Every 3D action has a DOM button, so it works by keyboard and screen reader. Reduced motion skips the dolly, door swing, grain and drops. The map pauses while the locker is open. Guests are saved locally and validated on load.
+
+## Ceremony day: the graduate's journey
+
+**Live my ceremony day** (on the map, and in the parking, buses, gate, seating and after sheets) plays the graduate's day on the 3D map in six steps, with the chase camera following:
+
+1. **Picked up:** from housing, or from the car park, at the graduate's bus stop.
+2. **Bus:** ride the line, in its map colour, to **Building 60**, where every bus drops graduates.
+3. **Gate:** walk round the outside of the stadium and enter through the **male graduates gate (west)** or the **female graduates gate (east)**.
+4. **Find my seat:** the seat explorer opens on the graduate's college section, with their sample seat suggested. They choose a chair and press **Sit here**, and the graduate is shown sitting in it, facing the stage. Closing the explorer without choosing keeps the suggested seat.
+5. **Procession:** when the ceremony starts (8:00 pm), the graduate stands, leaves the row at the procession start point and walks with their college around the field, as in the team's procession route image: up the east lane, west along the north lane past the procession gate, and down the west lane in front of the stage. There is no stage walk and no certificate.
+6. **Exit:** east along the south lane and out through the exit gate at the south-east corner.
+
+The route depends on two facts from the KFUPM portal record, gender and KFUPM housing (`kfupm_resident` in `graduates.json`):
+
+| | Off campus | On campus |
+|---|---|---|
+| Male | Parking 71 → students' stop by Parking 64 → green line | Student housing → Station 303 → brown line |
+| Female | Schools parking → schools-parking stop → pink line | Female housing (900) → 900 stop → pink line |
+
+**How the run-through works:**
+- **Text alternative:** every step is also written in a panel, with the time from `stations.json`, in the graduate's grammatical gender in Arabic. The panel is a live region, and every step can be jumped to.
+- **Controls:** pause, previous and next.
+- **Ending it:** Escape or ✕ ends the run-through and puts the graduate back where they were.
+- **Demo accounts:** the sign-in screen lists one sample graduate per route.
+
+**Where the data lives:**
+- `src/data/ceremony-day.json` holds the places, bus lines and routes, traced in pixels on the team's transport map (`reference/transport-map.webp`).
+- `src/data/ceremonyDay.ts` converts those pixels to scene metres. Within 150 m of the stadium the map is used 1:1; beyond that, distances are shortened to a quarter so the 2 km campus fits, and directions are kept.
+- The final approach into Building 60 is given in metres from the gates map.
+
+**Tests:** `src/logic/dayPlan.test.ts` checks:
+- all four routes;
+- that every line starts at its stop and ends at Building 60;
+- that no line drives through a building, the hill or the stadium;
+- that every walking leg is reachable;
+- the times from the data;
+- the chair approach facing the stage;
+- the exit by gender.
 
 ## Replacing approximate data
 
 Everything you may need to correct is in `src/data/campus.ts`:
 
-1. **Positions**: edit `x`/`z` (metres; x is east, z is south, origin at the stadium centre, the same frame as the GLB) of the destination nodes `b68_door`, `p71`, `p1`, `bus303`, `school_pk`, and of `BUILDINGS` / `LOTS`. Keep `approx: true` until a position comes from an official map; the UI then shows the "approx." badge.
+1. **Positions**: edit `x`/`z` (metres; x is east, z is south, origin at the stadium centre, the same frame as the GLB) of the destination node `b68_door`, and of `BUILDINGS` / `LOTS`. Ceremony-day places (parkings, housing, bus stops, Building 60, gathering point) and bus lines are in `src/data/ceremony-day.json`, as pixels on the transport map or as metres (`m`). Keep `approx: true` until a position comes from an official map; the UI then shows the "approx." badge.
 2. **Walkways**: add nodes to `nodeList` and connect them in `EDGES`. Use `oneway(...)` for exit-only paths. Run `npm test` afterwards: it checks that every node is reachable both ways, that no edge crosses a building, and that the stadium rim is crossed only at portals.
-3. **Station → place**: change `STATION_DESTINATION` (per gender). Set `null` for online steps.
-4. **Station text and dates**: `src/data/stations.json` (Arabic, unchanged from the package) and `src/data/stations.en.json` (English overlay keyed by station id).
+3. **Station → place**: change `STATION_DESTINATION` (per gender, or per gender and KFUPM housing with `{ resident, commuter }`). Set `null` for online steps.
+4. **Station text and dates**: `src/data/stations.json` (Arabic, from the package; the parking and bus pickup text was updated with the team's transport decisions) and `src/data/stations.en.json` (English overlay keyed by station id).
 5. **Stadium**: replace `public/models/kfupm_stadium_web.glb`. Seat zones are read from nodes named `zone_*` with `extras.kind = seat_zone` and `seats`. If the GLB fails to load, a simplified stadium is shown with a notice.
 
 ## What was tested
 
-Automated (`npm test`, 26 passing):
+Automated (`npm test`, 75 passing; logic only, no screen tests):
 - Graph connectivity in both directions, one-way exits, and every GLB seat zone mapped to a node.
 - No edge crosses a building or the rim without a portal.
 - Rerouting from mid-edge, procession order and unreachable goals.
@@ -103,18 +174,19 @@ Manual, in the Claude desktop browser pane, at desktop size, 375×812 portrait a
 - `?nogl` list-only fallback.
 - No console errors on load or while walking.
 
-**Performance (honest):** the browser pane renders at about 30 fps in both Auto and Light quality. The identical figures show this is the pane's own refresh cap, so it says nothing about real phones. **No physical phone was tested.** The scene is built to be cheap:
-- 1,832-triangle stadium GLB.
-- One instanced draw call for ~3,400 chairs; palms, fins and road markings are instanced too.
-- One shadow-casting light with its frustum following the graduate.
-- DPR capped at 2 (1.25 in Light quality).
-- Auto quality drops to Light on low-core devices or when `PerformanceMonitor` sees sustained frame drops.
+**Performance (honest):** measured on the built app on a laptop, in a desktop browser at phone size.
+**No physical phone was tested.**
+- About 0.7 MB for the first screen, about 3.7 MB after sign-in, 5.6 MB saved for offline use.
+- Map: about 57 draw calls and 350,000 triangles per frame, 60 fps on the laptop. The calendar draws no 3D.
+- DPR is capped at 2 (1.25 in Light quality), and Auto quality drops to Light on weaker devices.
 
 ## Limitations
 
-- **Framework:** the official brief asks for Next.js or Django; this build uses Vite + React (a static single-page app). All of the 3D and UI code is plain React, so it could later be moved into a Next.js client component with little change.
-
-- **Map accuracy:** the campus outside the stadium is schematic. B54, B60 and parkings 54/59/60 follow the "not to scale" gates map. B68, P71, P1, Bus 303, the schools parking, the hill buildings and the tower are approximate and labelled so. Walkways are a plausible network, not surveyed routes.
+- **Map accuracy:** the campus outside the stadium is schematic.
+  - B54, B60 and parkings 54/59/60 follow the "not to scale" gates map.
+  - Ceremony-day places and bus lines follow the team's transport map, with distances beyond 150 m shortened.
+  - B68, the male student housing, the gathering point, the hill buildings and the tower are approximate and labelled so.
+  - Walkways are a plausible network, not surveyed routes.
 - **Character:** procedural and unrigged (no character model was supplied, and none was invented). The walk is a simple procedural cycle. The figure is drawn at ×3.4 scale for readability from the camera. Dress follows the official dress code in the data: males wear a white thobe, white ghutra, black igal and bisht with no cap; females wear a gown, cap and sash with a black hijab.
 - **Interiors:** only the stadium interior is modelled. Building stations stop at the entrance.
 - **Walking through the stands:** the GLB stands are solid, so the gate passage is shown with dark tunnel mouths plus a silhouette of the graduate visible through the stands.

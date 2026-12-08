@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { guestGate, inviteMessage, inviteSlots, invitationsAvailable, normalizePhone, formatPhone, sanitizeGuests } from './invites'
+import { guestGate, inviteMessage, INVITE_SLOTS, invitationsAvailable, normalizePhone, formatPhone, sanitizeGuests } from './invites'
 import { riyadhTime } from './stations'
 import { sanitize } from '../state/store'
 
@@ -17,9 +17,9 @@ describe('invitations', () => {
     expect(formatPhone('966551234567')).toBe('+966 55 123 4567')
   })
 
-  it('gives two invitations, plus one after the rehearsal', () => {
-    expect(inviteSlots([])).toBe(2)
-    expect(inviteSlots(['extraInvite'])).toBe(3)
+  it('gives two invitations and drops a saved third one', () => {
+    expect(INVITE_SLOTS).toBe(2)
+    expect(sanitizeGuests([{ slot: 2, name: 'B', phone: '966551234567' }])).toEqual([])
   })
 
   it('opens the envelopes on invitations day', () => {

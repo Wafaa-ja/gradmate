@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { BUILDINGS, HILL_BLOCKS, TOWER, type BuildingDef } from '../data/campus'
+import { BUILDINGS, TOWER, type BuildingDef } from '../data/campus'
 import { M } from './materials'
 
 /**
@@ -119,7 +119,7 @@ function finMatrices(b: BuildingDef, lift = 0): THREE.Matrix4[] {
   return out
 }
 
-/** KFUPM water tower silhouette (lathe), on the academic hill behind the stage. Position approximate. */
+/** KFUPM water tower silhouette (lathe), a landmark west of the stadium. Position approximate. */
 function Tower() {
   const geo = useMemo(() => {
     const pts = [
@@ -141,11 +141,11 @@ function Tower() {
     ].map(([r, y]) => new THREE.Vector2(r, y))
     return new THREE.LatheGeometry(pts, 28)
   }, [])
-  return <mesh geometry={geo} position={[TOWER.x, 14, TOWER.z]} material={M.tower} castShadow />
+  return <mesh geometry={geo} position={[TOWER.x, 0, TOWER.z]} material={M.tower} castShadow />
 }
 
 export function Buildings({ lowQuality }: { lowQuality: boolean }) {
-  const fins = useMemo(() => [...BUILDINGS.flatMap((b) => finMatrices(b)), ...HILL_BLOCKS.flatMap((b) => finMatrices(b, 14))], [])
+  const fins = useMemo(() => BUILDINGS.flatMap((b) => finMatrices(b)), [])
   const finRef = useRef<THREE.InstancedMesh>(null)
   useLayoutEffect(() => {
     const m = finRef.current
@@ -160,15 +160,6 @@ export function Buildings({ lowQuality }: { lowQuality: boolean }) {
       {BUILDINGS.map((b) => (
         <KfupmBuilding key={b.id} b={b} lowQuality={lowQuality} />
       ))}
-      {/* academic hill: a raised plateau west of the stadium with the hill buildings on top */}
-      <mesh position={[-350, 7, 5]} scale={[1, 1, 1.25]} material={M.hill} receiveShadow>
-        <cylinderGeometry args={[105, 135, 14, 24]} />
-      </mesh>
-      <group position={[0, 14, 0]}>
-        {HILL_BLOCKS.map((b) => (
-          <KfupmBuilding key={b.id} b={b} lowQuality={lowQuality} />
-        ))}
-      </group>
       <Tower />
       <instancedMesh ref={finRef} args={[undefined, undefined, fins.length]} material={M.concreteLight} castShadow={!lowQuality}>
         <boxGeometry args={[0.35, 1, 0.7]} />

@@ -1,0 +1,79 @@
+{
+  "meta": {
+    "note": "Ceremony-day journey of the graduate: from home or the car to the bus, Building 60, East Gate (3), the seat, the stage and the exit. Hackathon content.",
+    "source": "Transport map supplied by the team (reference/transport-map.webp) and the team's decisions of 7 Dec 2026: female housing is 900; off-campus female graduates are picked up at the schools parking; every bus drops graduates at Building 60.",
+    "image": {
+      "file": "reference/transport-map.webp",
+      "measured_width_px": 1876,
+      "stadium_centre_px": [1190, 925],
+      "metres_per_px": 1.0
+    },
+    "compression": {
+      "keep_within_m": 150,
+      "factor_beyond": 0.25,
+      "why": "The campus is about 2 km across. Distances beyond 150 m from the stadium are shortened so the whole journey fits the 3D map; directions are kept. Positions are schematic, not surveyed."
+    }
+  },
+  "places": [
+    { "id": "p71", "kind": "parking", "px": [130, 368], "approx": false, "label": { "ar": "مواقف 71", "en": "Parking 71" } },
+    { "id": "stop_g64", "kind": "stop", "px": [82, 675], "approx": false, "label": { "ar": "موقف حافلة الطلاب (عند مواقف 64)", "en": "Students' bus stop (by Parking 64)" } },
+    { "id": "m_housing", "kind": "housing", "px": [352, 250], "approx": true, "label": { "ar": "سكن الطلاب", "en": "Student housing" } },
+    { "id": "bus303", "kind": "stop", "px": [460, 308], "approx": false, "label": { "ar": "محطة الحافلات 303", "en": "Bus Station 303" } },
+    { "id": "f_housing", "kind": "housing", "px": [835, 1490], "approx": false, "label": { "ar": "سكن الطالبات (900)", "en": "Female housing (900)" } },
+    { "id": "stop_900", "kind": "stop", "px": [880, 1455], "approx": false, "label": { "ar": "موقف حافلة الطالبات (900)", "en": "Female students' bus stop (900)" } },
+    { "id": "school_pk", "kind": "parking", "px": [1300, 1720], "approx": false, "label": { "ar": "مواقف المدارس", "en": "Schools parking" } },
+    { "id": "stop_school", "kind": "stop", "px": [1175, 1570], "approx": false, "label": { "ar": "موقف حافلة الطالبات (مواقف المدارس)", "en": "Female students' bus stop (schools parking)" } },
+    { "id": "b60_drop", "kind": "dropoff", "m": [78, 84], "approx": false, "label": { "ar": "مبنى 60 — نزول الخريجين", "en": "Building 60 — graduates' drop-off" } },
+    { "id": "gather", "kind": "gather", "m": [62, 74], "approx": true, "label": { "ar": "نقطة التجمع عند البوابة 3", "en": "Gathering point by Gate 3" } }
+  ],
+  "lines": [
+    {
+      "id": "green",
+      "color": "#2B6CD9",
+      "label": { "ar": "خط الطلاب", "en": "Students' line" },
+      "path": [
+        { "px": [82, 675] }, { "px": [50, 690] }, { "px": [45, 780] }, { "px": [75, 890] }, { "px": [140, 990] },
+        { "px": [230, 1080] }, { "px": [330, 1180] }, { "px": [420, 1270] }, { "px": [500, 1295] },
+        { "px": [590, 1300] }, { "px": [700, 1265] },
+        { "m": [-150, 150] }, { "m": [-150, 85] }, { "m": [78, 84] }
+      ]
+    },
+    {
+      "id": "brown",
+      "color": "#2B6CD9",
+      "label": { "ar": "خط الطلاب من محطة 303", "en": "Students' line from Station 303" },
+      "path": [
+        { "px": [460, 308] }, { "px": [345, 365] }, { "px": [335, 430] }, { "px": [345, 520] }, { "px": [370, 600] },
+        { "px": [420, 680] }, { "px": [480, 715] }, { "px": [560, 735] }, { "px": [600, 770] }, { "px": [630, 850] },
+        { "px": [680, 940] }, { "px": [760, 1030] },
+        { "m": [-150, 85] }, { "m": [78, 84] }
+      ]
+    },
+    {
+      "id": "pink",
+      "color": "#D6337A",
+      "label": { "ar": "خط الطالبات", "en": "Female students' line" },
+      "path": [
+        { "px": [880, 1455] }, { "px": [930, 1430] }, { "px": [1010, 1380] },
+        { "m": [33, 205] }, { "m": [33, 92] }, { "m": [78, 84] }
+      ]
+    },
+    {
+      "id": "pink_school",
+      "color": "#D6337A",
+      "branch_of": "pink",
+      "label": { "ar": "خط الطالبات", "en": "Female students' line" },
+      "path": [
+        { "px": [1175, 1570] }, { "m": [33, 250] }, { "m": [33, 205] }, { "m": [33, 92] }, { "m": [78, 84] }
+      ]
+    }
+  ],
+  "routes": [
+    { "gender": "male", "resident": false, "start": "p71", "board": "stop_g64", "line": "green" },
+    { "gender": "male", "resident": true, "start": "m_housing", "board": "bus303", "line": "brown" },
+    { "gender": "female", "resident": true, "start": "f_housing", "board": "stop_900", "line": "pink" },
+    { "gender": "female", "resident": false, "start": "school_pk", "board": "stop_school", "line": "pink_school" }
+  ],
+  "drop_off": "b60_drop",
+  "gather": "gather"
+}

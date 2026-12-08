@@ -14,11 +14,12 @@ export function Onboarding({ onDone, editing, embedded = false }: { onDone: () =
   const [gender, setGender] = useState<Gender>(current?.gender ?? 'male')
   const [college, setCollege] = useState<CollegeCode>(current?.college ?? 'CCM')
   const [degree, setDegree] = useState<DegreeLevel>(current?.degree ?? 'bachelor')
+  const [resident, setResident] = useState(current?.resident ?? false)
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
     const g = matchGraduate({ gender, college, degree })
-    const p: Profile = { name: name.trim().slice(0, 80), gender, college, degree, graduateId: g?.graduate_id ?? null }
+    const p: Profile = { name: name.trim().slice(0, 80), gender, college, degree, graduateId: g?.graduate_id ?? null, resident }
     useStore.getState().setProfile(p)
     onDone()
   }
@@ -78,6 +79,19 @@ export function Onboarding({ onDone, editing, embedded = false }: { onDone: () =
               <label key={d} className={`seg__opt${degree === d ? ' is-on' : ''}`}>
                 <input type="radio" name="degree" value={d} checked={degree === d} onChange={() => setDegree(d)} />
                 {t(lang, d)}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        {/* signed-in graduates get this from the KFUPM portal; the manual sign-up asks it */}
+        <fieldset className="field">
+          <legend>{t(lang, 'residency')}</legend>
+          <div className="seg">
+            {([true, false] as const).map((r) => (
+              <label key={String(r)} className={`seg__opt${resident === r ? ' is-on' : ''}`}>
+                <input type="radio" name="resident" checked={resident === r} onChange={() => setResident(r)} />
+                {t(lang, r ? 'residentYes' : 'residentNo')}
               </label>
             ))}
           </div>

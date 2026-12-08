@@ -23,6 +23,8 @@ export interface Profile {
   degree: DegreeLevel
   /** id of the sample graduate whose seat/ticket data is used (mock_graduates.json) */
   graduateId: string | null
+  /** lives in KFUPM housing — from the KFUPM portal record; decides the ceremony-day route */
+  resident: boolean
 }
 
 export type MotionPref = 'system' | 'reduce' | 'full'
@@ -34,10 +36,21 @@ export interface Settings {
   quality: Quality
   sound: boolean
   fastWalk: boolean
+  /** demo: open received letters before ceremony day */
+  openLettersEarly: boolean
 }
 
 /** Bottom navigation: the Events calendar or the 3D campus journey. Not persisted. */
 export type AppTab = 'events' | 'map' | 'closet'
+
+/** Ceremony-day run-through (src/logic/dayPlayer.ts). Transient. */
+export interface DayUi {
+  step: number
+  playing: boolean
+  lineId: string
+  lineColor: string
+  finished: boolean
+}
 
 export type NavStatus = 'idle' | 'planning' | 'moving' | 'arrived' | 'stopped' | 'unreachable'
 
@@ -76,6 +89,7 @@ interface Transient {
   tab: AppTab
   /** the item that was just added to the locker (animated in once) */
   lockerNew: string | null
+  day: DayUi | null
 }
 
 interface Actions {
@@ -101,6 +115,7 @@ interface Actions {
   openLocker: (focusItem?: string | null) => void
   saveGuest: (g: Guest) => void
   removeGuest: (slot: number) => void
+  setDay: (d: DayUi | null) => void
 }
 
 export type State = Persisted & Transient & Actions
@@ -111,6 +126,7 @@ export const DEFAULT_SETTINGS: Settings = {
   quality: 'auto',
   sound: false,
   fastWalk: false,
+  openLettersEarly: false,
 }
 
 const DEFAULT_PERSISTED: Persisted = {
@@ -154,7 +170,7 @@ const COLLEGE_CODES = ['CCM', 'CEP', 'CCH', 'KBS', 'CPG', 'CDB']
 const DEGREES = ['bachelor', 'graduate']
 const isStrArr = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === 'string')
 const STATION_IDS = new Set((stationsFile as { stations: { id: string }[] }).stations.map((s) => s.id))
-const ITEM_IDS = new Set(['gown', 'invitations', 'extraInvite', 'certificate'])
+const ITEM_IDS = new Set(['gown', 'invitations', 'certificate'])
 
 /** Validates (and repairs) anything loaded from storage. Unknown/invalid fields fall back to defaults. */
 export function sanitize(raw: unknown): Persisted {
@@ -176,9 +192,11 @@ export function sanitize(raw: unknown): Persisted {
       college: p.college as CollegeCode,
       degree: p.degree as DegreeLevel,
       graduateId: typeof p.graduateId === 'string' ? p.graduateId : null,
+      resident: p.resident === true,
     }
   }
-  if (isStrArr(r.completed)) out.completed = [...new Set(r.completed)].filter((id) => STATION_IDS.has(id))
+  // the certificate station became the ceremony station: keep old saves' progress
+  if (isStrArr(r.completed)) out.completed = [...new Set(r.completed.map((id) => (id === 'certificate' ? 'ceremony' : id)))].filter((id) => STATION_IDS.has(id))
   if (isStrArr(r.collected)) out.collected = [...new Set(r.collected)].filter((id) => ITEM_IDS.has(id))
   const s = r.settings as Record<string, unknown> | undefined
   if (s && typeof s === 'object') {
@@ -187,6 +205,7 @@ export function sanitize(raw: unknown): Persisted {
     if (s.quality === 'auto' || s.quality === 'high' || s.quality === 'low') out.settings.quality = s.quality
     if (typeof s.sound === 'boolean') out.settings.sound = s.sound
     if (typeof s.fastWalk === 'boolean') out.settings.fastWalk = s.fastWalk
+    if (typeof s.openLettersEarly === 'boolean') out.settings.openLettersEarly = s.openLettersEarly
   }
   // the checkpoint must be a node that still exists in the current map
   if (typeof r.checkpoint === 'string' && NODES[r.checkpoint]) out.checkpoint = r.checkpoint
@@ -224,6 +243,7 @@ export const useStore = create<State>()(
       stadiumFallback: false,
       tab: 'events',
       lockerNew: null,
+      day: null,
 
       setProfile: (profile) => set({ profile }),
       resetProfile: () => set({ profile: null, completed: [], collected: [], checkpoint: null, guests: [] }),
@@ -265,6 +285,7 @@ export const useStore = create<State>()(
         set({ tab: 'closet', lockerNew: focusItem ?? get().lockerNew, sheetStationId: null, listOpen: false, menuOpen: false }),
       saveGuest: (g) => set({ guests: [...get().guests.filter((x) => x.slot !== g.slot), g].sort((a, b) => a.slot - b.slot) }),
       removeGuest: (slot) => set({ guests: get().guests.filter((x) => x.slot !== slot) }),
+      setDay: (day) => set({ day }),
     }),
     {
       name: SAVE_KEY,

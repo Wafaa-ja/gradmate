@@ -34,6 +34,25 @@ class Navigator {
   private inside = false
   private listeners = new Set<Listener>()
   params: MotionParams = { ...DEFAULT_MOTION }
+  private walkParams: MotionParams = { ...DEFAULT_MOTION }
+
+  // ── ceremony-day player (src/logic/dayPlayer.ts) ──
+  /** 'bus' while riding: the character model is swapped for the bus */
+  mode: 'walk' | 'bus' = 'walk'
+  /** seated in the chair */
+  seated = false
+  /** in the chair row: the figure shrinks to true size and the camera comes in close */
+  closeUp = false
+  /** the day player keeps the chase camera on between legs */
+  hold = false
+  /** frozen in place (the day player's pause) */
+  paused = false
+  /** during the run-through the stadium is shown at true size (the chairs are 1:1) */
+  get trueSize() {
+    return this.closeUp || (this.hold && this.inside)
+  }
+  /** called on arrival instead of the station logic (no sheet, no checkpoint toast) */
+  private mission: (() => void) | null = null
 
   init(nodeId: string | null) {
     const id = nodeId && NODES[nodeId] ? nodeId : START_NODE
@@ -65,9 +84,76 @@ class Navigator {
   }
 
   setSpeed(fast: boolean, reduced: boolean) {
-    this.params.maxSpeed = DEFAULT_MOTION.maxSpeed * (reduced ? 2 : fast ? 1.5 : 1)
-    this.params.accel = DEFAULT_MOTION.accel * (reduced ? 2 : fast ? 1.3 : 1)
-    this.params.decel = DEFAULT_MOTION.decel * (reduced ? 2 : fast ? 1.3 : 1)
+    this.walkParams.maxSpeed = DEFAULT_MOTION.maxSpeed * (reduced ? 2 : fast ? 1.5 : 1)
+    this.walkParams.accel = DEFAULT_MOTION.accel * (reduced ? 2 : fast ? 1.3 : 1)
+    this.walkParams.decel = DEFAULT_MOTION.decel * (reduced ? 2 : fast ? 1.3 : 1)
+    if (this.mode === 'walk' && !this.closeUp) Object.assign(this.params, this.walkParams)
+  }
+
+  /** Put the graduate somewhere without walking (start of the ceremony day, or a jump to a step). */
+  place(p: Vec3, yaw?: number) {
+    this.mission = null
+    this.moving = false
+    this.stopping = false
+    this.path = null
+    Object.assign(this.state, { x: p.x, y: p.y, z: p.z, s: 0, v: 0 })
+    if (yaw != null) this.state.yaw = yaw
+    this.inside = insideStadium(p.x, p.z)
+    useStore.getState().setInStadium(this.inside)
+    this.emit()
+  }
+
+  /**
+   * Ceremony day: follow a route to a node (walk) or exact points (walk into the chair row, or
+   * ride the bus line). `done` runs on arrival. Returns false when there is no route.
+   */
+  runTo(node: string, via: string[], done: () => void): boolean {
+    const route = routeFrom(graph, this.state, node, via)
+    if (!route) return false
+    this.startMission(buildPath(route.points, cornerRadius), 'walk', false, done)
+    return true
+  }
+
+  runPoints(points: Vec3[], mode: 'walk' | 'bus', closeUp: boolean, done: () => void) {
+    const pts = [{ x: this.state.x, y: this.state.y, z: this.state.z }, ...points]
+    this.startMission(buildPath(pts, mode === 'bus' ? () => 16 : closeUp ? () => 0.15 : cornerRadius), mode, closeUp, done)
+  }
+
+  private startMission(path: WalkPath, mode: 'walk' | 'bus', closeUp: boolean, done: () => void) {
+    this.mode = mode
+    this.closeUp = closeUp
+    this.seated = false
+    // the bus is three times the walking pace; in the chair row the graduate walks at true size
+    const k = mode === 'bus' ? 3 : closeUp ? 0.25 : 1
+    this.params.maxSpeed = this.walkParams.maxSpeed * k
+    this.params.accel = this.walkParams.accel * (mode === 'bus' ? 1.4 : closeUp ? 0.45 : 1)
+    this.params.decel = this.walkParams.decel * (mode === 'bus' ? 1.2 : closeUp ? 0.45 : 1)
+    this.params.turnRate = DEFAULT_MOTION.turnRate * (mode === 'bus' ? 0.6 : 1)
+    this.path = path
+    this.state.s = 0
+    this.goalNode = null
+    this.stationId = null
+    this.mission = done
+    this.moving = true
+    this.stopping = false
+    this.emit()
+  }
+
+  /** End the ceremony day: back to normal walking. */
+  endMission() {
+    this.mission = null
+    this.mode = 'walk'
+    this.seated = false
+    this.closeUp = false
+    this.hold = false
+    this.paused = false
+    Object.assign(this.params, this.walkParams)
+    this.params.turnRate = DEFAULT_MOTION.turnRate
+    if (this.moving) {
+      this.moving = false
+      this.path = null
+      this.emit()
+    }
   }
 
   /** Select a station as the destination. Returns 'online' when it has no physical place. */
@@ -149,11 +235,19 @@ class Navigator {
   }
 
   update(dt: number) {
+    if (this.paused) return
     if (this.skipFrames > 0) {
       this.skipFrames--
       return
     }
     if (!this.moving || !this.path) return
+    // run-through inside the stadium: true-size graduate, so a calmer pace
+    if (this.hold && this.mode === 'walk' && !this.closeUp) {
+      const k = this.inside ? 0.5 : 1
+      this.params.maxSpeed = this.walkParams.maxSpeed * k
+      this.params.accel = this.walkParams.accel * k
+      this.params.decel = this.walkParams.decel * k
+    }
     const arrived = stepMotion(this.state, this.path, dt, this.params)
     this.checkStadium()
     if (arrived) this.finish()
@@ -172,6 +266,16 @@ class Navigator {
   private finish() {
     const store = useStore.getState()
     const lang = store.settings.lang
+    if (this.mission) {
+      const done = this.mission
+      this.mission = null
+      this.moving = false
+      this.path = null
+      if (this.mode === 'bus') this.mode = 'walk'
+      this.emit()
+      done()
+      return
+    }
     this.moving = false
     const wasStopping = this.stopping
     this.stopping = false

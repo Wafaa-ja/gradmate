@@ -4,7 +4,7 @@ import { t } from '../i18n/strings'
 import { COLLEGES } from '../data/colleges'
 import { STATIONS, nowMs } from '../logic/stations'
 import { viewStation } from '../logic/localize'
-import { invitationsAvailable, inviteSlots } from '../logic/invites'
+import { INVITE_SLOTS, invitationsAvailable } from '../logic/invites'
 import { useReducedMotion } from '../logic/useMotionPref'
 import { webglAvailable } from '../logic/webgl'
 import { Icon } from '../ui/Icon'
@@ -17,8 +17,7 @@ const LockerScene = lazy(() => import('./LockerScene').then((m) => ({ default: m
 const ITEMS = [
   { id: 'gown', key: 'itemGown', station: 'gown-pickup' },
   { id: 'invitations', key: 'itemInvitations', station: 'invitations' },
-  { id: 'extraInvite', key: 'itemExtraInvite', station: 'rehearsal' },
-  { id: 'certificate', key: 'itemCertificate', station: 'certificate' },
+  { id: 'certificate', key: 'itemCertificate', station: 'ceremony' },
 ] as const
 
 /**
@@ -46,7 +45,6 @@ export function Locker() {
 
   const now = nowMs(dateOverride)
   const invitesOpen = invitationsAvailable(now, collected)
-  const slots = inviteSlots(collected)
 
   // everything behind the locker is inert (not focusable, hidden from screen readers)
   const root = useRef<HTMLDivElement>(null)
@@ -79,13 +77,12 @@ export function Locker() {
 
   const envelopes = useMemo(() => {
     const out: { slot: number; state: EnvelopeState; name: string | null }[] = []
-    for (let s = 0; s < 3; s++) {
+    for (let s = 0; s < INVITE_SLOTS; s++) {
       const g = guests.find((x) => x.slot === s)
-      const locked = !invitesOpen || s >= slots
-      out.push({ slot: s, state: locked ? 'locked' : g ? (g.sentAt ? 'sent' : 'draft') : 'blank', name: g?.name ?? null })
+      out.push({ slot: s, state: !invitesOpen ? 'locked' : g ? (g.sentAt ? 'sent' : 'draft') : 'blank', name: g?.name ?? null })
     }
     return out
-  }, [guests, invitesOpen, slots])
+  }, [guests, invitesOpen])
 
   const pick = useCallback((s: number) => setSlot(s), [])
   const has = { gown: collected.includes('gown'), certificate: collected.includes('certificate') }
@@ -150,16 +147,14 @@ export function Locker() {
 
       {slot === null && (
         <div className="locker__tray">
-          <section className="locker__invites" aria-label={t(lang, 'itemInvitations')}>
+          {/* in 3D the envelopes in the door are the control: this list shows only for the keyboard, or without 3D */}
+          <section className={`locker__invites${gl ? ' locker__invites--3d' : ''}`} aria-label={t(lang, 'itemInvitations')}>
             <p className="locker__hint">{invitesOpen ? t(lang, 'lockerHint') : t(lang, 'lockerInvitesSoon')}</p>
             <div className="env-row">
               {envelopes.map((e) => {
                 const locked = e.state === 'locked'
-                const label = e.slot === 2 ? t(lang, 'inviteExtra') : t(lang, 'inviteSlot', { n: e.slot + 1 })
-                const status =
-                  e.slot === 2 && invitesOpen && locked
-                    ? t(lang, 'inviteExtraLocked')
-                    : locked
+                const label = t(lang, 'inviteSlot', { n: e.slot + 1 })
+                const status = locked
                       ? t(lang, 'lockerUnlockAt', { station: stationTitle('invitations') })
                       : e.state === 'sent'
                         ? t(lang, 'inviteSent', { name: e.name ?? '' })

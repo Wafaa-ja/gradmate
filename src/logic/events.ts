@@ -28,7 +28,7 @@ const KIND: Record<string, EventKind> = {
   buses: 'task',
   gate: 'event',
   seating: 'event',
-  certificate: 'event',
+  ceremony: 'event',
   after: 'task',
 }
 
@@ -76,7 +76,7 @@ function daysBetween(a: number, b: number): string[] {
 function keyMomentOf(id: string): CalItem['keyMoment'] {
   const m = DATA.meta
   if (id === 'rehearsal') return { start: riyadhTime(`${m.rehearsal.date}T${m.rehearsal.start}`), end: riyadhTime(`${m.rehearsal.date}T${m.rehearsal.end}`) }
-  if (id === 'certificate') return { start: riyadhTime(`${m.ceremony.date}T${m.ceremony.start}`), end: null }
+  if (id === 'ceremony') return { start: riyadhTime(`${m.ceremony.date}T${m.ceremony.start}`), end: null }
   return null
 }
 

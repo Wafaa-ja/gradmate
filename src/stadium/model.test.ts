@@ -4,7 +4,7 @@ import { findSeat,profileZone,eligibleZone,zoneColor,type SeatingData } from './
 const data:SeatingData=seating
 describe('Blender v04 seating integration',()=>{
   it('allows only the allocated gender, college and degree section',()=>{
-    const profile={name:'Test',graduateId:null,college:'KBS',gender:'female',degree:'bachelor'} as const
+    const profile={name:'Test',graduateId:null,resident:false,college:'KBS',gender:'female',degree:'bachelor'} as const
     expect(eligibleZone(profile,'Female undergraduate | Business')).toBe(true)
     expect(eligibleZone(profile,'Female postgraduate | Business')).toBe(false)
     expect(eligibleZone(profile,'Male | Business')).toBe(false)
@@ -24,7 +24,7 @@ describe('Blender v04 seating integration',()=>{
     for(const college of ['CCM','CEP','CCH','KBS','CPG','CDB'] as const)
       for(const gender of ['male','female'] as const)
         for(const degree of ['bachelor','graduate'] as const)
-          expect(data.zones.some(z=>z.id===profileZone({name:'Test',graduateId:null,college,gender,degree}))).toBe(true)
+          expect(data.zones.some(z=>z.id===profileZone({name:'Test',graduateId:null,resident:false,college,gender,degree}))).toBe(true)
   })
   it('does not silently substitute a missing assigned seat',()=>{
     expect(findSeat(data,'Male | Business',999,999)).toBeNull()

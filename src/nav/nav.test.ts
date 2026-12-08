@@ -83,8 +83,10 @@ describe('routing', () => {
     expect(['R_e30', 'R_e0']).toContain(r.nodes[0])
   })
 
-  it('certificate route follows the procession sequence to the stage', () => {
-    const r = routeFrom(g, nodeVec(NODES[seatNodeId('zone_male__business')]), 'stage_top', PROCESSION_SEQUENCE)!
+  it('a procession route follows the procession sequence in order, and stays off the stage', () => {
+    const r = routeFrom(g, nodeVec(NODES[seatNodeId('zone_male__business')]), 'pexit_out', PROCESSION_SEQUENCE)!
+    // the west lane runs at x = −43.5; the stage steps start beyond it
+    expect(Math.min(...r.points.map((p) => p.x))).toBeGreaterThanOrEqual(-43.5)
     const idx = PROCESSION_SEQUENCE.map((id) => r.nodes.indexOf(id))
     expect(idx.every((i) => i >= 0)).toBe(true)
     expect([...idx].sort((a, b) => a - b)).toEqual(idx)
@@ -118,7 +120,7 @@ describe('path smoothing', () => {
   })
 
   it('interpolates ground height (stage steps)', () => {
-    const path = buildPath([nodeVec(NODES.stage_front), nodeVec(NODES.stage_foot), nodeVec(NODES.stage_top)], () => 0.5)
+    const path = buildPath([{ x: -43.5, y: 0, z: 0 }, { x: -45.4, y: 0, z: 0 }, { x: -50.6, y: 1.3, z: 0 }], () => 0.5)
     const s = { x: 0, y: 0, z: 0, tx: 0, tz: 1 }
     sampleAt(path, path.length, s)
     expect(s.y).toBeCloseTo(1.3, 5)
