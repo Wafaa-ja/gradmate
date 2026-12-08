@@ -1,0 +1,116 @@
+/* KFUPM Central Authentication Service look: white page, centred mark, square fields, a small green
+   button and a dark grey footer. `.cas` re-points the app's colour variables, so shared controls
+   inside it follow without their own rules. */
+.cas {
+  --turquoise: #167d42;
+  --turquoise-d: #0f5f31;
+  --ink: #111111;
+  --ink-2: #555555;
+  --surface: #ffffff;
+  --surface-2: #f2f2f2;
+  --line: #bbbbbb;
+  --font: 'Segoe UI', 'IBM Plex Sans Arabic', Helvetica, Arial, sans-serif;
+  --font-display: var(--font);
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--font);
+}
+.cas h2 {
+  font-size: 17px;
+  font-weight: 400;
+  outline: none;
+}
+.cas :focus-visible {
+  outline: 2px solid var(--turquoise);
+  border-radius: 0;
+}
+
+.cas__brand {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding-block: 8px 12px;
+  text-align: center;
+}
+.cas__logo {
+  width: 72px;
+  fill: #107c41;
+}
+.cas__word {
+  margin: 0;
+  font-size: clamp(15px, 4.6vw, 20px);
+  font-weight: 600;
+  line-height: 1.3;
+  color: #444;
+}
+.cas__word span {
+  color: #107c41;
+}
+.cas__demo {
+  margin-top: -10px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+/* fields: square, thin grey border; the label is the placeholder's job on the real page, but it
+   stays visible here */
+.cas .field input,
+.cas .field select,
+.cas textarea {
+  border: 1px solid var(--line);
+  border-radius: 0;
+}
+.cas .field input,
+.cas .field select {
+  min-height: 56px;
+}
+.cas .field input:focus,
+.cas .field select:focus,
+.cas textarea:focus {
+  border-color: #555;
+}
+.cas input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.cas .field > span,
+.cas .field legend {
+  font-weight: 400;
+}
+
+.cas .btn,
+.cas .seg,
+.cas .seg__opt,
+.cas .note,
+.cas .pl__recipient,
+.cas .pl__result,
+.cas .pl__swatch {
+  border-radius: 0;
+}
+/* the sign-in button is small and sits at the start of the line, not full width */
+.cas .cas__submit {
+  justify-self: start;
+  min-width: 104px;
+  min-height: 44px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 0;
+  background: var(--turquoise);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.cas .cas__submit:hover:not(:disabled) {
+  background: var(--turquoise-d);
+}
+.cas .cas__submit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.cas__foot {
+  margin: 0;
+  padding: 20px 28px;
+  background: #444;
+  color: #fff;
+  font-size: 12.5px;
+}

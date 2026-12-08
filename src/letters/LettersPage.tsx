@@ -17,6 +17,7 @@ import {
   type Sender,
 } from '../logic/letters'
 import { Icon } from '../ui/Icon'
+import { CasBrand } from '../ui/CasBrand'
 import { LetterCard } from './LetterCard'
 
 type Step = 'signin' | 'find' | 'write' | 'preview' | 'done'
@@ -138,9 +139,13 @@ function LettersFlow() {
   )
 
   return (
-    <div ref={root} className="pl" role="dialog" aria-modal="true" aria-labelledby="pl-title">
+    <div ref={root} className="pl cas" role="dialog" aria-modal="true" aria-labelledby="pl-title">
       <div className="pl__wrap">
+        <button type="button" className="pl__x" onClick={close} aria-label={t(lang, 'close')}>
+          <Icon name="close" />
+        </button>
         <header className="pl__head">
+          <CasBrand badge={t(lang, 'demoBadge')} />
           <div>
             <p className="eyebrow pl__brand">
               <span className="pl__mark" aria-hidden="true">
@@ -152,9 +157,6 @@ function LettersFlow() {
               {t(lang, title[step])}
             </h2>
           </div>
-          <button type="button" className="icon-btn" onClick={close} aria-label={t(lang, 'close')}>
-            <Icon name="close" />
-          </button>
         </header>
 
         {sender && step !== 'signin' && step !== 'done' && (
@@ -187,7 +189,7 @@ function LettersFlow() {
               />
             </label>
             {alert}
-            <button type="submit" className="btn btn--primary btn--block">
+            <button type="submit" className="cas__submit">
               {t(lang, 'loginBtn')}
             </button>
             <p className="fine">{t(lang, 'plMockNote', { id: GRADUATES[1].student_id })}</p>
@@ -290,7 +292,6 @@ function LettersFlow() {
               <Icon name="check" size={34} />
             </span>
             <p role="status">{t(lang, 'plDoneBody', { name: to.name })}</p>
-            <p className="fine">{t(lang, 'plDemoNote')}</p>
             <div className="pl__actions">
               <button type="button" className="btn btn--ghost" onClick={another}>
                 {t(lang, 'plAnother')}
@@ -302,6 +303,7 @@ function LettersFlow() {
           </div>
         )}
       </div>
+      <p className="cas__foot">{t(lang, 'plDemoNote')}</p>
     </div>
   )
 }

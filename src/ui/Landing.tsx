@@ -6,6 +6,7 @@ import { COLLEGES } from '../data/colleges'
 import type { Graduate } from '../data/types'
 import { Onboarding } from './Onboarding'
 import { Icon } from './Icon'
+import { CasBrand } from './CasBrand'
 import './landing.css'
 
 /**
@@ -149,18 +150,14 @@ function PortalDialog({ initial, onClose }: { initial: 'login' | 'signup'; onClo
 
   return (
     <div className="pscrim" onClick={(e) => e.target === e.currentTarget && !busy && onClose()}>
-      <section className="portal" role="dialog" aria-modal="true" aria-labelledby="portal-title">
+      <section className="portal cas" role="dialog" aria-modal="true" aria-labelledby="portal-title">
+        <button type="button" className="portal__x" onClick={onClose} aria-label={t(lang, 'close')} disabled={busy}>
+          <Icon name="close" />
+        </button>
+        <div className="portal__scroll">
         <header className="portal__head">
-          <span className="lp__mark" aria-hidden="true">
-            <Icon name="cap" size={18} />
-          </span>
-          <div className="portal__name">
-            <h2 id="portal-title">{t(lang, 'portalTitle')}</h2>
-            <span className="portal__demo">{t(lang, 'demoBadge')}</span>
-          </div>
-          <button type="button" className="portal__x" onClick={onClose} aria-label={t(lang, 'close')} disabled={busy}>
-            <Icon name="close" />
-          </button>
+          <CasBrand badge={t(lang, 'demoBadge')} />
+          <h2 id="portal-title">{t(lang, 'casSignIn')}</h2>
         </header>
 
         <div className="portal__tabs" role="tablist">
@@ -196,7 +193,7 @@ function PortalDialog({ initial, onClose }: { initial: 'login' | 'signup'; onClo
                 <Icon name="alert" size={18} /> {t(lang, 'loginNotFound')}
               </p>
             )}
-            <button type="submit" className="lp__btn lp__btn--solid lp__btn--block" disabled={busy} aria-busy={busy}>
+            <button type="submit" className="cas__submit" disabled={busy} aria-busy={busy}>
               {busy ? t(lang, 'connecting') : t(lang, 'loginBtn')}
             </button>
 
@@ -222,13 +219,14 @@ function PortalDialog({ initial, onClose }: { initial: 'login' | 'signup'; onClo
                 </li>
               ))}
             </ul>
-            <p className="portal__note">{t(lang, 'portalNote')}</p>
           </form>
         ) : (
           <div className="portal__body">
             <Onboarding embedded editing={false} onDone={() => {}} />
           </div>
         )}
+        <p className="cas__foot">{t(lang, 'portalNote')}</p>
+        </div>
       </section>
     </div>
   )
