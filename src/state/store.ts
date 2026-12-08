@@ -90,6 +90,8 @@ interface Transient {
   /** the item that was just added to the locker (animated in once) */
   lockerNew: string | null
   day: DayUi | null
+  /** the calendar item whose sheet is open (the header's bell can open one from any tab) */
+  eventOpenId: string | null
 }
 
 interface Actions {
@@ -116,6 +118,8 @@ interface Actions {
   saveGuest: (g: Guest) => void
   removeGuest: (slot: number) => void
   setDay: (d: DayUi | null) => void
+  /** opens a calendar item's sheet, switching to the calendar; null closes it */
+  openEvent: (id: string | null) => void
 }
 
 export type State = Persisted & Transient & Actions
@@ -244,6 +248,7 @@ export const useStore = create<State>()(
       tab: 'events',
       lockerNew: null,
       day: null,
+      eventOpenId: null,
 
       setProfile: (profile) => set({ profile }),
       resetProfile: () => set({ profile: null, completed: [], collected: [], checkpoint: null, guests: [] }),
@@ -286,6 +291,10 @@ export const useStore = create<State>()(
       saveGuest: (g) => set({ guests: [...get().guests.filter((x) => x.slot !== g.slot), g].sort((a, b) => a.slot - b.slot) }),
       removeGuest: (slot) => set({ guests: get().guests.filter((x) => x.slot !== slot) }),
       setDay: (day) => set({ day }),
+      openEvent: (eventOpenId) => {
+        if (eventOpenId) get().setTab('events')
+        set({ eventOpenId, menuOpen: false })
+      },
     }),
     {
       name: SAVE_KEY,

@@ -249,17 +249,110 @@ h3 {
 }
 
 /* ───────── HUD ───────── */
-.hud-top {
+/* ───────── the one header (every tab) ───────── */
+.apphead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.apphead__who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: var(--tap);
+  padding: 6px;
+  padding-inline-end: 14px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.apphead__avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid var(--yellow);
+  object-fit: cover;
+  flex: none;
+}
+.apphead__txt {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  line-height: 1.3;
+}
+.apphead__hi,
+.apphead__college {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* mixed weights, as in the brand guide's headline samples: "Hi," Regular + name Black */
+.apphead__hi {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 400;
+}
+.apphead__hi b {
+  font-weight: 900;
+}
+.apphead__college {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--turquoise-d);
+}
+.apphead__meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.apphead__meta .progress {
+  width: 56px;
+  flex: none;
+}
+.apphead__bell {
+  position: relative;
+  width: var(--tap);
+  height: var(--tap);
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  cursor: pointer;
+}
+.apphead__dot {
+  position: absolute;
+  top: 12px;
+  inset-inline-end: 13px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #7b2635;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+/* over the map: same spot as on the calendar and the closet */
+.apphead--float {
   position: absolute;
   top: calc(10px + var(--safe-t));
   inset-inline: 10px;
   z-index: 30;
-  display: flex;
-  align-items: center;
-  gap: 8px;
   pointer-events: none;
 }
-.hud-top > * {
+.apphead--float > * {
   pointer-events: auto;
 }
 /* a small ☰ on the avatar says it opens the menu */
@@ -297,53 +390,6 @@ button.chip {
   border: 0;
   font-size: 13.5px;
 }
-.chip--profile {
-  padding-inline-start: 6px;
-}
-.chip__stack {
-  display: grid;
-  gap: 4px;
-  text-align: start;
-}
-.chip__stack strong {
-  font-size: 13.5px;
-}
-.chip__stack {
-  min-width: 0;
-}
-.chip__greet,
-.chip__college {
-  max-width: 210px;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.chip__college {
-  font-size: 12px;
-  color: var(--turquoise-d);
-  font-weight: 500;
-}
-.chip__progress {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.chip__count {
-  font-size: 11.5px;
-  font-weight: 600;
-  opacity: 0.75;
-  font-variant-numeric: tabular-nums;
-}
-@media (max-width: 420px) {
-  .chip__greet,
-  .chip__college {
-    max-width: 180px;
-  }
-}
-.chip--count {
-  color: var(--turquoise-d);
-  font-weight: 700;
-}
 .avatar {
   width: 36px;
   height: 36px;
@@ -368,11 +414,6 @@ button.chip {
   background: linear-gradient(90deg, var(--green), var(--turquoise));
   border-radius: inherit;
   transition: width 0.4s;
-}
-@media (max-width: 420px) {
-  .chip--count {
-    display: none;
-  }
 }
 
 .hud-zoom {
@@ -1253,13 +1294,21 @@ button.chip {
   opacity: 0;
   pointer-events: none;
 }
+
 .locker__top {
   position: absolute;
-  top: calc(12px + var(--safe-t));
-  inset-inline: 12px;
+  top: calc(10px + var(--safe-t));
+  inset-inline: 10px;
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+.locker__head {
+  justify-self: stretch;
   display: flex;
   align-items: flex-start;
   gap: 10px;
+  padding-inline: 2px;
 }
 .locker__title {
   flex: 1;
@@ -2717,10 +2766,6 @@ button.chip {
     gap: 4px;
     padding: 6px;
   }
-}
-.chip__greet + .chip__college {
-  white-space: normal;
-  line-height: 1.25;
 }
 
 .menu__demo > summary {

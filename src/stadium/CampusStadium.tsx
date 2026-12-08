@@ -16,6 +16,8 @@ export function CampusStadium(){
   const data=useMemo(()=>JSON.parse(json) as SeatingData,[json])
   const profile=useStore(s=>s.profile)
   const selected=useStadiumView(s=>s.zone)
+  const mine=profile?profileZone(profile):''
+  const highlight=useMemo(()=>mine?{zone:mine}:undefined,[mine])
   return <StadiumGeometry data={data} zone={selected??(profile?profileZone(profile):'')}
-    onZone={zone=>{if(profile)useStadiumView.getState().show(zone)}} lod={LOD}/>
+    onZone={zone=>{if(profile)useStadiumView.getState().show(zone)}} lod={LOD} highlight={highlight}/>
 }

@@ -70,7 +70,7 @@ function Explorer(){
         {data&&!no3d?<PreviewBoundary message={text('تعذر تحميل العرض ثلاثي الأبعاد. يمكنك استخدام قائمة المقاعد.','The 3D preview could not load. You can still use the seat list.')}>
           <Suspense fallback={<div className="stadium-status" role="status">{text('جارٍ تحميل الاستاد…','Loading stadium…')}</div>}>
             <Canvas dpr={[1,1.5]} camera={{position:[90,130,95],fov:50,near:.015,far:1000}} gl={{antialias:true}} aria-label={text('استاد الجامعة — عرض المقاعد','University stadium — seating preview')}>
-              <StadiumScene data={data} selected={selected} zone={zone} mode={mode} onSelect={select} onZone={chooseZone} reduced={reduced}/>
+              <StadiumScene data={data} selected={selected} zone={zone} mode={mode} onSelect={select} onZone={chooseZone} reduced={reduced} mine={profileZone(profile)} label={selected?text(`مقعدك · الصف ${selected.row} · المقعد ${selected.number}`,`Your seat · Row ${selected.row} · Seat ${selected.number}`):undefined}/>
             </Canvas>
           </Suspense>
         </PreviewBoundary>:<div className="stadium-status" role={error?'alert':'status'}>{error?text('تعذر تحميل المقاعد. أغلق العرض وحاول مرة أخرى.','Seats could not load. Close and retry.'):no3d?text('العرض ثلاثي الأبعاد غير متاح — استخدم قائمة المقاعد.','3D is unavailable — use the seat list.'):text('جارٍ تجهيز المقاعد…','Preparing seats…')}</div>}
@@ -78,6 +78,7 @@ function Explorer(){
           <button className={mode==='overview'?'active':''} onClick={()=>setMode('overview')}>{text('المخطط ثلاثي الأبعاد','3D seating plan')}</button>
           <button className={mode==='seat'?'active':''} disabled={!selected||no3d} onClick={()=>setMode('seat')}>{text('المشهد من المقعد','View from seat')}</button>
         </div>
+        <div className="stadium-legend" aria-hidden="true"><span><i className="is-section"/>{text('قسم كليتك','Your college')}</span>{selected&&<span><i className="is-row"/>{text('صفك','Your row')}</span>}</div>
         <p className="stadium-hint">{mode==='seat'?text('اسحب للنظر حولك · المنصة غرباً','Drag to look around · Stage to the west'):text('اسحب للدوران · قرّب بإصبعين · اضغط على كرسي','Drag to orbit · Pinch to zoom · Tap a chair')}</p>
       </div>
       <aside className="stadium-panel">

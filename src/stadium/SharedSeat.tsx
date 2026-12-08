@@ -9,6 +9,7 @@ import { useReducedMotion } from '../logic/useMotionPref'
 import { webglAvailable } from '../logic/webgl'
 import { findSeat, zoneLabel, type SeatingData } from './model'
 import { StadiumScene } from './StadiumScene'
+import './stadium.css'
 
 class Boundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
   state = { failed: false }
@@ -80,7 +81,7 @@ export default function SharedSeat({ seat, onClose }: { seat: Shared; onClose: (
                 <Boundary fallback={no3d}>
                   <Suspense fallback={null}>
                     <Canvas dpr={[1, 1.5]} camera={{ position: [90, 130, 95], fov: 50, near: 0.015, far: 1000 }}>
-                      <StadiumScene data={data} selected={chair} zone={seat.zone} mode={mode} onSelect={() => {}} onZone={() => {}} reduced={reduced} />
+                      <StadiumScene data={data} selected={chair} zone={seat.zone} mode={mode} onSelect={() => {}} onZone={() => {}} reduced={reduced} mine={seat.zone} label={t(lang, 'sharedSeatTag', { name: seat.name, row: seat.row, seat: seat.number })} />
                     </Canvas>
                   </Suspense>
                 </Boundary>

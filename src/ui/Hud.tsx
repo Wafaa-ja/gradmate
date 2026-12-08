@@ -1,16 +1,16 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from '../state/store'
 import { t } from '../i18n/strings'
-import { CEREMONY_AT, STATIONS, nowMs, resolveDestination, todayStation } from '../logic/stations'
+import { nowMs, resolveDestination, todayStation } from '../logic/stations'
 import { viewStation } from '../logic/localize'
 import { selectStation, skipWalking, stopWalking } from '../logic/actions'
 import { cameraBus } from '../scene/cameraBus'
-import { COLLEGES } from '../data/colleges'
 import { Icon } from './Icon'
 import { stationIcon } from './stationIcon'
 import { DayCta, DayPanel } from './DayPanel'
+import { AppHeader } from './AppHeader'
 
-/** Minimal HUD: progress + countdown on top, today's station and travel controls at the bottom. */
+/** Minimal HUD: the shared header on top, today's station and travel controls at the bottom. */
 export function Hud() {
   const lang = useStore((s) => s.settings.lang)
   const profile = useStore((s) => s.profile)!
@@ -43,42 +43,11 @@ export function Hud() {
   const today = todayStation(now)
   const todayView = viewStation(today, lang, profile.gender)
   const todayWalks = !!resolveDestination(today.id, profile)
-  const days = Math.ceil((CEREMONY_AT - now) / 86_400_000)
-  const countdown = days > 0 ? t(lang, 'countdown', { d: days }) : days === 0 ? t(lang, 'countdownToday') : t(lang, 'countdownPast')
-  const done = completed.filter((c) => STATIONS.some((s) => s.id === c)).length
   const moving = navStatus === 'moving'
-  // "هلا بالخريج <name>" + the college, so name and college are visible on every screen (brief, p. 7)
-  const greeting = t(lang, profile.gender === 'female' ? 'greetFemale' : 'greetMale', { name: profile.name.trim().split(/\s+/)[0] ?? '' }).trim()
-  const college = COLLEGES[profile.college][lang === 'ar' ? 'ar' : 'en']
 
   return (
     <>
-      <header className="hud-top" ref={header}>
-        <button type="button" className="chip chip--profile" onClick={() => useStore.getState().setMenuOpen(true)} aria-haspopup="dialog" title={t(lang, 'menu')}>
-          <span className="menu-avatar" aria-hidden="true">
-            <span className="avatar" style={{ background: COLLEGES[profile.college].color }}>
-              {(profile.name || 'خ').slice(0, 1)}
-            </span>
-            <span className="menu-badge">
-              <Icon name="menu" size={11} />
-            </span>
-          </span>
-          <span className="sr-only">{t(lang, 'menu')}: </span>
-          <span className="chip__stack">
-            <strong className="chip__greet">{greeting}</strong>
-            <span className="chip__college">{college}</span>
-            <span className="chip__progress" title={t(lang, 'progress', { n: done, total: STATIONS.length })}>
-              <span className="progress" aria-hidden="true">
-                <span style={{ width: `${(done / STATIONS.length) * 100}%` }} />
-              </span>
-              <span className="chip__count">{t(lang, 'progressShort', { n: done, total: STATIONS.length })}</span>
-            </span>
-          </span>
-        </button>
-        <span className="chip chip--count" role="timer" aria-live="off">
-          <Icon name="cap" /> {countdown}
-        </span>
-      </header>
+      <AppHeader ref={header} className="apphead--float" />
 
       {!webglFailed && !dayOn && (
         <div className="hud-zoom" role="group" aria-label={t(lang, 'stationMap')}>
