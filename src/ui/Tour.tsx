@@ -34,7 +34,6 @@ export const useTour = create<{ open: boolean; started: boolean; show: () => voi
  */
 type Step = { tab: AppTab; target: string; title: Key; body: Key }
 export const TOUR_STEPS: Step[] = [
-  { tab: 'events', target: '.gtoday', title: 'tut1Title', body: 'tut1Body' },
   { tab: 'events', target: '.kcal__grid', title: 'tut2Title', body: 'tut2Body' },
   { tab: 'map', target: '.today__main', title: 'tut3Title', body: 'tut3Body' },
   { tab: 'map', target: '.today__list', title: 'tut4Title', body: 'tut4Body' },

@@ -66,7 +66,10 @@ export function Experience() {
           console.warn('[GradMate] WebGL context lost; waiting for it to come back')
           giveUp = window.setTimeout(() => useStore.getState().setWebglFailed(true), 3000)
         })
-        canvas.addEventListener('webglcontextrestored', () => window.clearTimeout(giveUp))
+        canvas.addEventListener('webglcontextrestored', () => {
+          window.clearTimeout(giveUp)
+          useStore.getState().setWebglFailed(false)
+        })
       }}
       // R3F puts these on its wrapper div: a labelled region is valid ARIA and keeps the pin buttons inside reachable
       role="region"

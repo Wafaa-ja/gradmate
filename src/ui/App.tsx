@@ -1,5 +1,5 @@
 import { useStadiumView } from '../stadium/state'
-import { Component, lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react'
+import { Component, Fragment, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useStore } from '../state/store'
 import { t } from '../i18n/strings'
 import { Hud } from './Hud'
@@ -28,17 +28,33 @@ const SharedSeat = lazy(() => import('../stadium/SharedSeat'))
 const StadiumExplorer = lazy(() => import('../stadium/StadiumExplorer'))
 const Experience = lazy(() => import('../scene/Experience').then((m) => ({ default: m.Experience })))
 
-class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
-  state = { failed: false }
+/**
+ * Catches a 3D scene that throws while it builds. Right after sign-in the scene, its models and the
+ * stadium all load at once and one of them can fail the first time (slow network, a busy GPU), which
+ * used to leave the map off until a page refresh. So it rebuilds the scene by itself (twice, a moment
+ * apart) and only then shows the "3D unavailable" banner.
+ */
+const SCENE_RETRIES = 2
+class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean; attempt: number }> {
+  state = { failed: false, attempt: 0 }
+  private timer = 0
   static getDerivedStateFromError() {
     return { failed: true }
   }
   componentDidCatch(e: unknown) {
     console.error('[GradMate] 3D scene failed', e)
-    useStore.getState().setWebglFailed(true)
+    if (this.state.attempt < SCENE_RETRIES) {
+      this.timer = window.setTimeout(() => this.setState((s) => ({ failed: false, attempt: s.attempt + 1 })), 800 * (this.state.attempt + 1))
+    } else {
+      useStore.getState().setWebglFailed(true)
+    }
+  }
+  componentWillUnmount() {
+    window.clearTimeout(this.timer)
   }
   render() {
-    return this.state.failed ? null : this.props.children
+    // a new key per attempt: the scene is built again from scratch, with a fresh WebGL context
+    return this.state.failed ? null : <Fragment key={this.state.attempt}>{this.props.children}</Fragment>
   }
 }
 
@@ -78,6 +94,19 @@ export function App() {
   useEffect(() => {
     if (!gl) useStore.getState().setWebglFailed(true)
   }, [gl])
+
+  // The map lost its WebGL context (or failed to build) right after sign-in and did not get it back:
+  // rebuild it with a fresh context by itself, twice, before leaving the "3D unavailable" banner up.
+  const autoRetries = useRef(0)
+  useEffect(() => {
+    if (!webglFailed || !gl || autoRetries.current >= 2) return
+    const id = setTimeout(() => {
+      autoRetries.current += 1
+      setSceneKey((k) => k + 1)
+      useStore.getState().setWebglFailed(false)
+    }, 1000)
+    return () => clearTimeout(id)
+  }, [webglFailed, gl])
 
   const no3d = !gl || webglFailed
 

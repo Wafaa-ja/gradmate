@@ -1,4 +1,4 @@
-import { forwardRef, Suspense, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { Component, forwardRef, Suspense, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
@@ -31,6 +31,20 @@ const MODEL_URL = {
 } as const
 useGLTF.preload(MODEL_URL.male)
 useGLTF.preload(MODEL_URL.female)
+
+/** If a graduate model cannot load, show the drawn figure instead of failing the whole map. */
+class ModelBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  componentDidCatch(e: unknown) {
+    console.warn('[GradMate] graduate model failed to load; using the drawn figure', e)
+  }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children
+  }
+}
 
 function GraduateModel({ gender }: { gender: 'male' | 'female' }) {
   const { scene } = useGLTF(MODEL_URL[gender])
@@ -151,9 +165,11 @@ export function Character() {
 
       <group ref={figureRef} scale={CHARACTER_SCALE}>
         <group ref={body}>
-          <Suspense fallback={<primitive object={figure} />}>
-            <GraduateModel gender={gender} />
-          </Suspense>
+          <ModelBoundary fallback={<primitive object={figure} />}>
+            <Suspense fallback={<primitive object={figure} />}>
+              <GraduateModel gender={gender} />
+            </Suspense>
+          </ModelBoundary>
         </group>
         {/* x-ray silhouette: visible only through occluders */}
         <mesh material={xray} position-y={0.95} renderOrder={100}>

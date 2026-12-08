@@ -250,8 +250,9 @@ export const useStore = create<State>()(
       day: null,
       eventOpenId: null,
 
-      setProfile: (profile) => set({ profile }),
-      resetProfile: () => set({ profile: null, completed: [], collected: [], checkpoint: null, guests: [] }),
+      // the calendar is the home page: every sign-in starts there
+      setProfile: (profile) => set({ profile, tab: 'events' }),
+      resetProfile: () => set({ profile: null, completed: [], collected: [], checkpoint: null, guests: [], tab: 'events' }),
       toggleComplete: (stationId, item) => {
         const { completed, collected } = get()
         if (completed.includes(stationId)) {
