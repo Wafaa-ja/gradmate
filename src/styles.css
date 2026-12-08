@@ -3098,3 +3098,114 @@ button.chip {
 .pl .btn--ghost {
   border-radius: 999px;
 }
+
+/* ---- invitation form: same look as رسائل بترولية (white floating card, gradient edge,
+   green icon mark, soft grey fields, pill buttons with a gold ✦) ---- */
+.letter__paper {
+  overflow-x: hidden;
+  border: 2px solid transparent;
+  border-radius: 26px 26px 20px 20px;
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    linear-gradient(160deg, var(--blue), var(--green) 45%, var(--turquoise) 75%, var(--yellow)) border-box;
+  box-shadow: 0 -16px 50px rgba(12, 46, 49, 0.35), 0 2px 6px rgba(17, 95, 102, 0.08);
+}
+.ihero {
+  color: var(--ink);
+  background: none;
+  border-radius: 24px 24px 0 0;
+  padding: 20px 20px 10px;
+}
+.ihero::after,
+.ihero__tower,
+.ihero__confetti {
+  display: none;
+}
+/* the seal becomes the green mark of the letters page */
+.ihero__seal {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  color: #fff;
+  background: linear-gradient(145deg, var(--green), var(--turquoise));
+  box-shadow: 0 6px 14px rgba(0, 151, 103, 0.3);
+  transform: none;
+}
+.ihero__seal b {
+  font-size: 11px;
+}
+.ihero__eyebrow {
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 700;
+}
+.ihero h2 {
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 600;
+  text-shadow: none;
+}
+.ihero__sub {
+  color: var(--ink-2);
+  opacity: 1;
+}
+.ihero__close {
+  background: #f1f5f3;
+  color: var(--ink-2);
+  border: 0;
+  box-shadow: none;
+}
+/* gold sparkle on the card corner, like the letters card */
+.letter__paper::before {
+  content: '✦';
+  position: absolute;
+  inset-inline-end: 28px;
+  top: 8px;
+  z-index: 1;
+  color: var(--yellow);
+  font-size: 18px;
+  text-shadow: 0 0 10px rgba(240, 186, 79, 0.6);
+  pointer-events: none;
+}
+.letter__section {
+  color: var(--green);
+}
+.letter input:not([type='radio']):not([type='checkbox']),
+.letter textarea {
+  background: #f5f8f6;
+  border: 1.5px solid #dbe6e0;
+  border-radius: 14px;
+}
+.letter input:not([type='radio']):not([type='checkbox']):focus,
+.letter textarea:focus {
+  background: #fff;
+  border-color: var(--green);
+  box-shadow: 0 0 0 4px rgba(0, 151, 103, 0.12);
+}
+.letter .seg {
+  background: #f1f5f3;
+  border-radius: 999px;
+}
+.letter .seg__opt {
+  position: relative; /* keeps its hidden radio inside it (it used to widen the form sideways) */
+  border-radius: 999px;
+}
+.letter .btn--send {
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--green), var(--turquoise));
+  box-shadow: 0 10px 22px rgba(0, 151, 103, 0.3);
+}
+.letter .btn--send::before {
+  content: '✦';
+  color: var(--yellow);
+}
+.letter .btn--ghost,
+.letter .btn--danger-ghost {
+  border-radius: 999px;
+}
+.letter details,
+.letter .check {
+  background: #f5f8f6;
+  border: 1.5px solid #dbe6e0;
+  border-radius: 14px;
+}
