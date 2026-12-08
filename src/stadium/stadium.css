@@ -4,3 +4,10 @@
 /* ceremony day: "Find my seat" — confirm the chosen chair */
 .stadium-explorer .stadium-sit{position:sticky;bottom:0;z-index:2;margin-bottom:8px;min-height:52px;font-weight:700;background:#cf9b2e;border-color:#cf9b2e;color:#10363a;box-shadow:0 6px 18px #cf9b2e40}
 .stadium-explorer .stadium-secondary{width:100%}
+/* "your seat" label above the beacon, and the section/row legend */
+.seat-tag{unicode-bidi:plaintext;white-space:nowrap;font:700 13px/1.2 inherit;color:#3d2a00;background:#ffc53d;padding:7px 12px;border-radius:999px;box-shadow:0 4px 14px #0003;transform:translateY(-6px)}
+.stadium-legend{position:absolute;top:70px;inset-inline-start:12px;display:flex;flex-direction:column;gap:6px;background:#ffffffe6;padding:8px 12px;border-radius:12px;font-size:12px;box-shadow:0 4px 16px #163a401a;pointer-events:none}
+.stadium-legend span{display:flex;align-items:center;gap:8px}
+.stadium-legend i{width:14px;height:14px;border-radius:4px}.stadium-legend .is-section{background:#5ec8be}.stadium-legend .is-row{background:#ffc53d}
+.shared__view{position:relative;direction:ltr}
+@media(max-width:700px){.stadium-legend{top:56px;font-size:11px;padding:6px 10px}}

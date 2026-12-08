@@ -52,7 +52,10 @@ export function viewStation(s: Station, lang: Lang, gender: Gender | undefined):
     bring: pick(e.bring, s.bring),
     deadlineLabel: s.next_deadline ? pick(e.next_deadline, s.next_deadline.label) : null,
     deadlineAt: s.next_deadline?.at ?? null,
-    links: s.links.map((l, i) => ({ url: l.url, label: lang === 'en' && e.links?.[i] ? e.links[i] : l.label })),
+    // the supplied data holds example.com placeholders: hidden until the real addresses replace them
+    links: s.links
+      .map((l, i) => ({ url: l.url, label: lang === 'en' && e.links?.[i] ? e.links[i] : l.label }))
+      .filter((l) => !l.url.startsWith('https://example.com/')),
     note: s.note ? pick(e.note, s.note) : null,
     rules: s.rules ? pick(e.rules, s.rules) : [],
     details: arDetails ? (lang === 'en' && enDetails ? { ...arDetails, ...enDetails } : arDetails) : null,

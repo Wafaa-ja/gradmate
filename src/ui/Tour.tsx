@@ -40,7 +40,7 @@ export const TOUR_STEPS: Step[] = [
   { tab: 'map', target: '.today__list', title: 'tut4Title', body: 'tut4Body' },
   { tab: 'map', target: '.hud-daycta', title: 'tut5Title', body: 'tut5Body' },
   { tab: 'closet', target: '.locker__count', title: 'tut6Title', body: 'tut6Body' },
-  { tab: 'events', target: '.ehead__who', title: 'tut7Title', body: 'tut7Body' },
+  { tab: 'events', target: '.apphead__who', title: 'tut7Title', body: 'tut7Body' },
 ]
 
 /**

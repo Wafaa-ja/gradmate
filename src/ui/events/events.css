@@ -48,55 +48,11 @@
   scroll-margin-top: 12px;
 }
 
-/* header */
-.ehead {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  min-height: 56px;
+/* the shared header sits where it does on the map: 10px in from the top and the sides */
+.events > .apphead {
+  padding: 10px 10px 0;
 }
-.ehead__who {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  border: 0;
-  background: none;
-  padding: 0;
-  color: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-.ehead__avatar {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  object-fit: cover;
-  flex: none;
-}
-.ehead__txt {
-  display: grid;
-  min-width: 0;
-  line-height: 1.3;
-}
-/* mixed weights, as in the brand guide's headline samples: "Hi," Regular + name Black */
-.ehead__hi {
-  font-family: var(--font-display);
-  font-size: 17px;
-  font-weight: 400;
-  line-height: 1.25;
-}
-.ehead__hi b {
-  font-weight: 900;
-}
-.ehead__txt > span:not(.ehead__hi) {
-  font-size: 13px;
-  color: var(--e-mute);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+/* close buttons on the sheets */
 .ehead__btn {
   position: relative;
   width: 44px;
@@ -116,15 +72,6 @@
 .ehead__btn:disabled {
   color: var(--e-faint);
   cursor: default;
-}
-.ehead__dot {
-  position: absolute;
-  top: 11px;
-  inset-inline-end: 12px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--e-urgent);
 }
 
 /* today: thin one-line chips, like events in Google Calendar */
@@ -168,15 +115,8 @@
   min-width: 0;
 }
 .gcheck__head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 2px 12px;
   margin: 0 0 6px;
   font-size: 13px;
-}
-.gcheck__head span {
-  color: var(--e-mute);
 }
 .gchip {
   width: 100%;
@@ -476,6 +416,21 @@
 }
 .kcal__day.has-month .kcal__hijri {
   display: none;
+}
+.kcal__wm {
+  position: absolute;
+  top: 55%;
+  left: 50%;
+  width: 62%;
+  height: auto;
+  max-width: 40px;
+  transform: translate(-50%, -50%);
+  color: var(--e-accent);
+  opacity: 0.16;
+  pointer-events: none;
+}
+.kcal__day.is-done .kcal__wm {
+  opacity: 0.08;
 }
 .kchip {
   flex: none;

@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { AppHeader } from '../ui/AppHeader'
 import { useStore } from '../state/store'
 import { t } from '../i18n/strings'
 import { COLLEGES } from '../data/colleges'
@@ -127,7 +128,9 @@ export function Locker() {
         </div>
       )}
 
-      <header className="locker__top">
+      <div className="locker__top">
+        <AppHeader className="apphead--locker" />
+        <div className="locker__head">
         <div className="locker__title">
           <h2 id="locker-title" ref={head} tabIndex={-1}>
             {t(lang, 'lockerTitle')}
@@ -136,7 +139,8 @@ export function Locker() {
           <p>{t(lang, 'lockerSub')}</p>
         </div>
         <span className="chip locker__count">{t(lang, 'lockerCount', { n: count, total: ITEMS.length })}</span>
-      </header>
+        </div>
+      </div>
 
       {caption && (
         <p className="locker__caption" role="status">

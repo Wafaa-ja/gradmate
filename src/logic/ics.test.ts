@@ -18,7 +18,7 @@ describe('mission deadlines', () => {
   it('writes a long mission as a reminder at its deadline', () => {
     const ics = missionIcs(long, 'Title', 'Last day: Title', 'Building 68, room 1; hall', 0)
     expect(ics).toContain('SUMMARY:Last day: Title')
-    expect(ics).toContain('LOCATION:Building 68\\, room 1\; hall')
+    expect(ics).toContain('LOCATION:Building 68\\, room 1\\; hall')
     expect(ics).toContain(`DTEND:${new Date(closes).toISOString().replace(/[-:]/g, '').replace('.000', '')}`)
     expect(ics.startsWith('BEGIN:VCALENDAR\r\n')).toBe(true)
   })

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
-import { OrbitControls, useGLTF } from '@react-three/drei'
+import { Html, OrbitControls, useGLTF } from '@react-three/drei'
 import type { OrbitControls as Controls } from 'three-stdlib'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -11,7 +11,12 @@ const BASE='/models/stadium-v04/'
 /** Level of detail on the campus map: full chairs only within `radius` metres of `at()`, simple blocks elsewhere. */
 export type SeatLod = { at: () => { x: number; z: number }; radius: number }
 
-export function SeatingInstances({seats,kind,select,lod}:{seats:Seat[];kind:'chair'|'terrace';select?:(s:Seat)=>void;lod?:SeatLod}){
+/** Chair tints: your college's section, and your row inside it. Multiplies the chair's own colours. */
+const TINT_SECTION=new THREE.Color('#8ff2e6'),TINT_ROW=new THREE.Color('#ffc53d')
+/** Which section and row to colour; `row` only when a seat is chosen. */
+export type SeatHighlight={zone:string;row?:number}
+
+export function SeatingInstances({seats,kind,select,lod,highlight}:{seats:Seat[];kind:'chair'|'terrace';select?:(s:Seat)=>void;lod?:SeatLod;highlight?:SeatHighlight}){
   const {scene}=useGLTF(BASE+kind+'.glb')
   const ref=useRef<THREE.InstancedMesh>(null),farRef=useRef<THREE.InstancedMesh>(null)
   const prototype=useMemo(()=>{
@@ -29,6 +34,13 @@ export function SeatingInstances({seats,kind,select,lod}:{seats:Seat[];kind:'cha
     seats.forEach((s,i)=>{dummy.position.set(s.x,s.y,s.z);dummy.rotation.set(0,s.rotation,0);dummy.updateMatrix();dummy.matrix.toArray(out,i*16)})
     return out
   },[seats])
+  // per-seat colour, or null when nothing is highlighted (the meshes then keep no colour buffer)
+  const colors=useMemo(()=>{
+    if(!highlight)return null
+    const out=new Float32Array(seats.length*3).fill(1)
+    seats.forEach((s,i)=>{if(s.zone!==highlight.zone)return;(s.row===highlight.row?TINT_ROW:TINT_SECTION).toArray(out,i*3)})
+    return out
+  },[seats,highlight?.zone,highlight?.row])
   const nearIdx=useRef<number[]>([]),farIdx=useRef<number[]>([])
   const last=useRef<{x:number;z:number}|null>(null)
   const split=(p:{x:number;z:number}|null)=>{
@@ -36,14 +48,25 @@ export function SeatingInstances({seats,kind,select,lod}:{seats:Seat[];kind:'cha
     const r2=lod?lod.radius*lod.radius:Infinity
     const ni:number[]=[],fi:number[]=[]
     seats.forEach((s,i)=>{const d=p?(s.x-p.x)**2+(s.z-p.z)**2:0;(d<=r2?ni:fi).push(i)})
-    ni.forEach((i,k)=>near.instanceMatrix.array.set(matrices.subarray(i*16,i*16+16),k*16))
-    near.count=ni.length;near.instanceMatrix.needsUpdate=true
-    if(far){fi.forEach((i,k)=>far.instanceMatrix.array.set(matrices.subarray(i*16,i*16+16),k*16));far.count=fi.length;far.instanceMatrix.needsUpdate=true}
+    const fill=(mesh:THREE.InstancedMesh,idx:number[])=>{
+      idx.forEach((i,k)=>mesh.instanceMatrix.array.set(matrices.subarray(i*16,i*16+16),k*16))
+      mesh.count=idx.length;mesh.instanceMatrix.needsUpdate=true
+      if(colors){
+        mesh.instanceColor??=new THREE.InstancedBufferAttribute(new Float32Array(seats.length*3).fill(1),3)
+        idx.forEach((i,k)=>mesh.instanceColor!.array.set(colors.subarray(i*3,i*3+3),k*3))
+        mesh.instanceColor.needsUpdate=true
+      }else if(mesh.instanceColor){mesh.instanceColor.array.fill(1);mesh.instanceColor.needsUpdate=true}
+    }
+    fill(near,ni);if(far)fill(far,fi)
     nearIdx.current=ni;farIdx.current=fi
   }
   useLayoutEffect(()=>{last.current=null;split(lod?{x:1e9,z:1e9}:null)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   },[matrices])
+  // new highlight: recolour in place, keeping the current near/far split
+  useLayoutEffect(()=>{split(lod?last.current??{x:1e9,z:1e9}:null)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[colors])
   // re-split when the graduate has moved 2 m (cheap: one pass over the seat list)
   useFrame(()=>{
     if(!lod)return
@@ -105,7 +128,7 @@ function ViewCamera({seat,mode,zone,reduced}:{seat:Seat|null;mode:'overview'|'se
       desired.current={position:eye.clone().add(new THREE.Vector3(.06,0,0)),target:eye}
     }else{
       const center=seat?new THREE.Vector3(seat.x,0,seat.z):zone?new THREE.Vector3(zone.x,0,zone.z):new THREE.Vector3()
-      const distance=seat?24:zone?55:130
+      const distance=seat?20:zone?55:130
       const mobile=size.width/size.height<.9?1.3:1
       desired.current={position:center.clone().add(new THREE.Vector3(distance*.75,distance*mobile,distance*.7)),target:center}
     }
@@ -121,7 +144,7 @@ function ViewCamera({seat,mode,zone,reduced}:{seat:Seat|null;mode:'overview'|'se
     rotateSpeed={mode==='seat'?-.4:.6} onStart={()=>{desired.current=null}}/>
 }
 
-export function StadiumGeometry({data,zone,onSelect,onZone,interactive=true,lod}:{data:SeatingData;zone:string;onSelect?:(seat:Seat)=>void;onZone:(zone:string)=>void;interactive?:boolean;lod?:SeatLod}) {
+export function StadiumGeometry({data,zone,onSelect,onZone,interactive=true,lod,highlight}:{data:SeatingData;zone:string;onSelect?:(seat:Seat)=>void;onZone:(zone:string)=>void;interactive?:boolean;lod?:SeatLod;highlight?:SeatHighlight}) {
   const architecture=useGLTF(BASE+'architecture.glb')
   const scene=useMemo(()=>{
     const copy=architecture.scene.clone(true)
@@ -134,12 +157,20 @@ export function StadiumGeometry({data,zone,onSelect,onZone,interactive=true,lod}
     const seats=data.chairs.filter(s=>s.zone===zone.id),xs=seats.map(s=>s.x),zs=seats.map(s=>s.z)
     return {...zone,x:(Math.min(...xs)+Math.max(...xs))/2,z:(Math.min(...zs)+Math.max(...zs))/2,w:Math.max(...xs)-Math.min(...xs)+1.1,d:Math.max(...zs)-Math.min(...zs)+1.1}
   }),[data])
+  // a gold band on the floor under the highlighted row
+  const band=useMemo(()=>{
+    if(highlight?.row==null)return null
+    const row=data.chairs.filter(s=>s.zone===highlight.zone&&s.row===highlight.row);if(!row.length)return null
+    const xs=row.map(s=>s.x),zs=row.map(s=>s.z),pad=.45
+    return {x:(Math.min(...xs)+Math.max(...xs))/2,z:(Math.min(...zs)+Math.max(...zs))/2,w:Math.max(...xs)-Math.min(...xs)+2*pad,d:Math.max(...zs)-Math.min(...zs)+2*pad}
+  },[data,highlight?.zone,highlight?.row])
   return <>
     <primitive object={scene}/>
-    <SeatingInstances seats={data.chairs} kind="chair" select={interactive?s=>{if(s.zone!==zone)onZone(s.zone);else if(eligibleZone(profile,s.zone)&&onSelect)onSelect(s);else onZone(s.zone)}:undefined} lod={lod}/>
+    <SeatingInstances seats={data.chairs} kind="chair" select={interactive?s=>{if(s.zone!==zone)onZone(s.zone);else if(eligibleZone(profile,s.zone)&&onSelect)onSelect(s);else onZone(s.zone)}:undefined} lod={lod} highlight={highlight}/>
+    {band&&<mesh rotation-x={-Math.PI/2} position={[band.x,.12,band.z]} renderOrder={1}><planeGeometry args={[band.w,band.d]}/><meshBasicMaterial color="#ffc53d" transparent opacity={.9} depthWrite={false}/></mesh>}
     <SeatingInstances seats={data.terraces} kind="terrace" lod={lod}/>
     {zones.map(z=>{
-      const active=zone===z.id,allowed=eligibleZone(profile,z.id)
+      const active=zone===z.id,allowed=eligibleZone(profile,z.id)||highlight?.zone===z.id
       return <group key={z.id}>
         <mesh rotation-x={-Math.PI/2} position={[z.x,.105,z.z]} onClick={interactive?e=>{if(e.delta>6)return;e.stopPropagation();onZone(z.id)}:undefined}>
           <planeGeometry args={[z.w,z.d]}/><meshBasicMaterial color={active||allowed?zoneColor(z.id):'#8d9592'} transparent opacity={active?.85:allowed?.55:.17} depthWrite={false}/>
@@ -150,17 +181,39 @@ export function StadiumGeometry({data,zone,onSelect,onZone,interactive=true,lod}
   </>
 }
 
-export function StadiumScene({data,selected,zone,mode,onSelect,onZone,reduced}:{data:SeatingData;selected:Seat|null;zone:string;mode:'overview'|'seat';onSelect:(s:Seat)=>void;onZone:(z:string)=>void;reduced:boolean}){
+/** "You sit here": a light column, a floating pin, a pulsing ring and a label above the chosen chair. */
+function SeatBeacon({seat,label,reduced}:{seat:Seat;label?:string;reduced:boolean}){
+  const pin=useRef<THREE.Group>(null),ring=useRef<THREE.Mesh>(null)
+  useFrame(({clock})=>{
+    if(reduced)return
+    const t=clock.elapsedTime
+    if(pin.current)pin.current.position.y=4.2+Math.sin(t*2.4)*.35
+    if(ring.current){const k=(t*.8)%1;ring.current.scale.setScalar(1+k*1.6);(ring.current.material as THREE.MeshBasicMaterial).opacity=.9*(1-k)}
+  })
+  return <group position={[seat.x,seat.y,seat.z]}>
+    <mesh position={[0,2.2,0]} renderOrder={2}><cylinderGeometry args={[.22,.42,4.4,20,1,true]}/><meshBasicMaterial color="#ffd767" transparent opacity={.38} side={THREE.DoubleSide} depthWrite={false}/></mesh>
+    <mesh rotation-x={-Math.PI/2} position={[0,.14,0]} renderOrder={2}><ringGeometry args={[.55,.75,40]}/><meshBasicMaterial color="#ffb703" side={THREE.DoubleSide} depthTest={false} transparent/></mesh>
+    <mesh ref={ring} rotation-x={-Math.PI/2} position={[0,.14,0]} renderOrder={2}><ringGeometry args={[.6,.72,40]}/><meshBasicMaterial color="#ffb703" side={THREE.DoubleSide} depthTest={false} transparent/></mesh>
+    <group ref={pin} position={[0,4.2,0]}>
+      <mesh position={[0,.55,0]}><sphereGeometry args={[.62,24,16]}/><meshBasicMaterial color="#ffb703"/></mesh>
+      <mesh position={[0,.55,0]}><sphereGeometry args={[.27,16,12]}/><meshBasicMaterial color="#ffffff"/></mesh>
+      <mesh position={[0,-.25,0]} rotation-x={Math.PI}><coneGeometry args={[.5,1.1,24]}/><meshBasicMaterial color="#ffb703"/></mesh>
+      {label&&<Html position={[0,1.6,0]} center zIndexRange={[20,0]} style={{pointerEvents:'none'}}><div className="seat-tag">{label}</div></Html>}
+    </group>
+  </group>
+}
+
+export function StadiumScene({data,selected,zone,mode,onSelect,onZone,reduced,mine,label}:{data:SeatingData;selected:Seat|null;zone:string;mode:'overview'|'seat';onSelect:(s:Seat)=>void;onZone:(z:string)=>void;reduced:boolean;mine?:string;label?:string}){
   const zoneData=data.zones.find(z=>z.id===zone)
+  // colour the graduate's section; once a seat in it is chosen, its row too
+  const row=selected&&selected.zone===mine?selected.row:undefined
+  const highlight=useMemo(()=>mine?{zone:mine,row}:undefined,[mine,row])
   return <>
     <color attach="background" args={['#dce9ee']}/>
     <hemisphereLight args={['#f0f7ff','#b9ab8c',2]}/>
     <directionalLight position={[20,70,30]} intensity={2.5}/>
-    <StadiumGeometry data={data} zone={zone} onSelect={onSelect} onZone={onZone} interactive={mode==='overview'}/>
-    {selected&&mode==='overview'&&<group position={[selected.x,selected.y+.05,selected.z]}>
-      <mesh rotation-x={-Math.PI/2}><ringGeometry args={[.5,.72,32]}/><meshBasicMaterial color="#ffce48" side={THREE.DoubleSide} depthTest={false}/></mesh>
-      <mesh position={[0,1.8,0]}><coneGeometry args={[.28,.6,12]}/><meshBasicMaterial color="#ffce48"/></mesh>
-    </group>}
+    <StadiumGeometry data={data} zone={zone} onSelect={onSelect} onZone={onZone} interactive={mode==='overview'} highlight={highlight}/>
+    {selected&&mode==='overview'&&<SeatBeacon seat={selected} label={label} reduced={reduced}/>}
     <ViewCamera seat={selected} mode={mode} zone={zoneData} reduced={reduced}/>
   </>
 }

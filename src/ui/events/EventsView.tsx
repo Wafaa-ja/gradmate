@@ -3,7 +3,6 @@ import { useStore } from '../../state/store'
 import { t } from '../../i18n/strings'
 import {
   CAL_FIRST_DAY,
-  CAL_ITEMS,
   CAL_LAST_DAY,
   calendarWeeks,
   defaultDay,
@@ -17,7 +16,7 @@ import {
   type CalItem,
   type DayMark,
 } from '../../logic/events'
-import { CEREMONY_AT, STATIONS, nowMs } from '../../logic/stations'
+import { CEREMONY_AT, nowMs } from '../../logic/stations'
 import { viewStation } from '../../logic/localize'
 import type { Lang } from '../../data/types'
 import type { Profile } from '../../state/store'
@@ -25,6 +24,8 @@ import { Icon } from '../Icon'
 import { placeLabel } from './EventCard'
 import { closingText } from '../MissionDeadline'
 import { EventSheet } from './EventSheet'
+import { StageIcon } from './StageIcon'
+import { AppHeader } from '../AppHeader'
 import { dayNum, fmtMonth, timeOnDay, fmtLongDate, fmtMonthShort, fmtShortDay, fmtWeekday, fmtWeekdayNarrow, hijriDay, hijriRange, weekRange } from './format'
 
 const noon = (d: string) => Date.parse(`${d}T12:00:00+03:00`)
@@ -48,7 +49,8 @@ export function EventsView({ active }: { active: boolean }) {
   // the day tapped in the calendar; `card` says whether its floating card is open
   const [day, setDay] = useState(startDay)
   const [card, setCard] = useState(false)
-  const [openId, setOpenId] = useState<string | null>(null)
+  const openId = useStore((s) => s.eventOpenId)
+  const setOpenId = useStore((s) => s.openEvent)
   const [view, setView] = useState<'grid' | 'list'>('grid')
 
   // the demo date tool moves "today": follow it
@@ -57,9 +59,6 @@ export function EventsView({ active }: { active: boolean }) {
     setCard(false)
   }, [startDay])
 
-  const attention = CAL_ITEMS.filter((i) => eventStatus(i, now, completed) === 'urgent')
-  const doneCount = completed.filter((c) => STATIONS.some((s) => s.id === c)).length
-  const daysLeft = Math.ceil((CEREMONY_AT - now) / 86_400_000)
   const next = nextTask(now, completed)
 
   const pickDay = (d: string) => {
@@ -67,47 +66,11 @@ export function EventsView({ active }: { active: boolean }) {
     setCard(true)
   }
 
-  const firstName = profile.name.trim().split(/\s+/)[0]
-  const avatar = profile.gender === 'female' ? '/img/avatar-female.jpg' : '/img/avatar-male.jpg'
-  const countdown = daysLeft > 0 ? t(lang, 'countdown', { d: daysLeft }) : daysLeft === 0 ? t(lang, 'countdownToday') : t(lang, 'countdownPast')
-
   return (
     <>
     <div className="events" hidden={!active} aria-hidden={!active}>
+      <AppHeader />
       <div className="events__wrap">
-        <header className="ehead">
-          {/* the avatar and name open the menu: no loose icons above a bottom-bar layout */}
-          <button type="button" className="ehead__who" onClick={() => useStore.getState().setMenuOpen(true)} aria-haspopup="dialog" title={t(lang, 'menu')}>
-            <span className="menu-avatar">
-              <img className="ehead__avatar" src={avatar} alt="" width={36} height={36} />
-              <span className="menu-badge" aria-hidden="true">
-                <Icon name="menu" size={11} />
-              </span>
-            </span>
-            <span className="sr-only">{t(lang, 'menu')}: </span>
-            <span className="ehead__txt">
-              <span className="ehead__hi">
-                {firstName ? (
-                  <>
-                    {t(lang, 'hiWord')} <b>{firstName}</b>
-                  </>
-                ) : (
-                  t(lang, 'hiNoName')
-                )}
-              </span>
-              <span>
-                {countdown} · {t(lang, 'progressDone', { n: doneCount, total: STATIONS.length })}
-              </span>
-            </span>
-          </button>
-          {/* the bell shows only when there is something to open */}
-          {attention.length > 0 && (
-            <button type="button" className="ehead__btn" aria-label={t(lang, 'notifications', { n: attention.length })} onClick={() => setOpenId(attention[0].id)}>
-              <Icon name="bell" />
-              <span className="ehead__dot" aria-hidden="true" />
-            </button>
-          )}
-        </header>
 
         <TodayStrip todayKey={todayKey} day={startDay} next={next} now={now} completed={completed} lang={lang} profile={profile} onOpen={setOpenId} />
 
@@ -189,7 +152,6 @@ function Checklist({ items, day, now, completed, lang, profile, onOpen }: Omit<D
     <>
       <p className="gcheck__head">
         <b>{t(lang, 'checklist', { n: items.filter((i) => completed.includes(i.id)).length, total: items.length })}</b>
-        <span>{t(lang, 'checklistHint')}</span>
       </p>
       <ul className="gchips">
         {items.map((i) => (
@@ -399,6 +361,8 @@ function DayCell(p: { d: string; first: boolean; selected: boolean; today: boole
         {showMonth && <span className="kcal__month">{fmtMonthShort(d, lang)}</span>}
         <span className="kcal__hijri">{hijriDay(d, lang)}</span>
       </span>
+      {/* an empty day inside a mission's window carries its faint emblem: still open */}
+      {stage && marks.length === 0 && <StageIcon id={stage.id} className="kcal__wm" size={40} />}
       {/* the day's missions as small task chips, like a phone calendar */}
       {marks.slice(0, DAY_CHIPS).map((m) => (
         <span
