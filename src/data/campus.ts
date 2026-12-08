@@ -209,6 +209,9 @@ export const EDGES: Edge[] = [
   ...chain('nw', 'pgate', 'sp_n', 'ne', 'e_mid', 'e_18', 'e_21', 'se', 'g3_lane', 'sp_s', 's_mid', 'sw', 'w_30', 'stage_front', 'nw'),
   ...chain('pr_start', 'pr_curve', 'e_18'),
   ['pr_start', 'sp_26'],
+  // graduates coming down the seating spine join the procession at its first bend, not by
+  // stepping back to the start marker beside the spine and turning round
+  ['sp_26', 'pr_curve'],
   // seating spine
   ...chain('sp_n', 'sp_m306', 'sp_m236', 'sp_m153', 'sp_m103', 'sp_m515', 'sp_105', 'sp_725', 'sp_1755', 'sp_26', 'sp_s'),
   ...seatEdges,

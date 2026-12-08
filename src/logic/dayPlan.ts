@@ -92,13 +92,15 @@ export function dayPlan(profile: Profile, chair: Chair | null): DayPlan {
   const zoneInfo = SEAT_ZONES.find((z) => z.node === zone)!
   const gate = GENDER_GATE[profile.gender]
 
-  // standing up for the procession: step back into the gap behind the row, along it to the aisle
+  // standing up for the procession: step back into the gap behind the row, along it to the aisle.
+  // The walk stops in the aisle level with the chair: the procession route then carries on from
+  // there in whichever direction is shorter (going on to the aisle's node at the stage end of the
+  // section first made graduates double back east towards the procession start).
   const y = aisle.y ?? 0
   const outOfRow: Vec[] = chair
     ? [
         { x: chair.x + ROW_GAP, y, z: chair.z },
         { x: chair.x + ROW_GAP, y, z: zoneInfo.aisleZ },
-        { x: aisle.x, y, z: zoneInfo.aisleZ },
       ]
     : []
 
@@ -153,7 +155,9 @@ export function dayPlan(profile: Profile, chair: Chair | null): DayPlan {
               { kind: 'path', points: outOfRow, closeUp: true },
             ] satisfies Leg[])
           : []),
-        { kind: 'walk', to: 'stage_front', via: PROCESSION_LAP },
+        // join at the first bend (pr_curve): the start marker sits beside the spine, and walking
+        // to it first meant a small U-turn
+        { kind: 'walk', to: 'stage_front', via: PROCESSION_LAP.slice(1) },
       ],
     },
     {
